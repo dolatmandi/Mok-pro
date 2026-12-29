@@ -1,0 +1,373 @@
+export type Locale = 'fa' | 'en';
+
+export interface LocalizedText {
+  fa: string;
+  en: string;
+}
+
+export type PublishStatus = 'draft' | 'published';
+
+export type RichBlockType =
+  | 'heading2'
+  | 'heading3'
+  | 'paragraph'
+  | 'bullet_list'
+  | 'numbered_list'
+  | 'image'
+  | 'quote'
+  | 'divider';
+
+export interface RichBlock {
+  id: string;
+  type: RichBlockType;
+  text?: LocalizedText;
+  items?: LocalizedText[];
+  bold?: boolean;
+  italic?: boolean;
+  align?: 'start' | 'center' | 'end';
+  color?: string;
+  linkUrl?: string;
+  linkLabel?: LocalizedText;
+  imageUrl?: string;
+  imageAlt?: LocalizedText;
+  spacing?: 'compact' | 'normal' | 'relaxed';
+}
+
+export interface ThemeConfig {
+  id: string;
+  name: LocalizedText;
+  mode: 'light' | 'dark' | 'custom';
+  colors: {
+    primary: string;
+    secondary: string;
+    accent: string;
+    background: string;
+    surface: string;
+    cardBg: string;
+    text: string;
+    mutedText: string;
+    border: string;
+    buttonBg: string;
+    buttonText: string;
+    buttonHover: string;
+    navBg: string;
+    navText: string;
+    footerBg: string;
+    footerText: string;
+    gradientStart: string;
+    gradientEnd: string;
+  };
+  typography: {
+    fontFa: string;
+    fontEn: string;
+    baseSize: number;
+    headingScale: number;
+  };
+  layout: {
+    radiusSm: number;
+    radiusMd: number;
+    radiusLg: number;
+    buttonShape: 'sharp' | 'rounded' | 'soft';
+    sectionSpacing: number;
+    shadowMode: 'none' | 'subtle' | 'elevated';
+  };
+}
+
+export type SectionType =
+  | 'hero'
+  | 'features'
+  | 'showcase'
+  | 'video'
+  | 'news'
+  | 'faq'
+  | 'about'
+  | 'download_cta'
+  | 'text_block'
+  | 'contact';
+
+export interface FeatureCardData {
+  id: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  meta?: LocalizedText;
+}
+
+export interface PageSection {
+  id: string;
+  type: SectionType;
+  title: LocalizedText;
+  subtitle: LocalizedText;
+  body?: LocalizedText;
+  ctaLabel?: LocalizedText;
+  ctaUrl?: string;
+  secondaryCtaLabel?: LocalizedText;
+  secondaryCtaUrl?: string;
+  layout: 'split' | 'centered' | 'grid' | 'bento' | 'wide';
+  align: 'start' | 'center' | 'end';
+  bgColor: string;
+  textColor: string;
+  bgImage?: string;
+  foregroundImage?: string;
+  paddingY: number;
+  hidden: boolean;
+  order: number;
+  decorativeAccent: boolean;
+  items?: FeatureCardData[];
+}
+
+export interface NavItem {
+  id: string;
+  label: LocalizedText;
+  href: string;
+  isExternal: boolean;
+  hidden: boolean;
+  order: number;
+  children?: {
+    id: string;
+    label: LocalizedText;
+    href: string;
+    isExternal: boolean;
+  }[];
+}
+
+export interface SocialLink {
+  id: string;
+  platform: string;
+  label: string;
+  url: string;
+}
+
+export interface FooterConfig {
+  logoUrl: string;
+  brandTitle: string;
+  description: LocalizedText;
+  copyright: LocalizedText;
+  contactEmail: string;
+  contactPhone: string;
+  contactAddress: LocalizedText;
+  bgColor: string;
+  textColor: string;
+  socialLinks: SocialLink[];
+}
+
+export interface StaticPage {
+  slug: 'home' | 'download' | 'about' | 'contact' | 'terms' | 'privacy';
+  title: LocalizedText;
+  subtitle: LocalizedText;
+  metaDescription: LocalizedText;
+  heroImage?: string;
+  blocks: RichBlock[];
+  updatedAt: string;
+}
+
+export interface MediaItem {
+  id: string;
+  filename: string;
+  originalName: string;
+  mimeType: string;
+  size: number;
+  folder: 'general' | 'hero' | 'app' | 'videos' | 'news' | 'branding';
+  url: string;
+  alt: LocalizedText;
+  description: LocalizedText;
+  createdAt: string;
+  isBuiltIn?: boolean;
+}
+
+export interface VideoItem {
+  id: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  category: LocalizedText;
+  tags: string[];
+  collection: string;
+  thumbnailUrl: string;
+  sourceType: 'upload' | 'embed';
+  videoUrl: string;
+  embedUrl: string;
+  duration: string;
+  publishedAt: string;
+  status: PublishStatus;
+  order: number;
+}
+
+export interface NewsItem {
+  id: string;
+  slug: string;
+  title: LocalizedText;
+  excerpt: LocalizedText;
+  category: LocalizedText;
+  featuredImage: string;
+  author: string;
+  publishedAt: string;
+  status: PublishStatus;
+  blocks: RichBlock[];
+}
+
+export interface FaqItem {
+  id: string;
+  question: LocalizedText;
+  answer: LocalizedText;
+  category: LocalizedText;
+  order: number;
+  status: PublishStatus;
+}
+
+export interface ApkRelease {
+  id: string;
+  version: string;
+  versionCode: number;
+  minAndroid: string;
+  fileSize: string;
+  fileSizeBytes: number;
+  releaseNotes: LocalizedText;
+  filename: string;
+  originalName: string;
+  downloadUrl: string;
+  sha256: string;
+  releaseDate: string;
+  status: PublishStatus;
+  isRecommended: boolean;
+  downloadCount: number;
+  hasFile: boolean;
+}
+
+export interface SeoSettings {
+  siteTitle: LocalizedText;
+  metaDescription: LocalizedText;
+  keywords: LocalizedText;
+  ogImage: string;
+  faviconUrl: string;
+  canonicalUrl: string;
+  robotsTxt: string;
+  sitemapEnabled: boolean;
+}
+
+export interface SiteSettings {
+  siteName: string;
+  tagline: LocalizedText;
+  domain: string;
+  defaultLang: Locale;
+  logoUrl: string;
+  allowPreviousApks: boolean;
+  maintenanceMode: boolean;
+  analyticsId: string;
+  contactFormEnabled: boolean;
+  appPackageName: string;
+  supportEmail: string;
+  supportHours: LocalizedText;
+}
+
+export interface CmsState {
+  settings: SiteSettings;
+  seo: SeoSettings;
+  activeThemeId: string;
+  themes: ThemeConfig[];
+  navigation: NavItem[];
+  footer: FooterConfig;
+  homeSections: PageSection[];
+  pages: StaticPage[];
+  media: MediaItem[];
+  videos: VideoItem[];
+  news: NewsItem[];
+  faqs: FaqItem[];
+  apks: ApkRelease[];
+}
+
+export interface VersionSnapshot {
+  id: string;
+  label: string;
+  author: string;
+  createdAt: string;
+  state: CmsState;
+}
+
+export type AdminRole = 'super_admin' | 'editor' | 'viewer';
+
+export interface AdminUserPublic {
+  id: string;
+  email: string;
+  name: string;
+  role: AdminRole;
+  createdAt: string;
+  lastLoginAt?: string;
+}
+
+export interface AuditLog {
+  id: string;
+  actorEmail: string;
+  action: string;
+  entity: string;
+  details: string;
+  createdAt: string;
+}
+
+export interface ContactSubmission {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  createdAt: string;
+  read: boolean;
+}
+
+export interface DailyAnalyticsPoint {
+  date: string;
+  visits: number;
+  downloads: number;
+}
+
+export interface AnalyticsSummary {
+  totalVisits: number;
+  totalDownloads: number;
+  daily: DailyAnalyticsPoint[];
+  pageViews: Record<string, number>;
+}
+
+export interface StorageSummary {
+  imagesBytes: number;
+  videosBytes: number;
+  apksBytes: number;
+  backupsBytes: number;
+  totalBytes: number;
+  fileCounts: {
+    images: number;
+    videos: number;
+    apks: number;
+    backups: number;
+  };
+}
+
+export interface BackupMeta {
+  id: string;
+  filename: string;
+  label: string;
+  sizeBytes: number;
+  createdAt: string;
+  createdBy: string;
+}
+
+export interface AdminDashboardPayload {
+  draft: CmsState;
+  published: CmsState;
+  hasUnpublishedChanges: boolean;
+  lastPublishedAt: string;
+  lastDraftSavedAt: string;
+  history: { id: string; label: string; author: string; createdAt: string }[];
+  auditLogs: AuditLog[];
+  analytics: AnalyticsSummary;
+  storage: StorageSummary;
+  contacts: ContactSubmission[];
+  users: AdminUserPublic[];
+  backups: BackupMeta[];
+}
+
+export interface PublicSitePayload {
+  state: CmsState;
+  lastPublishedAt: string;
+  analytics: {
+    totalVisits: number;
+    totalDownloads: number;
+  };
+}

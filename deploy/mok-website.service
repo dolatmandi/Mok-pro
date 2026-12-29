@@ -1,0 +1,20 @@
+[Unit]
+Description=MOK Official Website & CMS (mokplus.ir)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/mok-website
+Environment=NODE_ENV=production
+Environment=PORT=3100
+Environment=DATA_DIR=/var/lib/mok-website-data
+EnvironmentFile=/var/www/mok-website/.env
+ExecStart=/usr/bin/npx tsx server.ts
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

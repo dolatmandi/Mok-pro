@@ -1,0 +1,90 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --mok-primary: #0b172a;
+  --mok-secondary: #162844;
+  --mok-accent: #b88e38;
+  --mok-bg: #f7f8fa;
+  --mok-surface: #ffffff;
+  --mok-card-bg: #ffffff;
+  --mok-text: #0f172a;
+  --mok-muted: #526074;
+  --mok-border: #e2e6ec;
+  --mok-btn-bg: #0b172a;
+  --mok-btn-text: #ffffff;
+  --mok-btn-hover: #192c4a;
+  --mok-nav-bg: rgba(255, 255, 255, 0.92);
+  --mok-nav-text: #0f172a;
+  --mok-footer-bg: #091221;
+  --mok-footer-text: #e2e8f0;
+  --mok-grad-start: #0b172a;
+  --mok-grad-end: #1e3354;
+  --mok-font-fa: "Vazirmatn", system-ui, sans-serif;
+  --mok-font-en: "Plus Jakarta Sans", "Manrope", system-ui, sans-serif;
+  --mok-font-active: "Vazirmatn", "Plus Jakarta Sans", system-ui, sans-serif;
+  --mok-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mok-base-size: 16px;
+  --mok-heading-scale: 1;
+  --mok-radius-sm: 6px;
+  --mok-radius-md: 10px;
+  --mok-radius-lg: 16px;
+  --mok-btn-radius: 8px;
+  --mok-section-space: 88px;
+  --mok-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+html {
+  font-size: var(--mok-base-size);
+  scroll-behavior: smooth;
+  background-color: var(--mok-bg);
+  color: var(--mok-text);
+}
+
+body {
+  font-family: var(--mok-font-active);
+  background-color: var(--mok-bg);
+  color: var(--mok-text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-mono-tabular {
+  font-family: var(--mok-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.mok-btn-primary {
+  background-color: var(--mok-btn-bg);
+  color: var(--mok-btn-text);
+  border-radius: var(--mok-btn-radius);
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mok-btn-primary:hover {
+  background-color: var(--mok-btn-hover);
+}
+
+.mok-card {
+  background-color: var(--mok-card-bg);
+  border: 1px solid var(--mok-border);
+  border-radius: var(--mok-radius-lg);
+  box-shadow: var(--mok-card-shadow);
+}
+
+.mok-headline {
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

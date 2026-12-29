@@ -1,0 +1,156 @@
+// Production PostgreSQL + Prisma schema for deploying MOK Website & CMS on your VPS
+// Usage: npx prisma migrate deploy (pointing DATABASE_URL at a dedicated mok_website database)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  super_admin
+  editor
+  viewer
+}
+
+enum PublishStatus {
+  draft
+  published
+}
+
+model AdminUser {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  role         AdminRole  @default(editor)
+  passwordHash String
+  createdAt    DateTime   @default(now())
+  lastLoginAt  DateTime?
+  auditLogs    AuditLog[]
+}
+
+model CmsDocument {
+  id                    String   @id @default("singleton")
+  draftJson             Json
+  publishedJson         Json
+  hasUnpublishedChanges Boolean  @default(false)
+  lastPublishedAt       DateTime @default(now())
+  lastDraftSavedAt      DateTime @default(now())
+}
+
+model VersionSnapshot {
+  id        String   @id @default(cuid())
+  label     String
+  author    String
+  stateJson Json
+  createdAt DateTime @default(now())
+}
+
+model MediaAsset {
+  id           String   @id @default(cuid())
+  filename     String   @unique
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  folder       String   @default("general")
+  url          String
+  altFa        String   @default("")
+  altEn        String   @default("")
+  descFa       String   @default("")
+  descEn       String   @default("")
+  createdAt    DateTime @default(now())
+}
+
+model VideoAsset {
+  id           String        @id @default(cuid())
+  titleFa      String
+  titleEn      String
+  descFa       String        @default("")
+  descEn       String        @default("")
+  categoryFa   String        @default("")
+  categoryEn   String        @default("")
+  tags         String[]
+  collection   String        @default("general")
+  thumbnailUrl String        @default("")
+  sourceType   String        @default("embed")
+  videoUrl     String        @default("")
+  embedUrl     String        @default("")
+  duration     String        @default("00:00")
+  status       PublishStatus @default(draft)
+  sortOrder    Int           @default(0)
+  publishedAt  DateTime      @default(now())
+}
+
+model NewsArticle {
+  id            String        @id @default(cuid())
+  slug          String        @unique
+  titleFa       String
+  titleEn       String
+  excerptFa     String        @default("")
+  excerptEn     String        @default("")
+  categoryFa    String        @default("")
+  categoryEn    String        @default("")
+  featuredImage String        @default("")
+  author        String        @default("MOK Team")
+  blocksJson    Json
+  status        PublishStatus @default(draft)
+  publishedAt   DateTime      @default(now())
+}
+
+model FaqEntry {
+  id         String        @id @default(cuid())
+  questionFa String
+  questionEn String
+  answerFa   String
+  answerEn   String
+  categoryFa String        @default("عمومی")
+  categoryEn String        @default("General")
+  sortOrder  Int           @default(0)
+  status     PublishStatus @default(published)
+}
+
+model ApkRelease {
+  id             String        @id @default(cuid())
+  version        String
+  versionCode    Int
+  minAndroid     String        @default("Android 8.0+")
+  fileSizeBytes  Int           @default(0)
+  releaseNotesFa String        @default("")
+  releaseNotesEn String        @default("")
+  filename       String        @default("")
+  sha256         String        @default("")
+  status         PublishStatus @default(draft)
+  isRecommended  Boolean       @default(false)
+  downloadCount  Int           @default(0)
+  releaseDate    DateTime      @default(now())
+}
+
+model ContactSubmission {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id         String     @id @default(cuid())
+  actorEmail String
+  action     String
+  entity     String
+  details    String
+  userId     String?
+  user       AdminUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt  DateTime   @default(now())
+}
+
+model DailyMetric {
+  date      String @id
+  visits    Int    @default(0)
+  downloads Int    @default(0)
+}
