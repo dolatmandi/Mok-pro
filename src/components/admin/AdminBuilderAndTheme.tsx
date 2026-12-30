@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
+  BookmarkPlus,
   Copy,
   Eye,
   EyeOff,
@@ -14,6 +15,7 @@ import type {
   CmsState,
   Locale,
   PageSection,
+  SectionTemplate,
   SectionType,
   ThemeConfig,
 } from '../../types/cms';
@@ -130,6 +132,43 @@ export function VisualBuilderModule({
     if (selectedId === id) setSelectedId(next[0]?.id || null);
   };
 
+  const savedTemplates = draft.sectionTemplates || [];
+
+  const saveAsTemplate = (sec: PageSection) => {
+    const tpl: SectionTemplate = {
+      id: makeId('tpl'),
+      name: {
+        fa: sec.title.fa || sec.type,
+        en: sec.title.en || sec.type,
+      },
+      section: structuredClone(sec),
+      createdAt: new Date().toISOString(),
+    };
+    onUpdateDraft({
+      ...draft,
+      sectionTemplates: [...savedTemplates, tpl],
+    });
+  };
+
+  const insertTemplate = (tpl: SectionTemplate) => {
+    const cloned = structuredClone(tpl.section);
+    cloned.id = makeId('sec');
+    cloned.order = sections.length;
+    if (cloned.items) {
+      cloned.items = cloned.items.map((item) => ({ ...item, id: makeId('feat') }));
+    }
+    commitSections([...sections, cloned]);
+    setSelectedId(cloned.id);
+    setAddMenuOpen(false);
+  };
+
+  const deleteTemplate = (id: string) => {
+    onUpdateDraft({
+      ...draft,
+      sectionTemplates: savedTemplates.filter((tpl) => tpl.id !== id),
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -154,7 +193,7 @@ export function VisualBuilderModule({
             <span>{locale === 'fa' ? 'افزودن بخش جدید' : 'Add Section'}</span>
           </button>
           {addMenuOpen && (
-            <div className="absolute end-0 mt-2 w-64 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl py-2 z-30">
+            <div className="absolute end-0 mt-2 w-72 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl py-2 z-30 max-h-96 overflow-y-auto">
               {SECTION_CATALOG.map((item) => (
                 <button
                   key={item.type}
@@ -165,6 +204,35 @@ export function VisualBuilderModule({
                   {locale === 'fa' ? item.labelFa : item.labelEn}
                 </button>
               ))}
+              {savedTemplates.length > 0 && (
+                <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700">
+                  <p className="px-4 py-1 text-[11px] font-semibold text-slate-400">
+                    {locale === 'fa' ? 'قالب‌های ذخیره‌شده' : 'Saved Templates'}
+                  </p>
+                  {savedTemplates.map((tpl) => (
+                    <div
+                      key={tpl.id}
+                      className="flex items-center justify-between gap-1 px-4 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => insertTemplate(tpl)}
+                        className="text-start text-xs font-medium truncate flex-1 cursor-pointer"
+                      >
+                        {t(tpl.name, locale)}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteTemplate(tpl.id)}
+                        className="p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 rounded cursor-pointer"
+                        title={locale === 'fa' ? 'حذف قالب' : 'Delete template'}
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -262,18 +330,28 @@ export function VisualBuilderModule({
             </p>
           ) : (
             <>
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
                 <h3 className="font-semibold text-base">
                   {locale === 'fa' ? 'ویرایش تنظیمات بخش' : 'Section Settings'} ({selected.type})
                 </h3>
-                <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={selected.decorativeAccent}
-                    onChange={(e) => updateSelected({ decorativeAccent: e.target.checked })}
-                  />
-                  <span>{locale === 'fa' ? 'جزئیات طلایی' : 'Gold Accent Frame'}</span>
-                </label>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => saveAsTemplate(selected)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-medium hover:border-[#B88E38] cursor-pointer"
+                  >
+                    <BookmarkPlus className="w-3.5 h-3.5 text-[#B88E38]" />
+                    <span>{locale === 'fa' ? 'ذخیره به عنوان قالب' : 'Save as Template'}</span>
+                  </button>
+                  <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={selected.decorativeAccent}
+                      onChange={(e) => updateSelected({ decorativeAccent: e.target.checked })}
+                    />
+                    <span>{locale === 'fa' ? 'جزئیات طلایی' : 'Gold Accent Frame'}</span>
+                  </label>
+                </div>
               </div>
 
               <LocalizedField
@@ -456,6 +534,24 @@ export function VisualBuilderModule({
                   </div>
                 </div>
               </div>
+
+              {selected.type === 'hero' && (
+                <label className="block space-y-1 text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <span className="text-slate-500">
+                    {locale === 'fa'
+                      ? 'آدرس ویدیوی پس‌زمینه هدر (اختیاری — MP4/WebM)'
+                      : 'Hero Background Video URL (optional — MP4/WebM)'}
+                  </span>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={selected.bgVideoUrl || ''}
+                    onChange={(e) => updateSelected({ bgVideoUrl: e.target.value })}
+                    placeholder="https://... or /api/videos/stream/..."
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-mono-tabular"
+                  />
+                </label>
+              )}
 
               {/* Feature cards list editing */}
               {selected.type === 'features' && (

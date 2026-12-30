@@ -13,16 +13,22 @@ import {
   LayoutDashboard,
   ListChecks,
   LogOut,
+  Megaphone,
   Menu,
   MenuSquare,
+  Monitor,
   Newspaper,
   Palette,
   PanelBottom,
+  Redo2,
   Rocket,
   Save,
   Search,
   Settings,
   Smartphone,
+  Sparkles,
+  Tablet,
+  Undo2,
   Users,
   X,
 } from 'lucide-react';
@@ -52,6 +58,10 @@ import {
   UsersManagerModule,
   WebsiteSettingsModule,
 } from './AdminSystemModules';
+import { AdminAiAssistant } from './AdminAiAssistant';
+import { AdminMarketingRedirects } from './AdminMarketingRedirects';
+
+type PreviewDevice = 'desktop' | 'tablet' | 'mobile';
 
 type AdminTab =
   | 'overview'
@@ -65,6 +75,8 @@ type AdminTab =
   | 'faq'
   | 'navigation'
   | 'footer'
+  | 'marketing'
+  | 'ai'
   | 'seo'
   | 'analytics'
   | 'users'
@@ -73,10 +85,10 @@ type AdminTab =
   | 'logs';
 
 interface AdminDashboardProps {
-  user: { id: string; email: string; name: string; role: AdminRole };
+  user: { id: string; email: string; name: string; role: AdminRole; totpEnabled?: boolean };
   locale: Locale;
   onToggleLocale: (next: Locale) => void;
-  onPreviewDraft: (draft: CmsState) => void;
+  onPreviewDraft: (draft: CmsState, device?: PreviewDevice) => void;
   onPublishedChange: () => void;
   onExitToPublic: () => void;
   onLoggedOut: () => void;
@@ -95,6 +107,8 @@ export function AdminDashboard({
 }: AdminDashboardProps) {
   const [payload, setPayload] = useState<AdminDashboardPayload | null>(null);
   const [localDraft, setLocalDraft] = useState<CmsState | null>(null);
+  const [past, setPast] = useState<CmsState[]>([]);
+  const [future, setFuture] = useState<CmsState[]>([]);
   const [dirtyLocal, setDirtyLocal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -113,6 +127,8 @@ export function AdminDashboard({
       const data = await api.getAdminState();
       setPayload(data);
       setLocalDraft(data.draft);
+      setPast([]);
+      setFuture([]);
       setDirtyLocal(false);
     } catch (err) {
       notify(err instanceof Error ? err.message : 'Failed to load CMS state', true);
@@ -125,14 +141,61 @@ export function AdminDashboard({
     loadState();
   }, [loadState]);
 
-  const handleUpdateDraft = (next: CmsState) => {
-    setLocalDraft(next);
+  const handleUpdateDraft = useCallback((next: CmsState) => {
+    setLocalDraft((prev) => {
+      if (prev) {
+        setPast((p) => [...p.slice(-29), prev]);
+      }
+      return next;
+    });
+    setFuture([]);
     setDirtyLocal(true);
-  };
+  }, []);
+
+  const handleUndo = useCallback(() => {
+    setPast((p) => {
+      if (p.length === 0) return p;
+      const previous = p[p.length - 1];
+      setLocalDraft((curr) => {
+        if (curr) setFuture((f) => [curr, ...f.slice(0, 29)]);
+        return previous;
+      });
+      setDirtyLocal(true);
+      return p.slice(0, -1);
+    });
+  }, []);
+
+  const handleRedo = useCallback(() => {
+    setFuture((f) => {
+      if (f.length === 0) return f;
+      const next = f[0];
+      setLocalDraft((curr) => {
+        if (curr) setPast((p) => [...p.slice(-29), curr]);
+        return next;
+      });
+      setDirtyLocal(true);
+      return f.slice(1);
+    });
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return;
+      e.preventDefault();
+      if (e.shiftKey) handleRedo();
+      else handleUndo();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleUndo, handleRedo]);
 
   const applyServerPayload = (data: AdminDashboardPayload) => {
     setPayload(data);
     setLocalDraft(data.draft);
+    setPast([]);
+    setFuture([]);
     setDirtyLocal(false);
   };
 
@@ -176,7 +239,17 @@ export function AdminDashboard({
     try {
       const data = await api.uploadMedia(files, folder);
       applyServerPayload(data);
-      notify(locale === 'fa' ? 'تصاویر آپلود شدند.' : 'Images uploaded.');
+      if (data.duplicates && data.duplicates.length > 0) {
+        const names = data.duplicates.map((d) => d.originalName).join(', ');
+        notify(
+          locale === 'fa'
+            ? `فایل آپلود شد (تکراری شناسایی شد: ${names}).`
+            : `Uploaded (duplicate content detected: ${names}).`,
+          true
+        );
+      } else {
+        notify(locale === 'fa' ? 'فایل‌ها آپلود شدند.' : 'Media uploaded.');
+      }
     } catch (err) {
       notify(err instanceof Error ? err.message : 'Upload failed', true);
     }
@@ -200,6 +273,8 @@ export function AdminDashboard({
     { id: 'faq', fa: 'پرسش‌های متداول', en: 'FAQ Manager', icon: HelpCircle },
     { id: 'navigation', fa: 'منو و ناوبری', en: 'Navigation', icon: MenuSquare },
     { id: 'footer', fa: 'مدیریت فوتر', en: 'Footer Manager', icon: PanelBottom },
+    { id: 'marketing', fa: 'بازاریابی و ریدایرکت', en: 'Marketing & Redirects', icon: Megaphone },
+    { id: 'ai', fa: 'دستیار هوشمند (AI)', en: 'AI Assistant', icon: Sparkles },
     { id: 'seo', fa: 'تنظیمات سئو', en: 'SEO Settings', icon: Search },
     { id: 'analytics', fa: 'آمار و گزارش', en: 'Analytics', icon: BarChart3 },
     { id: 'users', fa: 'کاربران و مدیران', en: 'Users & Roles', icon: Users },
@@ -314,7 +389,29 @@ export function AdminDashboard({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {canEdit && (
+              <div className="hidden md:inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
+                <button
+                  type="button"
+                  disabled={past.length === 0}
+                  onClick={handleUndo}
+                  title={locale === 'fa' ? 'بازگردانی (Ctrl+Z)' : 'Undo (Ctrl+Z)'}
+                  className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 cursor-pointer"
+                >
+                  <Undo2 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={future.length === 0}
+                  onClick={handleRedo}
+                  title={locale === 'fa' ? 'انجام دوباره (Ctrl+Shift+Z)' : 'Redo (Ctrl+Shift+Z)'}
+                  className="p-2 border-s border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 cursor-pointer"
+                >
+                  <Redo2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
             <button
               type="button"
               onClick={() => onToggleLocale(locale === 'fa' ? 'en' : 'fa')}
@@ -323,10 +420,36 @@ export function AdminDashboard({
               <Globe className="w-3.5 h-3.5" />
               <span>{locale === 'fa' ? 'EN' : 'فا'}</span>
             </button>
+            <div className="hidden xl:inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => onPreviewDraft(localDraft, 'desktop')}
+                title={locale === 'fa' ? 'پیش‌نمایش دسکتاپ' : 'Preview Desktop'}
+                className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <Monitor className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onPreviewDraft(localDraft, 'tablet')}
+                title={locale === 'fa' ? 'پیش‌نمایش تبلت' : 'Preview Tablet'}
+                className="p-2 border-s border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <Tablet className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onPreviewDraft(localDraft, 'mobile')}
+                title={locale === 'fa' ? 'پیش‌نمایش موبایل' : 'Preview Mobile'}
+                className="p-2 border-s border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <Smartphone className="w-3.5 h-3.5" />
+              </button>
+            </div>
             <button
               type="button"
-              onClick={() => onPreviewDraft(localDraft)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:border-[#B88E38] cursor-pointer whitespace-nowrap"
+              onClick={() => onPreviewDraft(localDraft, 'desktop')}
+              className="xl:hidden inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:border-[#B88E38] cursor-pointer whitespace-nowrap"
             >
               <Eye className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{locale === 'fa' ? 'پیش‌نمایش' : 'Preview'}</span>
@@ -398,6 +521,12 @@ export function AdminDashboard({
           {activeTab === 'footer' && (
             <FooterManagerModule draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onUploadMedia={handleUploadMedia} />
           )}
+          {activeTab === 'marketing' && (
+            <AdminMarketingRedirects payload={payload} draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onPayload={applyServerPayload} onNotify={notify} />
+          )}
+          {activeTab === 'ai' && (
+            <AdminAiAssistant payload={payload} draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onNotify={notify} />
+          )}
           {activeTab === 'seo' && (
             <SeoSettingsModule draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onUploadMedia={handleUploadMedia} />
           )}
@@ -405,7 +534,7 @@ export function AdminDashboard({
             <AdminAnalytics payload={payload} locale={locale} />
           )}
           {activeTab === 'users' && (
-            <UsersManagerModule payload={payload} locale={locale} onPayload={applyServerPayload} onNotify={notify} isSuperAdmin={isSuperAdmin} />
+            <UsersManagerModule payload={payload} locale={locale} onPayload={applyServerPayload} onNotify={notify} isSuperAdmin={isSuperAdmin} currentUserId={user.id} />
           )}
           {activeTab === 'settings' && (
             <WebsiteSettingsModule payload={payload} draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onUploadMedia={handleUploadMedia} onPayload={applyServerPayload} />

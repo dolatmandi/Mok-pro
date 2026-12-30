@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import QRCode from 'qrcode';
 import {
   Download,
   History,
@@ -6,6 +7,7 @@ import {
   Mail,
   Plus,
   RotateCcw,
+  ShieldCheck,
   Trash2,
 } from 'lucide-react';
 import type {
@@ -84,14 +86,24 @@ export function SeoSettingsModule({
           </div>
         </div>
 
-        <label className="flex items-center gap-2 text-xs cursor-pointer">
-          <input
-            type="checkbox"
-            checked={seo.sitemapEnabled}
-            onChange={(e) => updateSeo({ sitemapEnabled: e.target.checked })}
-          />
-          <span>{locale === 'fa' ? 'فعال‌سازی نقشه سایت داینامیک (/sitemap.xml)' : 'Enable dynamic XML Sitemap (/sitemap.xml)'}</span>
-        </label>
+        <div className="flex flex-wrap gap-6">
+          <label className="flex items-center gap-2 text-xs cursor-pointer">
+            <input
+              type="checkbox"
+              checked={seo.sitemapEnabled}
+              onChange={(e) => updateSeo({ sitemapEnabled: e.target.checked })}
+            />
+            <span>{locale === 'fa' ? 'فعال‌سازی نقشه سایت داینامیک (/sitemap.xml)' : 'Enable dynamic XML Sitemap (/sitemap.xml)'}</span>
+          </label>
+          <label className="flex items-center gap-2 text-xs cursor-pointer">
+            <input
+              type="checkbox"
+              checked={Boolean(seo.noIndex)}
+              onChange={(e) => updateSeo({ noIndex: e.target.checked })}
+            />
+            <span>{locale === 'fa' ? 'جلوگیری از ایندکس شدن (NoIndex / NoFollow)' : 'Search Engine NoIndex / NoFollow'}</span>
+          </label>
+        </div>
 
         <label className="block space-y-1 text-xs">
           <span className="text-slate-500">robots.txt</span>
@@ -134,18 +146,77 @@ export function UsersManagerModule({
   onPayload,
   onNotify,
   isSuperAdmin,
+  currentUserId,
 }: {
   payload: AdminDashboardPayload;
   locale: Locale;
   onPayload: (p: AdminDashboardPayload) => void;
   onNotify: (msg: string, isError?: boolean) => void;
   isSuperAdmin: boolean;
+  currentUserId: string;
 }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<AdminRole>('editor');
   const [creating, setCreating] = useState(false);
+
+  const [totpSetup, setTotpSetup] = useState<{ secret: string; qrDataUrl: string } | null>(null);
+  const [totpVerifyCode, setTotpVerifyCode] = useState('');
+  const [totpDisableCode, setTotpDisableCode] = useState('');
+  const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
+  const [totpBusy, setTotpBusy] = useState(false);
+
+  const currentUser = payload.users.find((u) => u.id === currentUserId);
+  const isTotpEnabled = Boolean(currentUser?.totpEnabled);
+
+  const handleStartTotp = async () => {
+    setTotpBusy(true);
+    try {
+      const res = await api.setupTotp();
+      const qrDataUrl = await QRCode.toDataURL(res.otpAuthUri, { width: 180, margin: 1 });
+      setTotpSetup({ secret: res.secret, qrDataUrl });
+      setRecoveryCodes([]);
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Unable to start 2FA setup', true);
+    } finally {
+      setTotpBusy(false);
+    }
+  };
+
+  const handleEnableTotp = async () => {
+    if (!totpVerifyCode.trim()) return;
+    setTotpBusy(true);
+    try {
+      const res = await api.enableTotp(totpVerifyCode.trim());
+      setRecoveryCodes(res.recoveryCodes);
+      setTotpSetup(null);
+      setTotpVerifyCode('');
+      const refreshed = await api.getAdminState();
+      onPayload(refreshed);
+      onNotify(locale === 'fa' ? 'احراز هویت دومرحله‌ای فعال شد.' : 'Two-factor authentication enabled.');
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Invalid verification code', true);
+    } finally {
+      setTotpBusy(false);
+    }
+  };
+
+  const handleDisableTotp = async () => {
+    if (!totpDisableCode.trim()) return;
+    setTotpBusy(true);
+    try {
+      await api.disableTotp(totpDisableCode.trim());
+      setTotpDisableCode('');
+      const refreshed = await api.getAdminState();
+      onPayload(refreshed);
+      onNotify(locale === 'fa' ? 'احراز هویت دومرحله‌ای غیرفعال شد.' : 'Two-factor authentication disabled.');
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Invalid code', true);
+    } finally {
+      setTotpBusy(false);
+    }
+  };
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -223,6 +294,7 @@ export function UsersManagerModule({
               <th className="py-3 px-4 text-start">{locale === 'fa' ? 'نام' : 'Name'}</th>
               <th className="py-3 px-4 text-start">{locale === 'fa' ? 'ایمیل' : 'Email'}</th>
               <th className="py-3 px-4 text-start">{locale === 'fa' ? 'نقش' : 'Role'}</th>
+              <th className="py-3 px-4 text-start">2FA</th>
               <th className="py-3 px-4 text-start">{locale === 'fa' ? 'آخرین ورود' : 'Last Login'}</th>
               <th className="py-3 px-4 text-end">{locale === 'fa' ? 'حذف' : 'Action'}</th>
             </tr>
@@ -233,6 +305,11 @@ export function UsersManagerModule({
                 <td className="py-3 px-4 font-medium">{u.name}</td>
                 <td className="py-3 px-4 font-mono-tabular">{u.email}</td>
                 <td className="py-3 px-4">{u.role}</td>
+                <td className="py-3 px-4">
+                  <span className={u.totpEnabled ? 'text-emerald-600 font-semibold' : 'text-slate-400'}>
+                    {u.totpEnabled ? (locale === 'fa' ? 'فعال' : 'Enabled') : locale === 'fa' ? 'غیرفعال' : 'Off'}
+                  </span>
+                </td>
                 <td className="py-3 px-4 font-mono-tabular text-slate-500">
                   {u.lastLoginAt ? u.lastLoginAt.slice(0, 16).replace('T', ' ') : '—'}
                 </td>
@@ -247,6 +324,116 @@ export function UsersManagerModule({
             ))}
           </tbody>
         </table>
+      </div>
+
+      {/* Self-service Two-Factor Authentication (TOTP) */}
+      <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-semibold flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#B88E38]" />
+              <span>{locale === 'fa' ? 'احراز هویت دومرحله‌ای حساب شما (TOTP)' : 'Two-Factor Authentication (TOTP)'}</span>
+            </h3>
+            <p className="text-xs text-slate-500 mt-1">
+              {isTotpEnabled
+                ? locale === 'fa'
+                  ? 'ورود دومرحله‌ای برای حساب شما فعال است.'
+                  : 'Authenticator-app 2FA is active on your account.'
+                : locale === 'fa'
+                  ? 'با اتصال Google Authenticator یا Authy امنیت ورود خود را دو برابر کنید.'
+                  : 'Protect your account using any RFC 6238 authenticator app.'}
+            </p>
+          </div>
+          {!isTotpEnabled && !totpSetup && (
+            <button
+              type="button"
+              disabled={totpBusy}
+              onClick={handleStartTotp}
+              className="px-4 py-2 rounded-lg bg-[#0B172A] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+            >
+              {locale === 'fa' ? 'راه‌اندازی 2FA' : 'Set Up 2FA'}
+            </button>
+          )}
+        </div>
+
+        {totpSetup && (
+          <div className="p-4 rounded-lg border border-[#B88E38]/40 bg-slate-50 dark:bg-slate-950/60 flex flex-wrap gap-6 items-start">
+            <img src={totpSetup.qrDataUrl} alt="TOTP QR Code" className="w-44 h-44 rounded-lg bg-white p-2 border border-slate-200" />
+            <div className="flex-1 min-w-[240px] space-y-3 text-xs">
+              <p className="text-slate-600 dark:text-slate-300 leading-5">
+                {locale === 'fa'
+                  ? 'کد QR را با برنامه احراز هویت اسکن کنید یا کلید دستی زیر را وارد نمایید، سپس کد ۶ رقمی نمایش‌داده‌شده را تایید کنید.'
+                  : 'Scan this QR code with your authenticator app or enter the secret manually, then enter the 6-digit code to activate.'}
+              </p>
+              <p className="font-mono-tabular p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 break-all" dir="ltr">
+                {totpSetup.secret}
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={totpVerifyCode}
+                  onChange={(e) => setTotpVerifyCode(e.target.value)}
+                  placeholder="123456"
+                  className="w-36 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono-tabular tracking-widest"
+                />
+                <button
+                  type="button"
+                  disabled={totpBusy}
+                  onClick={handleEnableTotp}
+                  className="px-4 py-2 rounded-lg bg-[#B88E38] text-[#0B172A] font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  {locale === 'fa' ? 'تایید و فعال‌سازی' : 'Verify & Enable'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTotpSetup(null)}
+                  className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
+                >
+                  {locale === 'fa' ? 'انصراف' : 'Cancel'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {recoveryCodes.length > 0 && (
+          <div className="p-4 rounded-lg border border-emerald-500/40 bg-emerald-50/70 dark:bg-emerald-950/30 space-y-2 text-xs">
+            <p className="font-semibold text-emerald-800 dark:text-emerald-200">
+              {locale === 'fa'
+                ? 'کدهای بازیابی یک‌بارمصرف (حتماً در جای امن ذخیره کنید):'
+                : 'Single-use recovery codes (save these securely now):'}
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono-tabular" dir="ltr">
+              {recoveryCodes.map((code) => (
+                <div key={code} className="px-2.5 py-1.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-center">
+                  {code}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {isTotpEnabled && (
+          <div className="flex flex-wrap items-center gap-2 pt-2 text-xs">
+            <input
+              type="text"
+              dir="ltr"
+              value={totpDisableCode}
+              onChange={(e) => setTotpDisableCode(e.target.value)}
+              placeholder={locale === 'fa' ? 'کد 2FA یا کد بازیابی' : 'TOTP or recovery code'}
+              className="w-48 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent font-mono-tabular"
+            />
+            <button
+              type="button"
+              disabled={totpBusy}
+              onClick={handleDisableTotp}
+              className="px-4 py-2 rounded-lg border border-red-300 dark:border-red-800 text-red-600 cursor-pointer disabled:opacity-50"
+            >
+              {locale === 'fa' ? 'غیرفعال‌سازی 2FA' : 'Disable 2FA'}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

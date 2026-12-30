@@ -5,6 +5,9 @@ import {
   Check,
   Copy,
   Download,
+  Eye,
+  FileAudio,
+  FileText,
   Image as ImageIcon,
   Play,
   Plus,
@@ -40,15 +43,18 @@ export function MediaLibraryModule({
   onNotify: (msg: string, isError?: boolean) => void;
 }) {
   const [folderFilter, setFolderFilter] = useState<string>('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'image' | 'audio' | 'document'>('all');
   const [query, setQuery] = useState('');
   const [uploadFolder, setUploadFolder] = useState('general');
   const [uploading, setUploading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const folders = ['all', 'hero', 'app', 'videos', 'news', 'branding', 'general'];
+  const folders = ['all', 'hero', 'app', 'videos', 'news', 'branding', 'audio', 'documents', 'general'];
   const filtered = draft.media.filter((m) => {
+    const fType = m.fileType || 'image';
     if (folderFilter !== 'all' && m.folder !== folderFilter) return false;
+    if (typeFilter !== 'all' && fType !== typeFilter) return false;
     const q = query.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -63,7 +69,17 @@ export function MediaLibraryModule({
     try {
       const res = await api.uploadMedia(files, uploadFolder);
       onPayload(res);
-      onNotify(locale === 'fa' ? 'تصاویر با موفقیت آپلود شدند.' : 'Images uploaded successfully.');
+      if (res.duplicates && res.duplicates.length > 0) {
+        const names = res.duplicates.map((d) => d.originalName).join(', ');
+        onNotify(
+          locale === 'fa'
+            ? `آپلود انجام شد. فایل تکراری (SHA-256 مشابه) شناسایی شد: ${names}`
+            : `Uploaded. Duplicate content detected (same SHA-256): ${names}`,
+          true
+        );
+      } else {
+        onNotify(locale === 'fa' ? 'فایل‌ها با موفقیت آپلود شدند.' : 'Media files uploaded successfully.');
+      }
     } catch (err) {
       onNotify(err instanceof Error ? err.message : 'Upload failed', true);
     } finally {
@@ -100,6 +116,33 @@ export function MediaLibraryModule({
     });
   };
 
+  const getMediaUsages = (url: string): string[] => {
+    if (!url) return [];
+    const uses: string[] = [];
+    if (draft.settings.logoUrl === url) uses.push(locale === 'fa' ? 'تنظیمات: لوگوی هدر' : 'Settings: Header Logo');
+    if (draft.footer.logoUrl === url) uses.push(locale === 'fa' ? 'فوتر: لوگوی فوتر' : 'Footer: Logo');
+    if (draft.seo.ogImage === url) uses.push('SEO: OG Image');
+    if (draft.seo.faviconUrl === url) uses.push('SEO: Favicon');
+    for (const sec of draft.homeSections) {
+      if (sec.bgImage === url) uses.push(`${locale === 'fa' ? 'بخش' : 'Section'}: ${t(sec.title, locale)} (bg)`);
+      if (sec.foregroundImage === url) uses.push(`${locale === 'fa' ? 'بخش' : 'Section'}: ${t(sec.title, locale)} (image)`);
+    }
+    for (const p of draft.pages) {
+      if (p.heroImage === url) uses.push(`${locale === 'fa' ? 'صفحه' : 'Page'}: ${p.slug}`);
+      if (p.blocks.some((b) => b.imageUrl === url)) uses.push(`${locale === 'fa' ? 'محتوای صفحه' : 'Page Block'}: ${p.slug}`);
+    }
+    for (const n of draft.news) {
+      if (n.featuredImage === url || n.blocks.some((b) => b.imageUrl === url)) {
+        uses.push(`${locale === 'fa' ? 'خبر' : 'News'}: ${t(n.title, locale)}`);
+      }
+    }
+    for (const v of draft.videos) {
+      if (v.thumbnailUrl === url) uses.push(`${locale === 'fa' ? 'کاور ویدیو' : 'Video Cover'}: ${t(v.title, locale)}`);
+    }
+    return uses;
+  };
+  const editingUsages = editing ? getMediaUsages(editing.url) : [];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -109,8 +152,8 @@ export function MediaLibraryModule({
           </h2>
           <p className="text-xs text-slate-500 mt-1">
             {locale === 'fa'
-              ? 'پشتیبانی از JPG، PNG، WebP و SVG با بررسی امنیتی فایل‌ها.'
-              : 'Supports JPG, PNG, WebP, and sanitized SVG uploads stored persistently on server disk.'}
+              ? 'پشتیبانی از تصاویر (JPG، PNG، WebP، SVG)، فایل صوتی (MP3، WAV، OGG) و اسناد (PDF).'
+              : 'Supports images (JPG, PNG, WebP, SVG), audio (MP3, WAV, OGG), and PDF documents on server disk.'}
           </p>
         </div>
 
@@ -126,13 +169,15 @@ export function MediaLibraryModule({
             <option value="videos">videos</option>
             <option value="news">news</option>
             <option value="branding">branding</option>
+            <option value="audio">audio</option>
+            <option value="documents">documents</option>
           </select>
           <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-[#B88E38] text-[#0B172A] cursor-pointer">
             <Plus className="w-4 h-4" />
-            <span>{uploading ? (locale === 'fa' ? 'در حال آپلود...' : 'Uploading...') : locale === 'fa' ? 'آپلود تصاویر' : 'Upload Images'}</span>
+            <span>{uploading ? (locale === 'fa' ? 'در حال آپلود...' : 'Uploading...') : locale === 'fa' ? 'آپلود فایل' : 'Upload Media'}</span>
             <input
               type="file"
-              accept=".jpg,.jpeg,.png,.webp,.svg"
+              accept=".jpg,.jpeg,.png,.webp,.svg,.mp3,.wav,.ogg,.pdf"
               multiple
               className="hidden"
               onChange={(e) => {
@@ -165,8 +210,8 @@ export function MediaLibraryModule({
         <Upload className="w-5 h-5 mx-auto mb-2 opacity-60" />
         <p>
           {locale === 'fa'
-            ? 'فایل‌های تصویر را اینجا بکشید و رها کنید تا به‌صورت همزمان بارگذاری شوند (حداکثر ۱۲ مگابایت برای هر فایل).'
-            : 'Drag and drop multiple images here to upload simultaneously (up to 12 MB per image).'}
+            ? 'تصاویر، فایل‌های صوتی یا PDF را اینجا بکشید و رها کنید تا به‌صورت همزمان بارگذاری شوند.'
+            : 'Drag and drop images, audio tracks, or PDF documents here to upload simultaneously.'}
         </p>
       </div>
 
@@ -185,38 +230,59 @@ export function MediaLibraryModule({
             </button>
           ))}
         </div>
-        <div className="relative min-w-[220px]">
-          <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 text-slate-400" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={locale === 'fa' ? 'جستجوی فایل...' : 'Search filename...'}
-            className="w-full ps-9 pe-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value as 'all' | 'image' | 'audio' | 'document')}
+            className="px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+          >
+            <option value="all">{locale === 'fa' ? 'همه نوع‌ها' : 'All types'}</option>
+            <option value="image">{locale === 'fa' ? 'تصاویر' : 'Images'}</option>
+            <option value="audio">{locale === 'fa' ? 'صوتی' : 'Audio'}</option>
+            <option value="document">{locale === 'fa' ? 'اسناد PDF' : 'Documents'}</option>
+          </select>
+          <div className="relative min-w-[200px]">
+            <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 text-slate-400" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={locale === 'fa' ? 'جستجوی فایل...' : 'Search filename...'}
+              className="w-full ps-9 pe-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+            />
+          </div>
         </div>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-        {filtered.map((item) => (
-          <div
-            key={item.id}
-            onClick={() => setEditingId(item.id)}
-            className={`rounded-xl border overflow-hidden cursor-pointer bg-white dark:bg-slate-900 transition-colors ${
-              editingId === item.id ? 'border-[#B88E38] ring-1 ring-[#B88E38]' : 'border-slate-200 dark:border-slate-800'
-            }`}
-          >
-            <div className="aspect-[4/3] overflow-hidden bg-slate-100 dark:bg-slate-800">
-              <SafeImage src={item.url} alt={t(item.alt, locale)} className="w-full h-full object-cover" />
+        {filtered.map((item) => {
+          const fType = item.fileType || 'image';
+          return (
+            <div
+              key={item.id}
+              onClick={() => setEditingId(item.id)}
+              className={`rounded-xl border overflow-hidden cursor-pointer bg-white dark:bg-slate-900 transition-colors ${
+                editingId === item.id ? 'border-[#B88E38] ring-1 ring-[#B88E38]' : 'border-slate-200 dark:border-slate-800'
+              }`}
+            >
+              <div className="aspect-[4/3] overflow-hidden bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                {fType === 'audio' ? (
+                  <FileAudio className="w-10 h-10 text-[#B88E38]" />
+                ) : fType === 'document' ? (
+                  <FileText className="w-10 h-10 text-[#0B172A] dark:text-[#C9A24B]" />
+                ) : (
+                  <SafeImage src={item.url} alt={t(item.alt, locale)} className="w-full h-full object-cover" />
+                )}
+              </div>
+              <div className="p-3 space-y-1">
+                <p className="text-xs font-semibold truncate">{item.originalName}</p>
+                <p className="text-[11px] text-slate-500 tabular-nums">
+                  {item.folder} · {formatBytes(item.size)}
+                </p>
+              </div>
             </div>
-            <div className="p-3 space-y-1">
-              <p className="text-xs font-semibold truncate">{item.originalName}</p>
-              <p className="text-[11px] text-slate-500 tabular-nums">
-                {item.folder} · {formatBytes(item.size)}
-              </p>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {editing && (
@@ -229,7 +295,7 @@ export function MediaLibraryModule({
                 <span>{locale === 'fa' ? 'جایگزینی' : 'Replace'}</span>
                 <input
                   type="file"
-                  accept=".jpg,.jpeg,.png,.webp,.svg"
+                  accept=".jpg,.jpeg,.png,.webp,.svg,.mp3,.wav,.ogg,.pdf"
                   className="hidden"
                   onChange={(e) => {
                     const f = e.target.files?.[0];
@@ -248,6 +314,21 @@ export function MediaLibraryModule({
               </button>
             </div>
           </div>
+          <p className="text-[11px] font-mono-tabular text-slate-500 break-all">URL: {editing.url}</p>
+          {editing.fileType === 'audio' && (
+            <audio controls src={editing.url} className="w-full" />
+          )}
+          {editing.fileType === 'document' && (
+            <a
+              href={editing.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs text-[#B88E38] underline"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>{locale === 'fa' ? 'دریافت سند PDF' : 'Download PDF Document'}</span>
+            </a>
+          )}
           <LocalizedField
             label={locale === 'fa' ? 'متن جایگزین (Alt Text)' : 'Alt Text'}
             value={editing.alt}
@@ -260,6 +341,24 @@ export function MediaLibraryModule({
             rows={2}
             onChange={(next) => updateMediaMeta(editing.id, { description: next })}
           />
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+            <h4 className="text-xs font-semibold">
+              {locale === 'fa' ? 'ردیاب محل استفاده در سایت' : 'Media Usage Tracker'} ({editingUsages.length})
+            </h4>
+            {editingUsages.length === 0 ? (
+              <p className="text-[11px] text-slate-500">
+                {locale === 'fa'
+                  ? 'این فایل در حال حاضر در هیچ بخش، صفحه یا خبری ارجاع نشده است.'
+                  : 'Not currently referenced in any section, page, article, video, or SEO field.'}
+              </p>
+            ) : (
+              <ul className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300 list-disc ps-5">
+                {editingUsages.map((u) => (
+                  <li key={u}>{u}</li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       )}
     </div>
@@ -376,8 +475,14 @@ export function VideoManagerModule({
               <SafeImage src={v.thumbnailUrl} alt={t(v.title, locale)} className="w-20 h-14 object-cover rounded-lg shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold truncate">{t(v.title, locale)}</p>
-                <p className="text-[11px] text-slate-500">
-                  {v.status === 'published' ? (locale === 'fa' ? 'منتشرشده' : 'Published') : locale === 'fa' ? 'پیش‌نویس' : 'Draft'} · {v.duration}
+                <p className="text-[11px] text-slate-500 flex items-center gap-1.5">
+                  <span>
+                    {v.status === 'published' ? (locale === 'fa' ? 'منتشرشده' : 'Published') : locale === 'fa' ? 'پیش‌نویس' : 'Draft'} · {v.duration}
+                  </span>
+                  {v.featured && <Star className="w-3 h-3 text-[#B88E38] fill-current" />}
+                  <span className="inline-flex items-center gap-0.5 font-mono-tabular">
+                    · <Eye className="w-3 h-3" /> {formatNumber(v.viewCount || 0, locale)}
+                  </span>
                 </p>
               </div>
               <div className="flex flex-col gap-0.5" onClick={(e) => e.stopPropagation()}>
@@ -448,7 +553,7 @@ export function VideoManagerModule({
                 onChange={(next) => updateSelected({ category: next })}
               />
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <label className="text-xs space-y-1 block">
                   <span className="text-slate-500">{locale === 'fa' ? 'مدت زمان' : 'Duration'}</span>
                   <input
@@ -478,6 +583,35 @@ export function VideoManagerModule({
                     className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent font-mono-tabular"
                   />
                 </label>
+                <label className="text-xs space-y-1 block">
+                  <span className="text-slate-500">{locale === 'fa' ? 'زمان‌بندی انتشار' : 'Schedule Publish'}</span>
+                  <input
+                    type="datetime-local"
+                    dir="ltr"
+                    value={selected.scheduledAt ? selected.scheduledAt.slice(0, 16) : ''}
+                    onChange={(e) =>
+                      updateSelected({
+                        scheduledAt: e.target.value ? new Date(e.target.value).toISOString() : undefined,
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent font-mono-tabular"
+                  />
+                </label>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(selected.featured)}
+                    onChange={(e) => updateSelected({ featured: e.target.checked })}
+                  />
+                  <span>{locale === 'fa' ? 'ویدیوی ویژه (بنر بالای صفحه ویدیوها)' : 'Featured Video Banner'}</span>
+                </label>
+                <span className="text-xs text-slate-500 font-mono-tabular inline-flex items-center gap-1">
+                  <Eye className="w-3.5 h-3.5" />
+                  {formatNumber(selected.viewCount || 0, locale)} {locale === 'fa' ? 'بازدید' : 'views'}
+                </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
@@ -542,6 +676,18 @@ export function VideoManagerModule({
                   </label>
                 </div>
               )}
+
+              <label className="block space-y-1 text-xs">
+                <span className="text-slate-500">{locale === 'fa' ? 'آدرس زیرنویس WebVTT (اختیاری)' : 'WebVTT Subtitle URL (optional)'}</span>
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={selected.subtitleUrl || ''}
+                  placeholder="https://... or /subtitles/video.vtt"
+                  onChange={(e) => updateSelected({ subtitleUrl: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-mono-tabular"
+                />
+              </label>
 
               <label className="block space-y-1 text-xs">
                 <span className="text-slate-500">{locale === 'fa' ? 'برچسب‌ها (با کاما جدا کنید)' : 'Tags (comma-separated)'}</span>

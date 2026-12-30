@@ -45,6 +45,17 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  subscribeNewsletter: (payload: { email: string; locale: 'fa' | 'en' }) =>
+    requestJson<{ ok: boolean; alreadySubscribed?: boolean }>('/api/public/newsletter', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  trackVideoView: (videoId: string) =>
+    fetch(`/api/public/video/${encodeURIComponent(videoId)}/view`, {
+      method: 'POST',
+    })
+      .then((r) => r.json())
+      .catch(() => null),
 
   // Auth
   getAuthStatus: () =>
@@ -52,18 +63,48 @@ export const api = {
       '/api/auth/status'
     ),
   setupAdmin: (payload: { name: string; email: string; password: string }) =>
-    requestJson<{ token: string; user: { id: string; email: string; name: string; role: AdminRole } }>(
-      '/api/auth/setup',
-      { method: 'POST', body: JSON.stringify(payload) }
-    ),
-  login: (payload: { email?: string; password: string }) =>
-    requestJson<{ token: string; user: { id: string; email: string; name: string; role: AdminRole } }>(
-      '/api/auth/login',
-      { method: 'POST', body: JSON.stringify(payload) }
-    ),
+    requestJson<{
+      token: string;
+      user: { id: string; email: string; name: string; role: AdminRole; totpEnabled?: boolean };
+    }>('/api/auth/setup', { method: 'POST', body: JSON.stringify(payload) }),
+  login: async (payload: { email?: string; password: string; totpCode?: string }) => {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.error || `Request failed (${res.status})`) as Error & {
+        requiresTotp?: boolean;
+      };
+      if (data.requiresTotp) err.requiresTotp = true;
+      throw err;
+    }
+    return data as {
+      token: string;
+      user: { id: string; email: string; name: string; role: AdminRole; totpEnabled?: boolean };
+    };
+  },
   logout: () => requestJson<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }),
   me: () =>
-    requestJson<{ user: { userId: string; email: string; name: string; role: AdminRole } }>('/api/auth/me'),
+    requestJson<{
+      user: { userId: string; email: string; name: string; role: AdminRole; totpEnabled?: boolean };
+    }>('/api/auth/me'),
+  setupTotp: () =>
+    requestJson<{ secret: string; otpAuthUri: string }>('/api/auth/totp/setup', {
+      method: 'POST',
+    }),
+  enableTotp: (code: string) =>
+    requestJson<{ ok: boolean; recoveryCodes: string[] }>('/api/auth/totp/enable', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    }),
+  disableTotp: (code: string) =>
+    requestJson<{ ok: boolean }>('/api/auth/totp/disable', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    }),
 
   // Admin CMS
   getAdminState: () => requestJson<AdminDashboardPayload>('/api/admin/state'),
@@ -82,12 +123,29 @@ export const api = {
       method: 'POST',
     }),
 
+  // AI Assistant (proposal-only)
+  aiAssist: (payload: {
+    task: string;
+    prompt: string;
+    context?: string;
+    locale: 'fa' | 'en';
+  }) =>
+    requestJson<{ result: string }>('/api/admin/ai/assist', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
   // Media
   uploadMedia: (files: File[], folder: string) => {
     const fd = new FormData();
     fd.append('folder', folder);
     for (const file of files) fd.append('files', file);
-    return requestJson<AdminDashboardPayload & { added: unknown[] }>('/api/admin/media', {
+    return requestJson<
+      AdminDashboardPayload & {
+        added: unknown[];
+        duplicates?: { originalName: string; duplicateOf: string }[];
+      }
+    >('/api/admin/media', {
       method: 'POST',
       body: fd,
     });
@@ -158,7 +216,7 @@ export const api = {
       method: 'DELETE',
     }),
 
-  // Contacts
+  // Contacts & Newsletter
   markContactRead: (id: string, read: boolean) =>
     requestJson<AdminDashboardPayload>(`/api/admin/contacts/${encodeURIComponent(id)}`, {
       method: 'PATCH',
@@ -166,6 +224,10 @@ export const api = {
     }),
   deleteContact: (id: string) =>
     requestJson<AdminDashboardPayload>(`/api/admin/contacts/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+  deleteSubscriber: (id: string) =>
+    requestJson<AdminDashboardPayload>(`/api/admin/newsletter/${encodeURIComponent(id)}`, {
       method: 'DELETE',
     }),
 

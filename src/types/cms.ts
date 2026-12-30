@@ -107,12 +107,44 @@ export interface PageSection {
   bgColor: string;
   textColor: string;
   bgImage?: string;
+  bgVideoUrl?: string;
   foregroundImage?: string;
   paddingY: number;
   hidden: boolean;
   order: number;
   decorativeAccent: boolean;
   items?: FeatureCardData[];
+}
+
+export interface SectionTemplate {
+  id: string;
+  name: LocalizedText;
+  section: PageSection;
+  createdAt: string;
+}
+
+export interface RedirectRule {
+  id: string;
+  fromPath: string;
+  toPath: string;
+  statusCode: 301 | 302;
+  enabled: boolean;
+}
+
+export interface AnnouncementBanner {
+  enabled: boolean;
+  text: LocalizedText;
+  ctaLabel: LocalizedText;
+  ctaUrl: string;
+  bgColor: string;
+  textColor: string;
+}
+
+export interface NewsletterSubscriber {
+  id: string;
+  email: string;
+  locale: Locale;
+  createdAt: string;
 }
 
 export interface NavItem {
@@ -165,8 +197,10 @@ export interface MediaItem {
   filename: string;
   originalName: string;
   mimeType: string;
+  fileType?: 'image' | 'audio' | 'document';
   size: number;
-  folder: 'general' | 'hero' | 'app' | 'videos' | 'news' | 'branding';
+  sha256?: string;
+  folder: 'general' | 'hero' | 'app' | 'videos' | 'news' | 'branding' | 'documents' | 'audio';
   url: string;
   alt: LocalizedText;
   description: LocalizedText;
@@ -185,8 +219,12 @@ export interface VideoItem {
   sourceType: 'upload' | 'embed';
   videoUrl: string;
   embedUrl: string;
+  subtitleUrl?: string;
+  featured?: boolean;
+  viewCount?: number;
   duration: string;
   publishedAt: string;
+  scheduledAt?: string;
   status: PublishStatus;
   order: number;
 }
@@ -200,6 +238,7 @@ export interface NewsItem {
   featuredImage: string;
   author: string;
   publishedAt: string;
+  scheduledAt?: string;
   status: PublishStatus;
   blocks: RichBlock[];
 }
@@ -241,6 +280,7 @@ export interface SeoSettings {
   canonicalUrl: string;
   robotsTxt: string;
   sitemapEnabled: boolean;
+  noIndex?: boolean;
 }
 
 export interface SiteSettings {
@@ -253,9 +293,11 @@ export interface SiteSettings {
   maintenanceMode: boolean;
   analyticsId: string;
   contactFormEnabled: boolean;
+  newsletterEnabled?: boolean;
   appPackageName: string;
   supportEmail: string;
   supportHours: LocalizedText;
+  announcementBanner?: AnnouncementBanner;
 }
 
 export interface CmsState {
@@ -266,6 +308,8 @@ export interface CmsState {
   navigation: NavItem[];
   footer: FooterConfig;
   homeSections: PageSection[];
+  sectionTemplates?: SectionTemplate[];
+  redirects?: RedirectRule[];
   pages: StaticPage[];
   media: MediaItem[];
   videos: VideoItem[];
@@ -289,6 +333,7 @@ export interface AdminUserPublic {
   email: string;
   name: string;
   role: AdminRole;
+  totpEnabled?: boolean;
   createdAt: string;
   lastLoginAt?: string;
 }
@@ -325,15 +370,31 @@ export interface AnalyticsSummary {
   pageViews: Record<string, number>;
 }
 
+export type AiTaskType =
+  | 'generate_copy'
+  | 'rewrite'
+  | 'headlines'
+  | 'seo_meta'
+  | 'faq_suggestions'
+  | 'draft_news'
+  | 'alt_text'
+  | 'translate'
+  | 'homepage_audit'
+  | 'explain_cms';
+
 export interface StorageSummary {
   imagesBytes: number;
   videosBytes: number;
+  audioBytes?: number;
+  documentsBytes?: number;
   apksBytes: number;
   backupsBytes: number;
   totalBytes: number;
   fileCounts: {
     images: number;
     videos: number;
+    audio?: number;
+    documents?: number;
     apks: number;
     backups: number;
   };
@@ -359,8 +420,10 @@ export interface AdminDashboardPayload {
   analytics: AnalyticsSummary;
   storage: StorageSummary;
   contacts: ContactSubmission[];
+  newsletterSubscribers: NewsletterSubscriber[];
   users: AdminUserPublic[];
   backups: BackupMeta[];
+  aiConfigured: boolean;
 }
 
 export interface PublicSitePayload {

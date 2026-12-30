@@ -184,11 +184,23 @@ export function createInitialCmsState(): CmsState {
       maintenanceMode: false,
       analyticsId: '',
       contactFormEnabled: true,
+      newsletterEnabled: true,
       appPackageName: 'ir.mokplus.android',
       supportEmail: 'support@mokplus.ir',
       supportHours: {
         fa: 'شنبه تا پنجشنبه، ساعت ۹ تا ۱۸',
         en: 'Saturday to Thursday, 09:00 – 18:00 IRST',
+      },
+      announcementBanner: {
+        enabled: false,
+        text: {
+          fa: 'نسخه جدید اپلیکیشن اندروید MOK هم‌اکنون آماده دریافت مستقیم از سرور رسمی است.',
+          en: 'A new official MOK Android release is now available for direct download.',
+        },
+        ctaLabel: { fa: 'مشاهده نسخه جدید', en: 'View Release' },
+        ctaUrl: '/download',
+        bgColor: '#B88E38',
+        textColor: '#0B172A',
       },
     },
     seo: {
@@ -209,6 +221,7 @@ export function createInitialCmsState(): CmsState {
       canonicalUrl: 'https://mokplus.ir',
       robotsTxt: 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/admin\nSitemap: https://mokplus.ir/sitemap.xml\n',
       sitemapEnabled: true,
+      noIndex: false,
     },
     activeThemeId: 'mok-default',
     themes: structuredClone(DEFAULT_THEMES),
@@ -456,6 +469,8 @@ export function createInitialCmsState(): CmsState {
         decorativeAccent: true,
       },
     ],
+    sectionTemplates: [],
+    redirects: [],
     pages: [
       {
         slug: 'home',

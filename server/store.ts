@@ -8,6 +8,7 @@ import type {
   BackupMeta,
   CmsState,
   ContactSubmission,
+  NewsletterSubscriber,
   StorageSummary,
   VersionSnapshot,
 } from '../src/types/cms.ts';
@@ -19,6 +20,9 @@ export interface StoredAdminUser {
   name: string;
   role: AdminRole;
   passwordHash: string;
+  totpSecret?: string;
+  totpEnabled?: boolean;
+  totpRecoveryHashes?: string[];
   createdAt: string;
   lastLoginAt?: string;
 }
@@ -34,6 +38,7 @@ export interface PersistedDatabase {
   users: StoredAdminUser[];
   auditLogs: AuditLog[];
   contacts: ContactSubmission[];
+  newsletter: NewsletterSubscriber[];
   analytics: AnalyticsSummary;
   backups: BackupMeta[];
 }
@@ -43,11 +48,22 @@ export const DB_FILE = path.join(DATA_DIR, 'mok-cms.json');
 export const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
 export const IMAGES_DIR = path.join(UPLOADS_DIR, 'images');
 export const VIDEOS_DIR = path.join(UPLOADS_DIR, 'videos');
+export const AUDIO_DIR = path.join(UPLOADS_DIR, 'audio');
+export const DOCS_DIR = path.join(UPLOADS_DIR, 'documents');
 export const APKS_DIR = path.join(UPLOADS_DIR, 'apks');
 export const BACKUPS_DIR = path.join(DATA_DIR, 'backups');
 
 function ensureDirectories() {
-  for (const dir of [DATA_DIR, UPLOADS_DIR, IMAGES_DIR, VIDEOS_DIR, APKS_DIR, BACKUPS_DIR]) {
+  for (const dir of [
+    DATA_DIR,
+    UPLOADS_DIR,
+    IMAGES_DIR,
+    VIDEOS_DIR,
+    AUDIO_DIR,
+    DOCS_DIR,
+    APKS_DIR,
+    BACKUPS_DIR,
+  ]) {
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
@@ -65,7 +81,98 @@ export function safeResolveWithin(baseDir: string, unsafeFilename: string): stri
   return resolved;
 }
 
+export function detectMagicBytes(filePath: string, ext: string): boolean {
+  let fd: number | null = null;
+  try {
+    fd = fs.openSync(filePath, 'r');
+    const buf = Buffer.alloc(16);
+    const bytesRead = fs.readSync(fd, buf, 0, 16, 0);
+    if (bytesRead < 4) return false;
+    const e = ext.toLowerCase();
+    if (e === '.png') {
+      return buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+    }
+    if (e === '.jpg' || e === '.jpeg') {
+      return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+    }
+    if (e === '.webp') {
+      return (
+        bytesRead >= 12 &&
+        buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+        buf.subarray(8, 12).toString('ascii') === 'WEBP'
+      );
+    }
+    if (e === '.svg') {
+      const head = fs.readFileSync(filePath, 'utf8').slice(0, 512).trimStart().toLowerCase();
+      return head.startsWith('<svg') || head.startsWith('<?xml');
+    }
+    if (e === '.pdf') {
+      return buf.subarray(0, 4).toString('ascii') === '%PDF';
+    }
+    if (e === '.mp3') {
+      const isId3 = buf.subarray(0, 3).toString('ascii') === 'ID3';
+      const isFrameSync = buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0;
+      return isId3 || isFrameSync;
+    }
+    if (e === '.wav') {
+      return (
+        bytesRead >= 12 &&
+        buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+        buf.subarray(8, 12).toString('ascii') === 'WAVE'
+      );
+    }
+    if (e === '.ogg') {
+      return buf.subarray(0, 4).toString('ascii') === 'OggS';
+    }
+    if (e === '.mp4') {
+      return bytesRead >= 8 && buf.subarray(4, 8).toString('ascii') === 'ftyp';
+    }
+    if (e === '.webm') {
+      return buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3;
+    }
+    if (e === '.apk') {
+      // Android APK is a ZIP archive starting with PK\x03\x04
+      return buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04;
+    }
+    return false;
+  } catch {
+    return false;
+  } finally {
+    if (fd !== null) {
+      try {
+        fs.closeSync(fd);
+      } catch {
+        // ignore
+      }
+    }
+  }
+}
+
 let cachedDb: PersistedDatabase | null = null;
+
+function ensureCmsDefaults(state: CmsState) {
+  if (!Array.isArray(state.sectionTemplates)) state.sectionTemplates = [];
+  if (!Array.isArray(state.redirects)) state.redirects = [];
+  if (typeof state.settings.newsletterEnabled !== 'boolean') {
+    state.settings.newsletterEnabled = true;
+  }
+  if (!state.settings.announcementBanner) {
+    state.settings.announcementBanner = {
+      enabled: false,
+      text: {
+        fa: 'نسخه جدید اپلیکیشن اندروید MOK هم‌اکنون آماده دریافت مستقیم از سرور رسمی است.',
+        en: 'A new official MOK Android release is now available for direct download.',
+      },
+      ctaLabel: { fa: 'مشاهده نسخه جدید', en: 'View Release' },
+      ctaUrl: '/download',
+      bgColor: '#B88E38',
+      textColor: '#0B172A',
+    };
+  }
+  if (typeof state.seo.noIndex !== 'boolean') {
+    state.seo.noIndex = false;
+  }
+}
 
 export function getDb(): PersistedDatabase {
   ensureDirectories();
@@ -76,6 +183,9 @@ export function getDb(): PersistedDatabase {
       const raw = fs.readFileSync(DB_FILE, 'utf8');
       const parsed = JSON.parse(raw) as PersistedDatabase;
       if (parsed && parsed.draft && parsed.published) {
+        if (!Array.isArray(parsed.newsletter)) parsed.newsletter = [];
+        ensureCmsDefaults(parsed.draft);
+        ensureCmsDefaults(parsed.published);
         cachedDb = parsed;
         return cachedDb;
       }
@@ -87,7 +197,7 @@ export function getDb(): PersistedDatabase {
   const initial = createInitialCmsState();
   const now = new Date().toISOString();
   cachedDb = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     draft: structuredClone(initial),
     published: structuredClone(initial),
     hasUnpublishedChanges: false,
@@ -105,6 +215,7 @@ export function getDb(): PersistedDatabase {
     users: [],
     auditLogs: [],
     contacts: [],
+    newsletter: [],
     analytics: createInitialAnalytics(),
     backups: [],
   };
@@ -177,6 +288,23 @@ export function recordDownload(apkId: string): void {
   saveDb();
 }
 
+export function recordVideoView(videoId: string): number {
+  const db = getDb();
+  let views = 0;
+  const pubVid = db.published.videos.find((v) => v.id === videoId);
+  if (pubVid) {
+    pubVid.viewCount = (pubVid.viewCount || 0) + 1;
+    views = pubVid.viewCount;
+  }
+  const draftVid = db.draft.videos.find((v) => v.id === videoId);
+  if (draftVid) {
+    draftVid.viewCount = (draftVid.viewCount || 0) + 1;
+    if (!views) views = draftVid.viewCount;
+  }
+  saveDb();
+  return views;
+}
+
 function measureDir(dir: string): { bytes: number; count: number } {
   if (!fs.existsSync(dir)) return { bytes: 0, count: 0 };
   let bytes = 0;
@@ -200,17 +328,24 @@ export function getStorageSummary(): StorageSummary {
   ensureDirectories();
   const images = measureDir(IMAGES_DIR);
   const videos = measureDir(VIDEOS_DIR);
+  const audio = measureDir(AUDIO_DIR);
+  const documents = measureDir(DOCS_DIR);
   const apks = measureDir(APKS_DIR);
   const backups = measureDir(BACKUPS_DIR);
   return {
     imagesBytes: images.bytes,
     videosBytes: videos.bytes,
+    audioBytes: audio.bytes,
+    documentsBytes: documents.bytes,
     apksBytes: apks.bytes,
     backupsBytes: backups.bytes,
-    totalBytes: images.bytes + videos.bytes + apks.bytes + backups.bytes,
+    totalBytes:
+      images.bytes + videos.bytes + audio.bytes + documents.bytes + apks.bytes + backups.bytes,
     fileCounts: {
       images: images.count,
       videos: videos.count,
+      audio: audio.count,
+      documents: documents.count,
       apks: apks.count,
       backups: backups.count,
     },

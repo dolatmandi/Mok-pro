@@ -10,6 +10,8 @@ import {
   YAxis,
 } from 'recharts';
 import {
+  AlertTriangle,
+  CheckCircle2,
   Download,
   FileText,
   Film,
@@ -34,6 +36,12 @@ export function AdminOverview({
     draft.apks.find((a) => a.isRecommended) || draft.apks[0];
   const publishedNewsCount = draft.news.filter((n) => n.status === 'published').length;
   const publishedVideosCount = draft.videos.filter((v) => v.status === 'published').length;
+  const unreadContactsCount = payload.contacts.filter((c) => !c.read).length;
+  const missingAltCount = draft.media.filter(
+    (m) => (!m.fileType || m.fileType === 'image') && (!m.alt.fa.trim() || !m.alt.en.trim())
+  ).length;
+  const hasRealApk = Boolean(recommendedApk && recommendedApk.hasFile);
+  const subscriberCount = (payload.newsletterSubscribers || []).length;
 
   const stats = [
     {
@@ -170,11 +178,122 @@ export function AdminOverview({
         </div>
       </div>
 
+      <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+        <h3 className="text-sm font-semibold">
+          {locale === 'fa' ? 'سلامت سیستم و کارهای در انتظار' : 'System Health & Pending Tasks'}
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <button
+            type="button"
+            onClick={() => onNavigateTab('builder')}
+            className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-2.5 text-start cursor-pointer hover:border-[#B88E38]"
+          >
+            {payload.hasUnpublishedChanges ? (
+              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            )}
+            <span>
+              {payload.hasUnpublishedChanges
+                ? locale === 'fa'
+                  ? 'دارای پیش‌نویس منتشرنشده'
+                  : 'Unpublished draft changes'
+                : locale === 'fa'
+                  ? 'تمام تغییرات منتشر شده'
+                  : 'All changes published'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigateTab('settings')}
+            className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-2.5 text-start cursor-pointer hover:border-[#B88E38]"
+          >
+            {unreadContactsCount > 0 ? (
+              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            )}
+            <span className="font-mono-tabular">
+              {unreadContactsCount} {locale === 'fa' ? 'پیام خوانده‌نشده' : 'unread contact(s)'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigateTab('media')}
+            className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-2.5 text-start cursor-pointer hover:border-[#B88E38]"
+          >
+            {missingAltCount > 0 ? (
+              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            )}
+            <span className="font-mono-tabular">
+              {missingAltCount} {locale === 'fa' ? 'تصویر فاقد Alt دوزبانه' : 'image(s) missing alt text'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigateTab('apks')}
+            className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-2.5 text-start cursor-pointer hover:border-[#B88E38]"
+          >
+            {hasRealApk ? (
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            ) : (
+              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+            )}
+            <span>
+              {hasRealApk
+                ? locale === 'fa'
+                  ? 'فایل APK روی سرور آماده است'
+                  : 'Recommended APK binary ready'
+                : locale === 'fa'
+                  ? 'فایل APK هنوز آپلود نشده'
+                  : 'APK binary upload pending'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigateTab('marketing')}
+            className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-2.5 text-start cursor-pointer hover:border-[#B88E38]"
+          >
+            <CheckCircle2 className="w-4 h-4 text-[#B88E38] shrink-0" />
+            <span className="font-mono-tabular">
+              {formatNumber(subscriberCount, locale)} {locale === 'fa' ? 'مشترک خبرنامه' : 'newsletter subscriber(s)'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigateTab('ai')}
+            className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-2.5 text-start cursor-pointer hover:border-[#B88E38]"
+          >
+            {payload.aiConfigured ? (
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            ) : (
+              <AlertTriangle className="w-4 h-4 text-slate-400 shrink-0" />
+            )}
+            <span>
+              {payload.aiConfigured
+                ? locale === 'fa'
+                  ? 'دستیار هوش مصنوعی فعال است'
+                  : 'AI Assistant ready'
+                : locale === 'fa'
+                  ? 'دستیار هوش مصنوعی تنظیم نشده'
+                  : 'AI Assistant not configured'}
+            </span>
+          </button>
+        </div>
+      </div>
+
       <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
         <h3 className="text-sm font-semibold">
           {locale === 'fa' ? 'تفکیک فضای ذخیره‌سازی سرور' : 'Server Storage Breakdown'}
         </h3>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 text-xs">
           <div>
             <p className="text-slate-500">{locale === 'fa' ? 'تصاویر' : 'Images'} ({storage.fileCounts.images})</p>
             <p className="font-mono-tabular font-semibold text-sm mt-0.5">{formatBytes(storage.imagesBytes)}</p>
@@ -182,6 +301,14 @@ export function AdminOverview({
           <div>
             <p className="text-slate-500">{locale === 'fa' ? 'ویدیوها' : 'Videos'} ({storage.fileCounts.videos})</p>
             <p className="font-mono-tabular font-semibold text-sm mt-0.5">{formatBytes(storage.videosBytes)}</p>
+          </div>
+          <div>
+            <p className="text-slate-500">{locale === 'fa' ? 'فایل‌های صوتی' : 'Audio'} ({storage.fileCounts.audio || 0})</p>
+            <p className="font-mono-tabular font-semibold text-sm mt-0.5">{formatBytes(storage.audioBytes || 0)}</p>
+          </div>
+          <div>
+            <p className="text-slate-500">{locale === 'fa' ? 'اسناد PDF' : 'Documents'} ({storage.fileCounts.documents || 0})</p>
+            <p className="font-mono-tabular font-semibold text-sm mt-0.5">{formatBytes(storage.documentsBytes || 0)}</p>
           </div>
           <div>
             <p className="text-slate-500">{locale === 'fa' ? 'فایل‌های APK' : 'APKs'} ({storage.fileCounts.apks})</p>

@@ -1,0 +1,3560 @@
+{
+  "schemaVersion": 1,
+  "draft": {
+    "settings": {
+      "siteName": "MOK",
+      "tagline": {
+        "fa": "موسیقیِ دانش — پلتفرم جامع آموزش، تحلیل و شنیدن آگاهانه موسیقی",
+        "en": "Music Of Knowledge — Structured learning, analysis, and mindful listening"
+      },
+      "domain": "https://mokplus.ir",
+      "defaultLang": "fa",
+      "logoUrl": "",
+      "allowPreviousApks": true,
+      "maintenanceMode": false,
+      "analyticsId": "",
+      "contactFormEnabled": true,
+      "appPackageName": "ir.mokplus.android",
+      "supportEmail": "support@mokplus.ir",
+      "supportHours": {
+        "fa": "شنبه تا پنجشنبه، ساعت ۹ تا ۱۸",
+        "en": "Saturday to Thursday, 09:00 – 18:00 IRST"
+      },
+      "newsletterEnabled": true,
+      "announcementBanner": {
+        "enabled": false,
+        "text": {
+          "fa": "نسخه جدید اپلیکیشن اندروید MOK هم‌اکنون آماده دریافت مستقیم از سرور رسمی است.",
+          "en": "A new official MOK Android release is now available for direct download."
+        },
+        "ctaLabel": {
+          "fa": "مشاهده نسخه جدید",
+          "en": "View Release"
+        },
+        "ctaUrl": "/download",
+        "bgColor": "#B88E38",
+        "textColor": "#0B172A"
+      }
+    },
+    "seo": {
+      "siteTitle": {
+        "fa": "MOK — Music Of Knowledge | وب‌سایت رسمی و دانلود اپلیکیشن اندروید",
+        "en": "MOK — Music Of Knowledge | Official Website & Android Download"
+      },
+      "metaDescription": {
+        "fa": "دریافت مستقیم آخرین نسخه اپلیکیشن اندروید MOK، مشاهده ویدیوهای آموزشی موسیقی، اخبار رسمی و پرسش‌های متداول در mokplus.ir.",
+        "en": "Download the latest official MOK Android APK, watch music education videos, read official announcements, and explore Music Of Knowledge."
+      },
+      "keywords": {
+        "fa": "MOK, Music Of Knowledge, دانلود اپلیکیشن MOK, آموزش موسیقی, دانلود APK, mokplus",
+        "en": "MOK, Music Of Knowledge, MOK Android APK, music education, mokplus"
+      },
+      "ogImage": "/src/assets/images/hero_mok_platform_1798562737819.jpg",
+      "faviconUrl": "",
+      "canonicalUrl": "https://mokplus.ir",
+      "robotsTxt": "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/admin\nSitemap: https://mokplus.ir/sitemap.xml\n",
+      "sitemapEnabled": true,
+      "noIndex": false
+    },
+    "activeThemeId": "mok-default",
+    "themes": [
+      {
+        "id": "mok-default",
+        "name": {
+          "fa": "قالب پیش‌فرض MOK",
+          "en": "MOK Default"
+        },
+        "mode": "light",
+        "colors": {
+          "primary": "#0B172A",
+          "secondary": "#162844",
+          "accent": "#B88E38",
+          "background": "#F7F8FA",
+          "surface": "#FFFFFF",
+          "cardBg": "#FFFFFF",
+          "text": "#0F172A",
+          "mutedText": "#526074",
+          "border": "#E2E6EC",
+          "buttonBg": "#0B172A",
+          "buttonText": "#FFFFFF",
+          "buttonHover": "#192C4A",
+          "navBg": "rgba(255, 255, 255, 0.92)",
+          "navText": "#0F172A",
+          "footerBg": "#091221",
+          "footerText": "#E2E8F0",
+          "gradientStart": "#0B172A",
+          "gradientEnd": "#1E3354"
+        },
+        "typography": {
+          "fontFa": "Vazirmatn",
+          "fontEn": "Plus Jakarta Sans",
+          "baseSize": 16,
+          "headingScale": 1
+        },
+        "layout": {
+          "radiusSm": 6,
+          "radiusMd": 10,
+          "radiusLg": 16,
+          "buttonShape": "rounded",
+          "sectionSpacing": 88,
+          "shadowMode": "subtle"
+        }
+      },
+      {
+        "id": "mok-dark",
+        "name": {
+          "fa": "قالب تیره شبانه",
+          "en": "Dark Theme"
+        },
+        "mode": "dark",
+        "colors": {
+          "primary": "#D4AF5A",
+          "secondary": "#132138",
+          "accent": "#D4AF5A",
+          "background": "#070E1A",
+          "surface": "#0F1A2E",
+          "cardBg": "#111E35",
+          "text": "#F1F5F9",
+          "mutedText": "#94A3B8",
+          "border": "#1F2F4B",
+          "buttonBg": "#C9A24B",
+          "buttonText": "#070E1A",
+          "buttonHover": "#DBB763",
+          "navBg": "rgba(7, 14, 26, 0.90)",
+          "navText": "#F1F5F9",
+          "footerBg": "#050A14",
+          "footerText": "#CBD5E1",
+          "gradientStart": "#0B172A",
+          "gradientEnd": "#162947"
+        },
+        "typography": {
+          "fontFa": "Vazirmatn",
+          "fontEn": "Plus Jakarta Sans",
+          "baseSize": 16,
+          "headingScale": 1
+        },
+        "layout": {
+          "radiusSm": 6,
+          "radiusMd": 10,
+          "radiusLg": 16,
+          "buttonShape": "rounded",
+          "sectionSpacing": 88,
+          "shadowMode": "none"
+        }
+      },
+      {
+        "id": "mok-light",
+        "name": {
+          "fa": "قالب روشن مینیمال",
+          "en": "Light Theme"
+        },
+        "mode": "light",
+        "colors": {
+          "primary": "#1E293B",
+          "secondary": "#334155",
+          "accent": "#9A7225",
+          "background": "#FFFFFF",
+          "surface": "#F8FAFC",
+          "cardBg": "#FFFFFF",
+          "text": "#111827",
+          "mutedText": "#64748B",
+          "border": "#E5E7EB",
+          "buttonBg": "#9A7225",
+          "buttonText": "#FFFFFF",
+          "buttonHover": "#825E1B",
+          "navBg": "rgba(255, 255, 255, 0.96)",
+          "navText": "#111827",
+          "footerBg": "#F1F5F9",
+          "footerText": "#1E293B",
+          "gradientStart": "#1E293B",
+          "gradientEnd": "#334155"
+        },
+        "typography": {
+          "fontFa": "Vazirmatn",
+          "fontEn": "Manrope",
+          "baseSize": 16,
+          "headingScale": 1
+        },
+        "layout": {
+          "radiusSm": 4,
+          "radiusMd": 8,
+          "radiusLg": 12,
+          "buttonShape": "sharp",
+          "sectionSpacing": 84,
+          "shadowMode": "none"
+        }
+      },
+      {
+        "id": "mok-custom",
+        "name": {
+          "fa": "قالب سفارشی",
+          "en": "Custom Theme"
+        },
+        "mode": "custom",
+        "colors": {
+          "primary": "#0E2439",
+          "secondary": "#1C3B57",
+          "accent": "#C99B3B",
+          "background": "#F4F6F9",
+          "surface": "#FFFFFF",
+          "cardBg": "#FFFFFF",
+          "text": "#0D1B2A",
+          "mutedText": "#556578",
+          "border": "#DCE2EA",
+          "buttonBg": "#0E2439",
+          "buttonText": "#FFFFFF",
+          "buttonHover": "#1C3B57",
+          "navBg": "rgba(244, 246, 249, 0.92)",
+          "navText": "#0D1B2A",
+          "footerBg": "#0A1929",
+          "footerText": "#DCE4EE",
+          "gradientStart": "#0E2439",
+          "gradientEnd": "#1C3B57"
+        },
+        "typography": {
+          "fontFa": "Vazirmatn",
+          "fontEn": "Plus Jakarta Sans",
+          "baseSize": 16,
+          "headingScale": 1
+        },
+        "layout": {
+          "radiusSm": 6,
+          "radiusMd": 12,
+          "radiusLg": 18,
+          "buttonShape": "soft",
+          "sectionSpacing": 92,
+          "shadowMode": "elevated"
+        }
+      }
+    ],
+    "navigation": [
+      {
+        "id": "nav-home",
+        "label": {
+          "fa": "صفحه اصلی",
+          "en": "Home"
+        },
+        "href": "/",
+        "isExternal": false,
+        "hidden": false,
+        "order": 0
+      },
+      {
+        "id": "nav-download",
+        "label": {
+          "fa": "دانلود APK",
+          "en": "Download"
+        },
+        "href": "/download",
+        "isExternal": false,
+        "hidden": false,
+        "order": 1
+      },
+      {
+        "id": "nav-videos",
+        "label": {
+          "fa": "ویدیوها",
+          "en": "Videos"
+        },
+        "href": "/videos",
+        "isExternal": false,
+        "hidden": false,
+        "order": 2
+      },
+      {
+        "id": "nav-news",
+        "label": {
+          "fa": "اخبار",
+          "en": "News"
+        },
+        "href": "/news",
+        "isExternal": false,
+        "hidden": false,
+        "order": 3
+      },
+      {
+        "id": "nav-about",
+        "label": {
+          "fa": "درباره ما",
+          "en": "About"
+        },
+        "href": "/about",
+        "isExternal": false,
+        "hidden": false,
+        "order": 4,
+        "children": [
+          {
+            "id": "nav-faq",
+            "label": {
+              "fa": "پرسش‌های متداول",
+              "en": "FAQ"
+            },
+            "href": "/faq",
+            "isExternal": false
+          },
+          {
+            "id": "nav-contact",
+            "label": {
+              "fa": "تماس با ما",
+              "en": "Contact"
+            },
+            "href": "/contact",
+            "isExternal": false
+          }
+        ]
+      }
+    ],
+    "footer": {
+      "logoUrl": "",
+      "brandTitle": "MOK",
+      "description": {
+        "fa": "MOK (Music Of Knowledge) مرجع رسمی دسترسی به اپلیکیشن اندروید، آرشیو آموزشی و تازه‌ترین اطلاعیه‌های پلتفرم دانش موسیقی.",
+        "en": "MOK (Music Of Knowledge) is the official hub for the Android application, educational video archive, and platform releases."
+      },
+      "copyright": {
+        "fa": "© ۲۰۲۵ تمامی حقوق این وب‌سایت متعلق به MOK (mokplus.ir) است.",
+        "en": "© 2025 MOK (mokplus.ir). All rights reserved."
+      },
+      "contactEmail": "support@mokplus.ir",
+      "contactPhone": "+98 21 0000 0000",
+      "contactAddress": {
+        "fa": "تهران — دفتر توسعه پلتفرم MOK",
+        "en": "Tehran — MOK Platform Studio"
+      },
+      "bgColor": "#091221",
+      "textColor": "#E2E8F0",
+      "socialLinks": [
+        {
+          "id": "soc-1",
+          "platform": "telegram",
+          "label": "Telegram",
+          "url": "https://t.me/mokplus"
+        },
+        {
+          "id": "soc-2",
+          "platform": "instagram",
+          "label": "Instagram",
+          "url": "https://instagram.com/mokplus.ir"
+        },
+        {
+          "id": "soc-3",
+          "platform": "youtube",
+          "label": "YouTube",
+          "url": "https://youtube.com/@mokplus"
+        }
+      ]
+    },
+    "homeSections": [
+      {
+        "id": "sec-hero",
+        "type": "hero",
+        "title": {
+          "fa": "موسیقی را با ساختار، دانش و تمرکز عمیق تجربه کنید",
+          "en": "Experience music with structure, knowledge, and focus"
+        },
+        "subtitle": {
+          "fa": "وب‌سایت رسمی MOK (Music Of Knowledge). جدیدترین نسخه اپلیکیشن اندروید را مستقیماً از سرور رسمی دانلود کنید و به مجموعه دوره‌های آموزشی و اطلاعیه‌ها دسترسی داشته باشید.",
+          "en": "The official home of MOK (Music Of Knowledge). Download the latest verified Android APK directly and explore curated music lessons and platform releases."
+        },
+        "ctaLabel": {
+          "fa": "دانلود مستقیم اپلیکیشن اندروید",
+          "en": "Download Android APK"
+        },
+        "ctaUrl": "/download",
+        "secondaryCtaLabel": {
+          "fa": "مشاهده گالری ویدیو",
+          "en": "Watch Videos"
+        },
+        "secondaryCtaUrl": "/videos",
+        "layout": "split",
+        "align": "start",
+        "bgColor": "#0B172A",
+        "textColor": "#F8FAFC",
+        "bgImage": "/src/assets/images/hero_mok_platform_1798562737819.jpg",
+        "foregroundImage": "/src/assets/images/app_showcase_main_1798562737973.jpg",
+        "paddingY": 88,
+        "hidden": false,
+        "order": 0,
+        "decorativeAccent": true
+      },
+      {
+        "id": "sec-features",
+        "type": "features",
+        "title": {
+          "fa": "امکانات کلیدی پلتفرم MOK",
+          "en": "Core capabilities of the MOK platform"
+        },
+        "subtitle": {
+          "fa": "طراحی‌شده برای هنرجویان، نوازندگان و علاقه‌مندان به شنیدن آگاهانه در محیطی آرام، سریع و ساختارمند.",
+          "en": "Built for learners, musicians, and attentive listeners in a calm, fast, and thoughtfully structured workspace."
+        },
+        "layout": "bento",
+        "align": "start",
+        "bgColor": "",
+        "textColor": "",
+        "paddingY": 84,
+        "hidden": false,
+        "order": 1,
+        "decorativeAccent": false,
+        "items": [
+          {
+            "id": "feat-1",
+            "title": {
+              "fa": "۰۱. مسیرهای یادگیری ساختارمند",
+              "en": "01. Structured Learning Paths"
+            },
+            "description": {
+              "fa": "دسترسی مرحله‌به‌مرحله به مبانی تئوری، تربیت شنوایی و تحلیل ریتم با دسته‌بندی روشن و بدون شلوغی.",
+              "en": "Step-by-step access to music theory, ear training, and rhythm analysis arranged with editorial clarity."
+            },
+            "meta": {
+              "fa": "تئوری و عمل",
+              "en": "Theory & Practice"
+            }
+          },
+          {
+            "id": "feat-2",
+            "title": {
+              "fa": "۰۲. پخش پایدار و بهینه روی اندروید",
+              "en": "02. Reliable Android Playback"
+            },
+            "description": {
+              "fa": "معماری سبک، مصرف بهینه منابع دستگاه و پایداری در پخش تمرین‌ها و فایل‌های آموزشی حتی در اتصال محدود.",
+              "en": "Lightweight architecture with low memory overhead and dependable playback even on constrained connections."
+            },
+            "meta": {
+              "fa": "سازگار با اندروید ۸+",
+              "en": "Android 8.0+"
+            }
+          },
+          {
+            "id": "feat-3",
+            "title": {
+              "fa": "۰۳. آرشیو ویدیویی و اطلاعیه‌های رسمی",
+              "en": "03. Video Archive & Releases"
+            },
+            "description": {
+              "fa": "انتشار مستقیم ویدیوهای آموزشی، یادداشت‌های نسخه و اخبار پلتفرم هم‌زمان با به‌روزرسانی اپلیکیشن.",
+              "en": "Direct publishing of educational videos, release notes, and platform news synchronized with every app update."
+            },
+            "meta": {
+              "fa": "به‌روزرسانی پیوسته",
+              "en": "Continuous Updates"
+            }
+          },
+          {
+            "id": "feat-4",
+            "title": {
+              "fa": "۰۴. دانلود امن با بررسی اصالت فایل",
+              "en": "04. Verified Direct APK Delivery"
+            },
+            "description": {
+              "fa": "ارائه مستقیم فایل APK از سرور رسمی mokplus.ir همراه با شماره نسخه، حجم دقیق و کد بررسی SHA-256.",
+              "en": "Every APK is served directly from mokplus.ir with exact version codes, file size, and SHA-256 checksums."
+            },
+            "meta": {
+              "fa": "منبع رسمی",
+              "en": "Official Source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-showcase",
+        "type": "showcase",
+        "title": {
+          "fa": "طراحی‌شده برای تمرکز بر صدا و محتوا",
+          "en": "Designed around sound and clarity"
+        },
+        "subtitle": {
+          "fa": "رابط کاربری تمیز با کنتراست بالا، پشتیبانی کامل از زبان فارسی و ناوبری روان روی تمام نمایشگرهای اندروید.",
+          "en": "High-contrast typography, full Persian RTL support, and effortless navigation across modern Android screens."
+        },
+        "body": {
+          "fa": "هر بخش از اپلیکیشن MOK با هدف کاهش حواس‌پرتی و تسهیل مرور روزانه مفاهیم موسیقایی شکل گرفته است. تمامی تصاویر و اسکرین‌شات‌های این بخش از طریق کتابخانه رسانه پنل مدیریت قابل جایگزینی هستند.",
+          "en": "Every screen in MOK reduces visual noise so daily musical study stays effortless. All screenshots and visuals in this section can be replaced directly from the CMS Media Library."
+        },
+        "ctaLabel": {
+          "fa": "مشاهده جزئیات آخرین نسخه",
+          "en": "Inspect Latest Release"
+        },
+        "ctaUrl": "/download",
+        "layout": "split",
+        "align": "start",
+        "bgColor": "",
+        "textColor": "",
+        "foregroundImage": "/src/assets/images/app_showcase_main_1798562737973.jpg",
+        "paddingY": 84,
+        "hidden": false,
+        "order": 2,
+        "decorativeAccent": true
+      },
+      {
+        "id": "sec-video",
+        "type": "video",
+        "title": {
+          "fa": "ویدیوهای برگزیده و معرفی پلتفرم",
+          "en": "Featured videos & platform overview"
+        },
+        "subtitle": {
+          "fa": "گزیده‌ای از ویدیوهای آموزشی و معرفی قابلیت‌های نسخه جدید اپلیکیشن MOK.",
+          "en": "A selection of instructional sessions and walkthroughs introducing the MOK Android experience."
+        },
+        "ctaLabel": {
+          "fa": "مشاهده همه ویدیوها",
+          "en": "Explore All Videos"
+        },
+        "ctaUrl": "/videos",
+        "layout": "grid",
+        "align": "start",
+        "bgColor": "",
+        "textColor": "",
+        "paddingY": 84,
+        "hidden": false,
+        "order": 3,
+        "decorativeAccent": false
+      },
+      {
+        "id": "sec-news",
+        "type": "news",
+        "title": {
+          "fa": "آخرین اخبار و اطلاعیه‌ها",
+          "en": "Latest news & announcements"
+        },
+        "subtitle": {
+          "fa": "گزارش نسخه‌های جدید، تغییرات فنی و یادداشت‌های آموزشی تیم MOK.",
+          "en": "Release announcements, engineering notes, and educational updates from the MOK team."
+        },
+        "ctaLabel": {
+          "fa": "آرشیو اخبار",
+          "en": "View All News"
+        },
+        "ctaUrl": "/news",
+        "layout": "grid",
+        "align": "start",
+        "bgColor": "",
+        "textColor": "",
+        "paddingY": 84,
+        "hidden": false,
+        "order": 4,
+        "decorativeAccent": false
+      },
+      {
+        "id": "sec-faq",
+        "type": "faq",
+        "title": {
+          "fa": "پرسش‌های متداول",
+          "en": "Frequently asked questions"
+        },
+        "subtitle": {
+          "fa": "پاسخ کوتاه به سوالات رایج درباره نصب فایل APK، به‌روزرسانی‌ها و حساب کاربری.",
+          "en": "Clear answers regarding APK installation, updates, compatibility, and support."
+        },
+        "ctaLabel": {
+          "fa": "مشاهده تمام سوالات",
+          "en": "See Full FAQ"
+        },
+        "ctaUrl": "/faq",
+        "layout": "centered",
+        "align": "start",
+        "bgColor": "",
+        "textColor": "",
+        "paddingY": 84,
+        "hidden": false,
+        "order": 5,
+        "decorativeAccent": false
+      },
+      {
+        "id": "sec-cta",
+        "type": "download_cta",
+        "title": {
+          "fa": "آماده شروع با اپلیکیشن رسمی MOK هستید؟",
+          "en": "Ready to install the official MOK Android app?"
+        },
+        "subtitle": {
+          "fa": "نسخه منتشرشده را همیشه با اطمینان از دامنه رسمی mokplus.ir دریافت کنید.",
+          "en": "Always download the latest published build directly from mokplus.ir."
+        },
+        "ctaLabel": {
+          "fa": "ورود به صفحه دانلود",
+          "en": "Go to Download Page"
+        },
+        "ctaUrl": "/download",
+        "layout": "centered",
+        "align": "center",
+        "bgColor": "#0B172A",
+        "textColor": "#F8FAFC",
+        "paddingY": 76,
+        "hidden": false,
+        "order": 6,
+        "decorativeAccent": true
+      }
+    ],
+    "pages": [
+      {
+        "slug": "home",
+        "title": {
+          "fa": "صفحه اصلی",
+          "en": "Homepage"
+        },
+        "subtitle": {
+          "fa": "پلتفرم رسمی MOK",
+          "en": "Official MOK Platform"
+        },
+        "metaDescription": {
+          "fa": "وب‌سایت رسمی MOK برای دانلود اپلیکیشن اندروید و دسترسی به منابع آموزشی موسیقی.",
+          "en": "Official MOK website for Android APK download and music education resources."
+        },
+        "blocks": [
+          {
+            "id": "hp-b1",
+            "type": "paragraph",
+            "text": {
+              "fa": "محتوای صفحه اصلی از طریق بخش سازنده بصری قابل چیدمان و ویرایش است.",
+              "en": "Homepage sections can be visually arranged and edited from the Visual Website Builder."
+            }
+          }
+        ],
+        "updatedAt": "2026-12-29T16:52:39.507Z"
+      },
+      {
+        "slug": "download",
+        "title": {
+          "fa": "دانلود اپلیکیشن اندروید MOK",
+          "en": "Download MOK for Android"
+        },
+        "subtitle": {
+          "fa": "دریافت مستقیم و بدون واسطه جدیدترین فایل رسمی APK از سرورهای mokplus.ir",
+          "en": "Direct, verified download of the latest official APK hosted on mokplus.ir"
+        },
+        "metaDescription": {
+          "fa": "آخرین نسخه اپلیکیشن اندروید MOK همراه با یادداشت انتشار و راهنمای نصب.",
+          "en": "Latest MOK Android APK release with changelog and installation guide."
+        },
+        "blocks": [
+          {
+            "id": "dl-b1",
+            "type": "heading2",
+            "text": {
+              "fa": "راهنمای کوتاه نصب",
+              "en": "Installation Guide"
+            }
+          },
+          {
+            "id": "dl-b2",
+            "type": "numbered_list",
+            "items": [
+              {
+                "fa": "فایل APK را از دکمه دانلود رسمی همین صفحه دریافت کنید.",
+                "en": "Download the APK file using the official download button above."
+              },
+              {
+                "fa": "در صورت درخواست اندروید، اجازه نصب از منبع مرورگر را فعال نمایید.",
+                "en": "Allow installing unknown apps from your browser when prompted by Android."
+              },
+              {
+                "fa": "پس از نصب، اپلیکیشن MOK را اجرا کرده و از امکانات آن استفاده کنید.",
+                "en": "Open MOK once installation finishes and sign in to continue."
+              }
+            ]
+          }
+        ],
+        "updatedAt": "2026-12-29T16:52:39.507Z"
+      },
+      {
+        "slug": "about",
+        "title": {
+          "fa": "درباره MOK",
+          "en": "About MOK"
+        },
+        "subtitle": {
+          "fa": "تلاقی فناوری مدرن، طراحی دقیق و دانش بنیادین موسیقی",
+          "en": "Where modern software engineering meets structured musical knowledge"
+        },
+        "metaDescription": {
+          "fa": "آشنایی با اهداف، ماموریت و خدمات پلتفرم MOK (Music Of Knowledge).",
+          "en": "Learn about the mission, goals, and services behind MOK (Music Of Knowledge)."
+        },
+        "heroImage": "/src/assets/images/about_mok_studio_1798562738700.jpg",
+        "blocks": [
+          {
+            "id": "ab-b1",
+            "type": "heading2",
+            "text": {
+              "fa": "چشم‌انداز پلتفرم",
+              "en": "Platform Vision"
+            }
+          },
+          {
+            "id": "ab-b2",
+            "type": "paragraph",
+            "text": {
+              "fa": "پلتفرم MOK (Music Of Knowledge) با هدف ارائه تجربه‌ای شفاف، آرام و عمیق در یادگیری و مرور مفاهیم موسیقی شکل گرفته است. تمرکز اصلی ما ساخت ابزاری ماندگار برای جامعه فارسی‌زبان و بین‌المللی است.",
+              "en": "MOK (Music Of Knowledge) was created to deliver a calm, focused, and deeply structured environment for musical study. Our priority is building a dependable platform for Persian and international communities alike."
+            }
+          },
+          {
+            "id": "ab-b3",
+            "type": "heading3",
+            "text": {
+              "fa": "آنچه ارائه می‌دهیم",
+              "en": "What We Deliver"
+            }
+          },
+          {
+            "id": "ab-b4",
+            "type": "bullet_list",
+            "items": [
+              {
+                "fa": "انتشار مستقیم و منظم اپلیکیشن اندروید با بررسی اصالت فایل",
+                "en": "Verified, direct Android APK distribution with release history"
+              },
+              {
+                "fa": "آرشیو ویدیوهای آموزشی با کیفیت بالا و دسته‌بندی روشن",
+                "en": "Categorized educational video library with streaming playback"
+              },
+              {
+                "fa": "پایگاه اخبار، یادداشت‌های انتشار و راهنمای فنی کاربران",
+                "en": "Official release notes, announcements, and technical documentation"
+              }
+            ]
+          }
+        ],
+        "updatedAt": "2026-12-29T16:52:39.507Z"
+      },
+      {
+        "slug": "contact",
+        "title": {
+          "fa": "تماس با ما",
+          "en": "Contact Us"
+        },
+        "subtitle": {
+          "fa": "برای پشتیبانی فنی، گزارش خطا یا همکاری با تیم MOK در ارتباط باشید.",
+          "en": "Reach out for technical support, bug reports, or partnership inquiries."
+        },
+        "metaDescription": {
+          "fa": "راه‌های ارتباطی رسمی و فرم تماس با تیم پشتیبانی MOK.",
+          "en": "Official contact channels and support message form for MOK."
+        },
+        "blocks": [
+          {
+            "id": "ct-b1",
+            "type": "paragraph",
+            "text": {
+              "fa": "پیام‌های ارسالی از طریق این فرم مستقیماً در صندوق پیام‌های پنل مدیریت ثبت می‌شوند و در کوتاه‌ترین زمان بررسی خواهند شد.",
+              "en": "Messages submitted here are delivered directly to the administration inbox and reviewed by our team promptly."
+            }
+          }
+        ],
+        "updatedAt": "2026-12-29T16:52:39.507Z"
+      },
+      {
+        "slug": "terms",
+        "title": {
+          "fa": "قوانین و شرایط استفاده",
+          "en": "Terms & Conditions"
+        },
+        "subtitle": {
+          "fa": "ضوابط بهره‌برداری از وب‌سایت و اپلیکیشن MOK",
+          "en": "Terms governing use of the MOK website and Android application"
+        },
+        "metaDescription": {
+          "fa": "شرایط و قوانین استفاده از خدمات پلتفرم MOK.",
+          "en": "Terms and conditions for MOK services."
+        },
+        "blocks": [
+          {
+            "id": "tm-b1",
+            "type": "paragraph",
+            "text": {
+              "fa": "تمامی محتوای متنی، ویدیویی و فایل‌های نصب ارائه شده در دامنه mokplus.ir صرفاً از طریق این وب‌سایت رسمی منتشر می‌شوند. کاربران موظف به استفاده از آخرین نسخه رسمی جهت حفظ امنیت دستگاه خود هستند.",
+              "en": "All written materials, videos, and APK packages on mokplus.ir are published exclusively through this official website. Users should install only the latest verified release."
+            }
+          }
+        ],
+        "updatedAt": "2026-12-29T16:52:39.507Z"
+      },
+      {
+        "slug": "privacy",
+        "title": {
+          "fa": "سیاست حریم خصوصی",
+          "en": "Privacy Policy"
+        },
+        "subtitle": {
+          "fa": "اصول حفاظت از اطلاعات کاربران در MOK",
+          "en": "How MOK protects visitor and user information"
+        },
+        "metaDescription": {
+          "fa": "سیاست حریم خصوصی و نحوه نگهداری داده‌ها در وب‌سایت رسمی MOK.",
+          "en": "Privacy policy and data handling principles for MOK."
+        },
+        "blocks": [
+          {
+            "id": "pr-b1",
+            "type": "paragraph",
+            "text": {
+              "fa": "وب‌سایت رسمی MOK تنها داده‌های ضروری جهت پاسخگویی به فرم تماس و آمار کلی بازدید و دانلود را ثبت می‌کند. هیچ اطلاعات شخصی بدون رضایت کاربر با اشخاص ثالث به اشتراک گذاشته نمی‌شود.",
+              "en": "The official MOK website records only essential contact submissions and aggregate visit/download statistics. Personal data is never shared with third parties without consent."
+            }
+          }
+        ],
+        "updatedAt": "2026-12-29T16:52:39.507Z"
+      }
+    ],
+    "media": [
+      {
+        "id": "media-hero",
+        "filename": "hero_mok_platform_1798562737819.jpg",
+        "originalName": "hero-mok-studio.jpg",
+        "mimeType": "image/jpeg",
+        "size": 320000,
+        "folder": "hero",
+        "url": "/src/assets/images/hero_mok_platform_1798562737819.jpg",
+        "alt": {
+          "fa": "استودیوی موسیقی و دانش MOK",
+          "en": "MOK acoustic music studio"
+        },
+        "description": {
+          "fa": "تصویر اصلی هدر صفحه نخست",
+          "en": "Primary hero background image"
+        },
+        "createdAt": "2026-12-29T16:52:39.507Z",
+        "isBuiltIn": true
+      },
+      {
+        "id": "media-app",
+        "filename": "app_showcase_main_1798562737973.jpg",
+        "originalName": "mok-android-showcase.jpg",
+        "mimeType": "image/jpeg",
+        "size": 245000,
+        "folder": "app",
+        "url": "/src/assets/images/app_showcase_main_1798562737973.jpg",
+        "alt": {
+          "fa": "پیش‌نمایش اپلیکیشن اندروید MOK",
+          "en": "MOK Android application preview"
+        },
+        "description": {
+          "fa": "نمایش سخت‌افزاری اپلیکیشن اندروید",
+          "en": "Hardware showcase for the Android app"
+        },
+        "createdAt": "2026-12-29T16:52:39.507Z",
+        "isBuiltIn": true
+      },
+      {
+        "id": "media-video-1",
+        "filename": "video_thumb_academy_1798562738329.jpg",
+        "originalName": "piano-session-cover.jpg",
+        "mimeType": "image/jpeg",
+        "size": 280000,
+        "folder": "videos",
+        "url": "/src/assets/images/video_thumb_academy_1798562738329.jpg",
+        "alt": {
+          "fa": "اجرای پیانو در سالن آکادمی",
+          "en": "Grand piano performance session"
+        },
+        "description": {
+          "fa": "کاور ویدیوی آموزشی اجرا",
+          "en": "Thumbnail for performance workshop video"
+        },
+        "createdAt": "2026-12-29T16:52:39.507Z",
+        "isBuiltIn": true
+      },
+      {
+        "id": "media-video-2",
+        "filename": "video_thumb_theory_1798562738921.jpg",
+        "originalName": "music-theory-cover.jpg",
+        "mimeType": "image/jpeg",
+        "size": 260000,
+        "folder": "videos",
+        "url": "/src/assets/images/video_thumb_theory_1798562738921.jpg",
+        "alt": {
+          "fa": "نت موسیقی و مترونوم برنجی",
+          "en": "Sheet music and brass metronome"
+        },
+        "description": {
+          "fa": "کاور ویدیوی مبانی تئوری موسیقی",
+          "en": "Thumbnail for music theory video"
+        },
+        "createdAt": "2026-12-29T16:52:39.507Z",
+        "isBuiltIn": true
+      },
+      {
+        "id": "media-news-1",
+        "filename": "news_thumb_release_1798562738104.jpg",
+        "originalName": "studio-headphones-release.jpg",
+        "mimeType": "image/jpeg",
+        "size": 215000,
+        "folder": "news",
+        "url": "/src/assets/images/news_thumb_release_1798562738104.jpg",
+        "alt": {
+          "fa": "هدفون مرجع و کارت صدا",
+          "en": "Reference studio headphones and interface"
+        },
+        "description": {
+          "fa": "تصویر شاخص اطلاعیه انتشار",
+          "en": "Featured image for release announcement"
+        },
+        "createdAt": "2026-12-29T16:52:39.507Z",
+        "isBuiltIn": true
+      },
+      {
+        "id": "media-about",
+        "filename": "about_mok_studio_1798562738700.jpg",
+        "originalName": "mok-library-interior.jpg",
+        "mimeType": "image/jpeg",
+        "size": 310000,
+        "folder": "general",
+        "url": "/src/assets/images/about_mok_studio_1798562738700.jpg",
+        "alt": {
+          "fa": "کتابخانه و فضای آموزشی MOK",
+          "en": "MOK music library and acoustic lounge"
+        },
+        "description": {
+          "fa": "تصویر صفحه درباره ما",
+          "en": "Hero photograph for the About page"
+        },
+        "createdAt": "2026-12-29T16:52:39.507Z",
+        "isBuiltIn": true
+      }
+    ],
+    "videos": [
+      {
+        "id": "vid-1",
+        "title": {
+          "fa": "معرفی پلتفرم MOK و ساختار آموزش",
+          "en": "Introducing MOK & Structured Learning"
+        },
+        "description": {
+          "fa": "آشنایی با هدف، طراحی و نحوه کار با بخش‌های اصلی اپلیکیشن اندروید MOK. مدیر سایت می‌تواند فایل MP4 یا لینک آپارات/یوتیوب را از پنل مدیریت جایگزین کند.",
+          "en": "An overview of MOK’s goals, interface, and core modules. Administrators can upload an MP4 or attach an external embed URL from the Video Manager."
+        },
+        "category": {
+          "fa": "معرفی پلتفرم",
+          "en": "Platform Overview"
+        },
+        "tags": [
+          "MOK",
+          "Android",
+          "Guide"
+        ],
+        "collection": "onboarding",
+        "thumbnailUrl": "/src/assets/images/video_thumb_academy_1798562738329.jpg",
+        "sourceType": "embed",
+        "videoUrl": "",
+        "embedUrl": "",
+        "duration": "04:18",
+        "publishedAt": "2025-02-10",
+        "status": "published",
+        "order": 0
+      },
+      {
+        "id": "vid-2",
+        "title": {
+          "fa": "مرور مبانی ریتم و تربیت شنوایی",
+          "en": "Rhythm Foundations & Ear Training"
+        },
+        "description": {
+          "fa": "نگاهی کاربردی به استفاده از مترونوم و تمرین‌های روزانه در مسیر یادگیری موسیقی.",
+          "en": "A practical walkthrough on metronome discipline and daily ear-training exercises."
+        },
+        "category": {
+          "fa": "آموزش موسیقی",
+          "en": "Music Education"
+        },
+        "tags": [
+          "Theory",
+          "Rhythm"
+        ],
+        "collection": "education",
+        "thumbnailUrl": "/src/assets/images/video_thumb_theory_1798562738921.jpg",
+        "sourceType": "embed",
+        "videoUrl": "",
+        "embedUrl": "",
+        "duration": "07:45",
+        "publishedAt": "2025-02-18",
+        "status": "published",
+        "order": 1
+      }
+    ],
+    "news": [
+      {
+        "id": "news-1",
+        "slug": "mok-official-website-launch",
+        "title": {
+          "fa": "راه‌اندازی وب‌سایت رسمی MOK با سیستم مدیریت محتوای جامع",
+          "en": "Launch of the official MOK website and visual CMS"
+        },
+        "excerpt": {
+          "fa": "وب‌سایت جدید mokplus.ir برای ارائه مستقیم اپلیکیشن اندروید، ویدیوهای آموزشی و اطلاعیه‌های رسمی آغاز به کار کرد.",
+          "en": "The new mokplus.ir portal is now live, delivering direct APK releases, educational videos, and verified announcements."
+        },
+        "category": {
+          "fa": "اطلاعیه رسمی",
+          "en": "Official Notice"
+        },
+        "featuredImage": "/src/assets/images/news_thumb_release_1798562738104.jpg",
+        "author": "MOK Team",
+        "publishedAt": "2025-02-24",
+        "status": "published",
+        "blocks": [
+          {
+            "id": "n1-b1",
+            "type": "paragraph",
+            "text": {
+              "fa": "نسخه جدید وب‌سایت رسمی MOK در دامنه mokplus.ir با هدف دسترسی ساده، سریع و امن کاربران به آخرین نسخه اپلیکیشن اندروید طراحی و پیاده‌سازی شده است.",
+              "en": "The rebuilt mokplus.ir platform gives listeners and learners a single trusted destination to obtain the official Android APK and read platform updates."
+            }
+          },
+          {
+            "id": "n1-b2",
+            "type": "heading3",
+            "text": {
+              "fa": "ویژگی‌های اصلی این نسخه",
+              "en": "Highlights of This Release"
+            }
+          },
+          {
+            "id": "n1-b3",
+            "type": "bullet_list",
+            "items": [
+              {
+                "fa": "پشتیبانی کامل از زبان فارسی (RTL) و انگلیسی (LTR)",
+                "en": "Full Persian (RTL) and English (LTR) bilingual publishing"
+              },
+              {
+                "fa": "بخش اختصاصی دانلود مستقیم APK همراه با بررسی نسخه و SHA-256",
+                "en": "Dedicated APK release portal with versioning and SHA-256 checksums"
+              },
+              {
+                "fa": "پنل مدیریت بصری برای ویرایش قالب، تصاویر، ویدیوها و بخش‌ها",
+                "en": "Visual CMS for managing themes, media, videos, and page sections"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "news-2",
+        "slug": "preparing-android-release-channel",
+        "title": {
+          "fa": "آماده‌سازی کانال انتشار مستقیم نسخه اندروید MOK",
+          "en": "Preparing the direct Android release channel"
+        },
+        "excerpt": {
+          "fa": "تمامی به‌روزرسانی‌های اپلیکیشن اندروید از این پس همراه با یادداشت تغییرات و آرشیو نسخه‌ها در دسترس خواهند بود.",
+          "en": "All future Android releases will be published directly with detailed changelogs and optional version archives."
+        },
+        "category": {
+          "fa": "انتشار نسخه",
+          "en": "Release Notes"
+        },
+        "featuredImage": "/src/assets/images/app_showcase_main_1798562737973.jpg",
+        "author": "Engineering",
+        "publishedAt": "2025-02-12",
+        "status": "published",
+        "blocks": [
+          {
+            "id": "n2-b1",
+            "type": "paragraph",
+            "text": {
+              "fa": "برای جلوگیری از انتشار نسخه‌های غیررسمی، تمامی فایل‌های APK اپلیکیشن MOK به‌صورت متمرکز از طریق سرور رسمی مدیریت و توزیع می‌شوند.",
+              "en": "To ensure every installation comes from a verified source, all MOK APK packages are hosted and served directly from the official platform server."
+            }
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "id": "faq-1",
+        "question": {
+          "fa": "چگونه آخرین نسخه اپلیکیشن اندروید MOK را دانلود کنم؟",
+          "en": "How do I download the latest MOK Android APK?"
+        },
+        "answer": {
+          "fa": "از منوی بالای سایت وارد صفحه «دانلود APK» شوید و روی دکمه دانلود کلیک کنید. این دکمه همیشه به آخرین نسخه منتشرشده توسط مدیر سایت متصل است.",
+          "en": "Open the Download page from the top menu and click the primary download button. It always points to the latest published and recommended APK version."
+        },
+        "category": {
+          "fa": "نصب و دانلود",
+          "en": "Installation"
+        },
+        "order": 0,
+        "status": "published"
+      },
+      {
+        "id": "faq-2",
+        "question": {
+          "fa": "آیا نصب فایل APK روی گوشی‌های اندروید امن است؟",
+          "en": "Is installing the APK from mokplus.ir safe?"
+        },
+        "answer": {
+          "fa": "بله، تنها فایل‌های منتشرشده روی دامنه رسمی mokplus.ir مورد تایید تیم MOK هستند. در صفحه دانلود می‌توانید شماره نسخه و کد بررسی SHA-256 را مشاهده کنید.",
+          "en": "Yes. Only APK packages published directly on mokplus.ir are official releases. You can verify the version code and SHA-256 checksum right on the Download page."
+        },
+        "category": {
+          "fa": "امنیت",
+          "en": "Security"
+        },
+        "order": 1,
+        "status": "published"
+      },
+      {
+        "id": "faq-3",
+        "question": {
+          "fa": "حداقل نسخه اندروید مورد نیاز چیست؟",
+          "en": "What is the minimum supported Android version?"
+        },
+        "answer": {
+          "fa": "اپلیکیشن MOK روی اندروید ۸.۰ (Oreo) و نسخه‌های جدیدتر به‌طور کامل پشتیبانی می‌شود.",
+          "en": "MOK supports Android 8.0 (Oreo) and all newer Android releases."
+        },
+        "category": {
+          "fa": "سازگاری",
+          "en": "Compatibility"
+        },
+        "order": 2,
+        "status": "published"
+      },
+      {
+        "id": "faq-4",
+        "question": {
+          "fa": "آیا امکان دسترسی به نسخه‌های قبلی اپلیکیشن وجود دارد؟",
+          "en": "Can I download previous versions of the app?"
+        },
+        "answer": {
+          "fa": "نمایش آرشیو نسخه‌های قبلی توسط مدیر سایت کنترل می‌شود و در صورت فعال بودن، در پایین صفحه دانلود قابل مشاهده است.",
+          "en": "The previous-versions archive is controlled by the administrator. When enabled, older published releases appear below the latest version card."
+        },
+        "category": {
+          "fa": "نصب و دانلود",
+          "en": "Installation"
+        },
+        "order": 3,
+        "status": "published"
+      }
+    ],
+    "apks": [
+      {
+        "id": "apk-initial",
+        "version": "1.0.0",
+        "versionCode": 100,
+        "minAndroid": "Android 8.0+",
+        "fileSize": "—",
+        "fileSizeBytes": 0,
+        "releaseNotes": {
+          "fa": "نسخه پایه پلتفرم MOK. پس از بارگذاری فایل رسمی APK از بخش مدیریت APK در داشبورد، دکمه دانلود عمومی به‌صورت خودکار فایل واقعی را ارائه خواهد داد.",
+          "en": "Initial release entry for MOK Android. Upload your signed official APK in the Admin APK Manager to enable direct server downloads."
+        },
+        "filename": "",
+        "originalName": "",
+        "downloadUrl": "",
+        "sha256": "",
+        "releaseDate": "2025-02-24",
+        "status": "published",
+        "isRecommended": true,
+        "downloadCount": 0,
+        "hasFile": false
+      }
+    ],
+    "sectionTemplates": [],
+    "redirects": []
+  },
+  "published": {
+    "settings": {
+      "siteName": "MOK",
+      "tagline": {
+        "fa": "موسیقیِ دانش — پلتفرم جامع آموزش، تحلیل و شنیدن آگاهانه موسیقی",
+        "en": "Music Of Knowledge — Structured learning, analysis, and mindful listening"
+      },
+      "domain": "https://mokplus.ir",
+      "defaultLang": "fa",
+      "logoUrl": "",
+      "allowPreviousApks": true,
+      "maintenanceMode": false,
+      "analyticsId": "",
+      "contactFormEnabled": true,
+      "appPackageName": "ir.mokplus.android",
+      "supportEmail": "support@mokplus.ir",
+      "supportHours": {
+        "fa": "شنبه تا پنجشنبه، ساعت ۹ تا ۱۸",
+        "en": "Saturday to Thursday, 09:00 – 18:00 IRST"
+      },
+      "newsletterEnabled": true,
+      "announcementBanner": {
+        "enabled": false,
+        "text": {
+          "fa": "نسخه جدید اپلیکیشن اندروید MOK هم‌اکنون آماده دریافت مستقیم از سرور رسمی است.",
+          "en": "A new official MOK Android release is now available for direct download."
+        },
+        "ctaLabel": {
+          "fa": "مشاهده نسخه جدید",
+          "en": "View Release"
+        },
+        "ctaUrl": "/download",
+        "bgColor": "#B88E38",
+        "textColor": "#0B172A"
+      }
+    },
+    "seo": {
+      "siteTitle": {
+        "fa": "MOK — Music Of Knowledge | وب‌سایت رسمی و دانلود اپلیکیشن اندروید",
+        "en": "MOK — Music Of Knowledge | Official Website & Android Download"
+      },
+      "metaDescription": {
+        "fa": "دریافت مستقیم آخرین نسخه اپلیکیشن اندروید MOK، مشاهده ویدیوهای آموزشی موسیقی، اخبار رسمی و پرسش‌های متداول در mokplus.ir.",
+        "en": "Download the latest official MOK Android APK, watch music education videos, read official announcements, and explore Music Of Knowledge."
+      },
+      "keywords": {
+        "fa": "MOK, Music Of Knowledge, دانلود اپلیکیشن MOK, آموزش موسیقی, دانلود APK, mokplus",
+        "en": "MOK, Music Of Knowledge, MOK Android APK, music education, mokplus"
+      },
+      "ogImage": "/src/assets/images/hero_mok_platform_1798562737819.jpg",
+      "faviconUrl": "",
+      "canonicalUrl": "https://mokplus.ir",
+      "robotsTxt": "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/admin\nSitemap: https://mokplus.ir/sitemap.xml\n",
+      "sitemapEnabled": true,
+      "noIndex": false
+    },
+    "activeThemeId": "mok-default",
+    "themes": [
+      {
+        "id": "mok-default",
+        "name": {
+          "fa": "قالب پیش‌فرض MOK",
+          "en": "MOK Default"
+        },
+        "mode": "light",
+        "colors": {
+          "primary": "#0B172A",
+          "secondary": "#162844",
+          "accent": "#B88E38",
+          "background": "#F7F8FA",
+          "surface": "#FFFFFF",
+          "cardBg": "#FFFFFF",
+          "text": "#0F172A",
+          "mutedText": "#526074",
+          "border": "#E2E6EC",
+          "buttonBg": "#0B172A",
+          "buttonText": "#FFFFFF",
+          "buttonHover": "#192C4A",
+          "navBg": "rgba(255, 255, 255, 0.92)",
+          "navText": "#0F172A",
+          "footerBg": "#091221",
+          "footerText": "#E2E8F0",
+          "gradientStart": "#0B172A",
+          "gradientEnd": "#1E3354"
+        },
+        "typography": {
+          "fontFa": "Vazirmatn",
+          "fontEn": "Plus Jakarta Sans",
+          "baseSize": 16,
+          "headingScale": 1
+        },
+        "layout": {
+          "radiusSm": 6,
+          "radiusMd": 10,
+          "radiusLg": 16,
+          "buttonShape": "rounded",
+          "sectionSpacing": 88,
+          "shadowMode": "subtle"
+        }
+      },
+      {
+        "id": "mok-dark",
+        "name": {
+          "fa": "قالب تیره شبانه",
+          "en": "Dark Theme"
+        },
+        "mode": "dark",
+        "colors": {
+          "primary": "#D4AF5A",
+          "secondary": "#132138",
+          "accent": "#D4AF5A",
+          "background": "#070E1A",
+          "surface": "#0F1A2E",
+          "cardBg": "#111E35",
+          "text": "#F1F5F9",
+          "mutedText": "#94A3B8",
+          "border": "#1F2F4B",
+          "buttonBg": "#C9A24B",
+          "buttonText": "#070E1A",
+          "buttonHover": "#DBB763",
+          "navBg": "rgba(7, 14, 26, 0.90)",
+          "navText": "#F1F5F9",
+          "footerBg": "#050A14",
+          "footerText": "#CBD5E1",
+          "gradientStart": "#0B172A",
+          "gradientEnd": "#162947"
+        },
+        "typography": {
+          "fontFa": "Vazirmatn",
+          "fontEn": "Plus Jakarta Sans",
+          "baseSize": 16,
+          "headingScale": 1
+        },
+        "layout": {
+          "radiusSm": 6,
+          "radiusMd": 10,
+          "radiusLg": 16,
+          "buttonShape": "rounded",
+          "sectionSpacing": 88,
+          "shadowMode": "none"
+        }
+      },
+      {
+        "id": "mok-light",
+        "name": {
+          "fa": "قالب روشن مینیمال",
+          "en": "Light Theme"
+        },
+        "mode": "light",
+        "colors": {
+          "primary": "#1E293B",
+          "secondary": "#334155",
+          "accent": "#9A7225",
+          "background": "#FFFFFF",
+          "surface": "#F8FAFC",
+          "cardBg": "#FFFFFF",
+          "text": "#111827",
+          "mutedText": "#64748B",
+          "border": "#E5E7EB",
+          "buttonBg": "#9A7225",
+          "buttonText": "#FFFFFF",
+          "buttonHover": "#825E1B",
+          "navBg": "rgba(255, 255, 255, 0.96)",
+          "navText": "#111827",
+          "footerBg": "#F1F5F9",
+          "footerText": "#1E293B",
+          "gradientStart": "#1E293B",
+          "gradientEnd": "#334155"
+        },
+        "typography": {
+          "fontFa": "Vazirmatn",
+          "fontEn": "Manrope",
+          "baseSize": 16,
+          "headingScale": 1
+        },
+        "layout": {
+          "radiusSm": 4,
+          "radiusMd": 8,
+          "radiusLg": 12,
+          "buttonShape": "sharp",
+          "sectionSpacing": 84,
+          "shadowMode": "none"
+        }
+      },
+      {
+        "id": "mok-custom",
+        "name": {
+          "fa": "قالب سفارشی",
+          "en": "Custom Theme"
+        },
+        "mode": "custom",
+        "colors": {
+          "primary": "#0E2439",
+          "secondary": "#1C3B57",
+          "accent": "#C99B3B",
+          "background": "#F4F6F9",
+          "surface": "#FFFFFF",
+          "cardBg": "#FFFFFF",
+          "text": "#0D1B2A",
+          "mutedText": "#556578",
+          "border": "#DCE2EA",
+          "buttonBg": "#0E2439",
+          "buttonText": "#FFFFFF",
+          "buttonHover": "#1C3B57",
+          "navBg": "rgba(244, 246, 249, 0.92)",
+          "navText": "#0D1B2A",
+          "footerBg": "#0A1929",
+          "footerText": "#DCE4EE",
+          "gradientStart": "#0E2439",
+          "gradientEnd": "#1C3B57"
+        },
+        "typography": {
+          "fontFa": "Vazirmatn",
+          "fontEn": "Plus Jakarta Sans",
+          "baseSize": 16,
+          "headingScale": 1
+        },
+        "layout": {
+          "radiusSm": 6,
+          "radiusMd": 12,
+          "radiusLg": 18,
+          "buttonShape": "soft",
+          "sectionSpacing": 92,
+          "shadowMode": "elevated"
+        }
+      }
+    ],
+    "navigation": [
+      {
+        "id": "nav-home",
+        "label": {
+          "fa": "صفحه اصلی",
+          "en": "Home"
+        },
+        "href": "/",
+        "isExternal": false,
+        "hidden": false,
+        "order": 0
+      },
+      {
+        "id": "nav-download",
+        "label": {
+          "fa": "دانلود APK",
+          "en": "Download"
+        },
+        "href": "/download",
+        "isExternal": false,
+        "hidden": false,
+        "order": 1
+      },
+      {
+        "id": "nav-videos",
+        "label": {
+          "fa": "ویدیوها",
+          "en": "Videos"
+        },
+        "href": "/videos",
+        "isExternal": false,
+        "hidden": false,
+        "order": 2
+      },
+      {
+        "id": "nav-news",
+        "label": {
+          "fa": "اخبار",
+          "en": "News"
+        },
+        "href": "/news",
+        "isExternal": false,
+        "hidden": false,
+        "order": 3
+      },
+      {
+        "id": "nav-about",
+        "label": {
+          "fa": "درباره ما",
+          "en": "About"
+        },
+        "href": "/about",
+        "isExternal": false,
+        "hidden": false,
+        "order": 4,
+        "children": [
+          {
+            "id": "nav-faq",
+            "label": {
+              "fa": "پرسش‌های متداول",
+              "en": "FAQ"
+            },
+            "href": "/faq",
+            "isExternal": false
+          },
+          {
+            "id": "nav-contact",
+            "label": {
+              "fa": "تماس با ما",
+              "en": "Contact"
+            },
+            "href": "/contact",
+            "isExternal": false
+          }
+        ]
+      }
+    ],
+    "footer": {
+      "logoUrl": "",
+      "brandTitle": "MOK",
+      "description": {
+        "fa": "MOK (Music Of Knowledge) مرجع رسمی دسترسی به اپلیکیشن اندروید، آرشیو آموزشی و تازه‌ترین اطلاعیه‌های پلتفرم دانش موسیقی.",
+        "en": "MOK (Music Of Knowledge) is the official hub for the Android application, educational video archive, and platform releases."
+      },
+      "copyright": {
+        "fa": "© ۲۰۲۵ تمامی حقوق این وب‌سایت متعلق به MOK (mokplus.ir) است.",
+        "en": "© 2025 MOK (mokplus.ir). All rights reserved."
+      },
+      "contactEmail": "support@mokplus.ir",
+      "contactPhone": "+98 21 0000 0000",
+      "contactAddress": {
+        "fa": "تهران — دفتر توسعه پلتفرم MOK",
+        "en": "Tehran — MOK Platform Studio"
+      },
+      "bgColor": "#091221",
+      "textColor": "#E2E8F0",
+      "socialLinks": [
+        {
+          "id": "soc-1",
+          "platform": "telegram",
+          "label": "Telegram",
+          "url": "https://t.me/mokplus"
+        },
+        {
+          "id": "soc-2",
+          "platform": "instagram",
+          "label": "Instagram",
+          "url": "https://instagram.com/mokplus.ir"
+        },
+        {
+          "id": "soc-3",
+          "platform": "youtube",
+          "label": "YouTube",
+          "url": "https://youtube.com/@mokplus"
+        }
+      ]
+    },
+    "homeSections": [
+      {
+        "id": "sec-hero",
+        "type": "hero",
+        "title": {
+          "fa": "موسیقی را با ساختار، دانش و تمرکز عمیق تجربه کنید",
+          "en": "Experience music with structure, knowledge, and focus"
+        },
+        "subtitle": {
+          "fa": "وب‌سایت رسمی MOK (Music Of Knowledge). جدیدترین نسخه اپلیکیشن اندروید را مستقیماً از سرور رسمی دانلود کنید و به مجموعه دوره‌های آموزشی و اطلاعیه‌ها دسترسی داشته باشید.",
+          "en": "The official home of MOK (Music Of Knowledge). Download the latest verified Android APK directly and explore curated music lessons and platform releases."
+        },
+        "ctaLabel": {
+          "fa": "دانلود مستقیم اپلیکیشن اندروید",
+          "en": "Download Android APK"
+        },
+        "ctaUrl": "/download",
+        "secondaryCtaLabel": {
+          "fa": "مشاهده گالری ویدیو",
+          "en": "Watch Videos"
+        },
+        "secondaryCtaUrl": "/videos",
+        "layout": "split",
+        "align": "start",
+        "bgColor": "#0B172A",
+        "textColor": "#F8FAFC",
+        "bgImage": "/src/assets/images/hero_mok_platform_1798562737819.jpg",
+        "foregroundImage": "/src/assets/images/app_showcase_main_1798562737973.jpg",
+        "paddingY": 88,
+        "hidden": false,
+        "order": 0,
+        "decorativeAccent": true
+      },
+      {
+        "id": "sec-features",
+        "type": "features",
+        "title": {
+          "fa": "امکانات کلیدی پلتفرم MOK",
+          "en": "Core capabilities of the MOK platform"
+        },
+        "subtitle": {
+          "fa": "طراحی‌شده برای هنرجویان، نوازندگان و علاقه‌مندان به شنیدن آگاهانه در محیطی آرام، سریع و ساختارمند.",
+          "en": "Built for learners, musicians, and attentive listeners in a calm, fast, and thoughtfully structured workspace."
+        },
+        "layout": "bento",
+        "align": "start",
+        "bgColor": "",
+        "textColor": "",
+        "paddingY": 84,
+        "hidden": false,
+        "order": 1,
+        "decorativeAccent": false,
+        "items": [
+          {
+            "id": "feat-1",
+            "title": {
+              "fa": "۰۱. مسیرهای یادگیری ساختارمند",
+              "en": "01. Structured Learning Paths"
+            },
+            "description": {
+              "fa": "دسترسی مرحله‌به‌مرحله به مبانی تئوری، تربیت شنوایی و تحلیل ریتم با دسته‌بندی روشن و بدون شلوغی.",
+              "en": "Step-by-step access to music theory, ear training, and rhythm analysis arranged with editorial clarity."
+            },
+            "meta": {
+              "fa": "تئوری و عمل",
+              "en": "Theory & Practice"
+            }
+          },
+          {
+            "id": "feat-2",
+            "title": {
+              "fa": "۰۲. پخش پایدار و بهینه روی اندروید",
+              "en": "02. Reliable Android Playback"
+            },
+            "description": {
+              "fa": "معماری سبک، مصرف بهینه منابع دستگاه و پایداری در پخش تمرین‌ها و فایل‌های آموزشی حتی در اتصال محدود.",
+              "en": "Lightweight architecture with low memory overhead and dependable playback even on constrained connections."
+            },
+            "meta": {
+              "fa": "سازگار با اندروید ۸+",
+              "en": "Android 8.0+"
+            }
+          },
+          {
+            "id": "feat-3",
+            "title": {
+              "fa": "۰۳. آرشیو ویدیویی و اطلاعیه‌های رسمی",
+              "en": "03. Video Archive & Releases"
+            },
+            "description": {
+              "fa": "انتشار مستقیم ویدیوهای آموزشی، یادداشت‌های نسخه و اخبار پلتفرم هم‌زمان با به‌روزرسانی اپلیکیشن.",
+              "en": "Direct publishing of educational videos, release notes, and platform news synchronized with every app update."
+            },
+            "meta": {
+              "fa": "به‌روزرسانی پیوسته",
+              "en": "Continuous Updates"
+            }
+          },
+          {
+            "id": "feat-4",
+            "title": {
+              "fa": "۰۴. دانلود امن با بررسی اصالت فایل",
+              "en": "04. Verified Direct APK Delivery"
+            },
+            "description": {
+              "fa": "ارائه مستقیم فایل APK از سرور رسمی mokplus.ir همراه با شماره نسخه، حجم دقیق و کد بررسی SHA-256.",
+              "en": "Every APK is served directly from mokplus.ir with exact version codes, file size, and SHA-256 checksums."
+            },
+            "meta": {
+              "fa": "منبع رسمی",
+              "en": "Official Source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-showcase",
+        "type": "showcase",
+        "title": {
+          "fa": "طراحی‌شده برای تمرکز بر صدا و محتوا",
+          "en": "Designed around sound and clarity"
+        },
+        "subtitle": {
+          "fa": "رابط کاربری تمیز با کنتراست بالا، پشتیبانی کامل از زبان فارسی و ناوبری روان روی تمام نمایشگرهای اندروید.",
+          "en": "High-contrast typography, full Persian RTL support, and effortless navigation across modern Android screens."
+        },
+        "body": {
+          "fa": "هر بخش از اپلیکیشن MOK با هدف کاهش حواس‌پرتی و تسهیل مرور روزانه مفاهیم موسیقایی شکل گرفته است. تمامی تصاویر و اسکرین‌شات‌های این بخش از طریق کتابخانه رسانه پنل مدیریت قابل جایگزینی هستند.",
+          "en": "Every screen in MOK reduces visual noise so daily musical study stays effortless. All screenshots and visuals in this section can be replaced directly from the CMS Media Library."
+        },
+        "ctaLabel": {
+          "fa": "مشاهده جزئیات آخرین نسخه",
+          "en": "Inspect Latest Release"
+        },
+        "ctaUrl": "/download",
+        "layout": "split",
+        "align": "start",
+        "bgColor": "",
+        "textColor": "",
+        "foregroundImage": "/src/assets/images/app_showcase_main_1798562737973.jpg",
+        "paddingY": 84,
+        "hidden": false,
+        "order": 2,
+        "decorativeAccent": true
+      },
+      {
+        "id": "sec-video",
+        "type": "video",
+        "title": {
+          "fa": "ویدیوهای برگزیده و معرفی پلتفرم",
+          "en": "Featured videos & platform overview"
+        },
+        "subtitle": {
+          "fa": "گزیده‌ای از ویدیوهای آموزشی و معرفی قابلیت‌های نسخه جدید اپلیکیشن MOK.",
+          "en": "A selection of instructional sessions and walkthroughs introducing the MOK Android experience."
+        },
+        "ctaLabel": {
+          "fa": "مشاهده همه ویدیوها",
+          "en": "Explore All Videos"
+        },
+        "ctaUrl": "/videos",
+        "layout": "grid",
+        "align": "start",
+        "bgColor": "",
+        "textColor": "",
+        "paddingY": 84,
+        "hidden": false,
+        "order": 3,
+        "decorativeAccent": false
+      },
+      {
+        "id": "sec-news",
+        "type": "news",
+        "title": {
+          "fa": "آخرین اخبار و اطلاعیه‌ها",
+          "en": "Latest news & announcements"
+        },
+        "subtitle": {
+          "fa": "گزارش نسخه‌های جدید، تغییرات فنی و یادداشت‌های آموزشی تیم MOK.",
+          "en": "Release announcements, engineering notes, and educational updates from the MOK team."
+        },
+        "ctaLabel": {
+          "fa": "آرشیو اخبار",
+          "en": "View All News"
+        },
+        "ctaUrl": "/news",
+        "layout": "grid",
+        "align": "start",
+        "bgColor": "",
+        "textColor": "",
+        "paddingY": 84,
+        "hidden": false,
+        "order": 4,
+        "decorativeAccent": false
+      },
+      {
+        "id": "sec-faq",
+        "type": "faq",
+        "title": {
+          "fa": "پرسش‌های متداول",
+          "en": "Frequently asked questions"
+        },
+        "subtitle": {
+          "fa": "پاسخ کوتاه به سوالات رایج درباره نصب فایل APK، به‌روزرسانی‌ها و حساب کاربری.",
+          "en": "Clear answers regarding APK installation, updates, compatibility, and support."
+        },
+        "ctaLabel": {
+          "fa": "مشاهده تمام سوالات",
+          "en": "See Full FAQ"
+        },
+        "ctaUrl": "/faq",
+        "layout": "centered",
+        "align": "start",
+        "bgColor": "",
+        "textColor": "",
+        "paddingY": 84,
+        "hidden": false,
+        "order": 5,
+        "decorativeAccent": false
+      },
+      {
+        "id": "sec-cta",
+        "type": "download_cta",
+        "title": {
+          "fa": "آماده شروع با اپلیکیشن رسمی MOK هستید؟",
+          "en": "Ready to install the official MOK Android app?"
+        },
+        "subtitle": {
+          "fa": "نسخه منتشرشده را همیشه با اطمینان از دامنه رسمی mokplus.ir دریافت کنید.",
+          "en": "Always download the latest published build directly from mokplus.ir."
+        },
+        "ctaLabel": {
+          "fa": "ورود به صفحه دانلود",
+          "en": "Go to Download Page"
+        },
+        "ctaUrl": "/download",
+        "layout": "centered",
+        "align": "center",
+        "bgColor": "#0B172A",
+        "textColor": "#F8FAFC",
+        "paddingY": 76,
+        "hidden": false,
+        "order": 6,
+        "decorativeAccent": true
+      }
+    ],
+    "pages": [
+      {
+        "slug": "home",
+        "title": {
+          "fa": "صفحه اصلی",
+          "en": "Homepage"
+        },
+        "subtitle": {
+          "fa": "پلتفرم رسمی MOK",
+          "en": "Official MOK Platform"
+        },
+        "metaDescription": {
+          "fa": "وب‌سایت رسمی MOK برای دانلود اپلیکیشن اندروید و دسترسی به منابع آموزشی موسیقی.",
+          "en": "Official MOK website for Android APK download and music education resources."
+        },
+        "blocks": [
+          {
+            "id": "hp-b1",
+            "type": "paragraph",
+            "text": {
+              "fa": "محتوای صفحه اصلی از طریق بخش سازنده بصری قابل چیدمان و ویرایش است.",
+              "en": "Homepage sections can be visually arranged and edited from the Visual Website Builder."
+            }
+          }
+        ],
+        "updatedAt": "2026-12-29T16:52:39.507Z"
+      },
+      {
+        "slug": "download",
+        "title": {
+          "fa": "دانلود اپلیکیشن اندروید MOK",
+          "en": "Download MOK for Android"
+        },
+        "subtitle": {
+          "fa": "دریافت مستقیم و بدون واسطه جدیدترین فایل رسمی APK از سرورهای mokplus.ir",
+          "en": "Direct, verified download of the latest official APK hosted on mokplus.ir"
+        },
+        "metaDescription": {
+          "fa": "آخرین نسخه اپلیکیشن اندروید MOK همراه با یادداشت انتشار و راهنمای نصب.",
+          "en": "Latest MOK Android APK release with changelog and installation guide."
+        },
+        "blocks": [
+          {
+            "id": "dl-b1",
+            "type": "heading2",
+            "text": {
+              "fa": "راهنمای کوتاه نصب",
+              "en": "Installation Guide"
+            }
+          },
+          {
+            "id": "dl-b2",
+            "type": "numbered_list",
+            "items": [
+              {
+                "fa": "فایل APK را از دکمه دانلود رسمی همین صفحه دریافت کنید.",
+                "en": "Download the APK file using the official download button above."
+              },
+              {
+                "fa": "در صورت درخواست اندروید، اجازه نصب از منبع مرورگر را فعال نمایید.",
+                "en": "Allow installing unknown apps from your browser when prompted by Android."
+              },
+              {
+                "fa": "پس از نصب، اپلیکیشن MOK را اجرا کرده و از امکانات آن استفاده کنید.",
+                "en": "Open MOK once installation finishes and sign in to continue."
+              }
+            ]
+          }
+        ],
+        "updatedAt": "2026-12-29T16:52:39.507Z"
+      },
+      {
+        "slug": "about",
+        "title": {
+          "fa": "درباره MOK",
+          "en": "About MOK"
+        },
+        "subtitle": {
+          "fa": "تلاقی فناوری مدرن، طراحی دقیق و دانش بنیادین موسیقی",
+          "en": "Where modern software engineering meets structured musical knowledge"
+        },
+        "metaDescription": {
+          "fa": "آشنایی با اهداف، ماموریت و خدمات پلتفرم MOK (Music Of Knowledge).",
+          "en": "Learn about the mission, goals, and services behind MOK (Music Of Knowledge)."
+        },
+        "heroImage": "/src/assets/images/about_mok_studio_1798562738700.jpg",
+        "blocks": [
+          {
+            "id": "ab-b1",
+            "type": "heading2",
+            "text": {
+              "fa": "چشم‌انداز پلتفرم",
+              "en": "Platform Vision"
+            }
+          },
+          {
+            "id": "ab-b2",
+            "type": "paragraph",
+            "text": {
+              "fa": "پلتفرم MOK (Music Of Knowledge) با هدف ارائه تجربه‌ای شفاف، آرام و عمیق در یادگیری و مرور مفاهیم موسیقی شکل گرفته است. تمرکز اصلی ما ساخت ابزاری ماندگار برای جامعه فارسی‌زبان و بین‌المللی است.",
+              "en": "MOK (Music Of Knowledge) was created to deliver a calm, focused, and deeply structured environment for musical study. Our priority is building a dependable platform for Persian and international communities alike."
+            }
+          },
+          {
+            "id": "ab-b3",
+            "type": "heading3",
+            "text": {
+              "fa": "آنچه ارائه می‌دهیم",
+              "en": "What We Deliver"
+            }
+          },
+          {
+            "id": "ab-b4",
+            "type": "bullet_list",
+            "items": [
+              {
+                "fa": "انتشار مستقیم و منظم اپلیکیشن اندروید با بررسی اصالت فایل",
+                "en": "Verified, direct Android APK distribution with release history"
+              },
+              {
+                "fa": "آرشیو ویدیوهای آموزشی با کیفیت بالا و دسته‌بندی روشن",
+                "en": "Categorized educational video library with streaming playback"
+              },
+              {
+                "fa": "پایگاه اخبار، یادداشت‌های انتشار و راهنمای فنی کاربران",
+                "en": "Official release notes, announcements, and technical documentation"
+              }
+            ]
+          }
+        ],
+        "updatedAt": "2026-12-29T16:52:39.507Z"
+      },
+      {
+        "slug": "contact",
+        "title": {
+          "fa": "تماس با ما",
+          "en": "Contact Us"
+        },
+        "subtitle": {
+          "fa": "برای پشتیبانی فنی، گزارش خطا یا همکاری با تیم MOK در ارتباط باشید.",
+          "en": "Reach out for technical support, bug reports, or partnership inquiries."
+        },
+        "metaDescription": {
+          "fa": "راه‌های ارتباطی رسمی و فرم تماس با تیم پشتیبانی MOK.",
+          "en": "Official contact channels and support message form for MOK."
+        },
+        "blocks": [
+          {
+            "id": "ct-b1",
+            "type": "paragraph",
+            "text": {
+              "fa": "پیام‌های ارسالی از طریق این فرم مستقیماً در صندوق پیام‌های پنل مدیریت ثبت می‌شوند و در کوتاه‌ترین زمان بررسی خواهند شد.",
+              "en": "Messages submitted here are delivered directly to the administration inbox and reviewed by our team promptly."
+            }
+          }
+        ],
+        "updatedAt": "2026-12-29T16:52:39.507Z"
+      },
+      {
+        "slug": "terms",
+        "title": {
+          "fa": "قوانین و شرایط استفاده",
+          "en": "Terms & Conditions"
+        },
+        "subtitle": {
+          "fa": "ضوابط بهره‌برداری از وب‌سایت و اپلیکیشن MOK",
+          "en": "Terms governing use of the MOK website and Android application"
+        },
+        "metaDescription": {
+          "fa": "شرایط و قوانین استفاده از خدمات پلتفرم MOK.",
+          "en": "Terms and conditions for MOK services."
+        },
+        "blocks": [
+          {
+            "id": "tm-b1",
+            "type": "paragraph",
+            "text": {
+              "fa": "تمامی محتوای متنی، ویدیویی و فایل‌های نصب ارائه شده در دامنه mokplus.ir صرفاً از طریق این وب‌سایت رسمی منتشر می‌شوند. کاربران موظف به استفاده از آخرین نسخه رسمی جهت حفظ امنیت دستگاه خود هستند.",
+              "en": "All written materials, videos, and APK packages on mokplus.ir are published exclusively through this official website. Users should install only the latest verified release."
+            }
+          }
+        ],
+        "updatedAt": "2026-12-29T16:52:39.507Z"
+      },
+      {
+        "slug": "privacy",
+        "title": {
+          "fa": "سیاست حریم خصوصی",
+          "en": "Privacy Policy"
+        },
+        "subtitle": {
+          "fa": "اصول حفاظت از اطلاعات کاربران در MOK",
+          "en": "How MOK protects visitor and user information"
+        },
+        "metaDescription": {
+          "fa": "سیاست حریم خصوصی و نحوه نگهداری داده‌ها در وب‌سایت رسمی MOK.",
+          "en": "Privacy policy and data handling principles for MOK."
+        },
+        "blocks": [
+          {
+            "id": "pr-b1",
+            "type": "paragraph",
+            "text": {
+              "fa": "وب‌سایت رسمی MOK تنها داده‌های ضروری جهت پاسخگویی به فرم تماس و آمار کلی بازدید و دانلود را ثبت می‌کند. هیچ اطلاعات شخصی بدون رضایت کاربر با اشخاص ثالث به اشتراک گذاشته نمی‌شود.",
+              "en": "The official MOK website records only essential contact submissions and aggregate visit/download statistics. Personal data is never shared with third parties without consent."
+            }
+          }
+        ],
+        "updatedAt": "2026-12-29T16:52:39.507Z"
+      }
+    ],
+    "media": [
+      {
+        "id": "media-hero",
+        "filename": "hero_mok_platform_1798562737819.jpg",
+        "originalName": "hero-mok-studio.jpg",
+        "mimeType": "image/jpeg",
+        "size": 320000,
+        "folder": "hero",
+        "url": "/src/assets/images/hero_mok_platform_1798562737819.jpg",
+        "alt": {
+          "fa": "استودیوی موسیقی و دانش MOK",
+          "en": "MOK acoustic music studio"
+        },
+        "description": {
+          "fa": "تصویر اصلی هدر صفحه نخست",
+          "en": "Primary hero background image"
+        },
+        "createdAt": "2026-12-29T16:52:39.507Z",
+        "isBuiltIn": true
+      },
+      {
+        "id": "media-app",
+        "filename": "app_showcase_main_1798562737973.jpg",
+        "originalName": "mok-android-showcase.jpg",
+        "mimeType": "image/jpeg",
+        "size": 245000,
+        "folder": "app",
+        "url": "/src/assets/images/app_showcase_main_1798562737973.jpg",
+        "alt": {
+          "fa": "پیش‌نمایش اپلیکیشن اندروید MOK",
+          "en": "MOK Android application preview"
+        },
+        "description": {
+          "fa": "نمایش سخت‌افزاری اپلیکیشن اندروید",
+          "en": "Hardware showcase for the Android app"
+        },
+        "createdAt": "2026-12-29T16:52:39.507Z",
+        "isBuiltIn": true
+      },
+      {
+        "id": "media-video-1",
+        "filename": "video_thumb_academy_1798562738329.jpg",
+        "originalName": "piano-session-cover.jpg",
+        "mimeType": "image/jpeg",
+        "size": 280000,
+        "folder": "videos",
+        "url": "/src/assets/images/video_thumb_academy_1798562738329.jpg",
+        "alt": {
+          "fa": "اجرای پیانو در سالن آکادمی",
+          "en": "Grand piano performance session"
+        },
+        "description": {
+          "fa": "کاور ویدیوی آموزشی اجرا",
+          "en": "Thumbnail for performance workshop video"
+        },
+        "createdAt": "2026-12-29T16:52:39.507Z",
+        "isBuiltIn": true
+      },
+      {
+        "id": "media-video-2",
+        "filename": "video_thumb_theory_1798562738921.jpg",
+        "originalName": "music-theory-cover.jpg",
+        "mimeType": "image/jpeg",
+        "size": 260000,
+        "folder": "videos",
+        "url": "/src/assets/images/video_thumb_theory_1798562738921.jpg",
+        "alt": {
+          "fa": "نت موسیقی و مترونوم برنجی",
+          "en": "Sheet music and brass metronome"
+        },
+        "description": {
+          "fa": "کاور ویدیوی مبانی تئوری موسیقی",
+          "en": "Thumbnail for music theory video"
+        },
+        "createdAt": "2026-12-29T16:52:39.507Z",
+        "isBuiltIn": true
+      },
+      {
+        "id": "media-news-1",
+        "filename": "news_thumb_release_1798562738104.jpg",
+        "originalName": "studio-headphones-release.jpg",
+        "mimeType": "image/jpeg",
+        "size": 215000,
+        "folder": "news",
+        "url": "/src/assets/images/news_thumb_release_1798562738104.jpg",
+        "alt": {
+          "fa": "هدفون مرجع و کارت صدا",
+          "en": "Reference studio headphones and interface"
+        },
+        "description": {
+          "fa": "تصویر شاخص اطلاعیه انتشار",
+          "en": "Featured image for release announcement"
+        },
+        "createdAt": "2026-12-29T16:52:39.507Z",
+        "isBuiltIn": true
+      },
+      {
+        "id": "media-about",
+        "filename": "about_mok_studio_1798562738700.jpg",
+        "originalName": "mok-library-interior.jpg",
+        "mimeType": "image/jpeg",
+        "size": 310000,
+        "folder": "general",
+        "url": "/src/assets/images/about_mok_studio_1798562738700.jpg",
+        "alt": {
+          "fa": "کتابخانه و فضای آموزشی MOK",
+          "en": "MOK music library and acoustic lounge"
+        },
+        "description": {
+          "fa": "تصویر صفحه درباره ما",
+          "en": "Hero photograph for the About page"
+        },
+        "createdAt": "2026-12-29T16:52:39.507Z",
+        "isBuiltIn": true
+      }
+    ],
+    "videos": [
+      {
+        "id": "vid-1",
+        "title": {
+          "fa": "معرفی پلتفرم MOK و ساختار آموزش",
+          "en": "Introducing MOK & Structured Learning"
+        },
+        "description": {
+          "fa": "آشنایی با هدف، طراحی و نحوه کار با بخش‌های اصلی اپلیکیشن اندروید MOK. مدیر سایت می‌تواند فایل MP4 یا لینک آپارات/یوتیوب را از پنل مدیریت جایگزین کند.",
+          "en": "An overview of MOK’s goals, interface, and core modules. Administrators can upload an MP4 or attach an external embed URL from the Video Manager."
+        },
+        "category": {
+          "fa": "معرفی پلتفرم",
+          "en": "Platform Overview"
+        },
+        "tags": [
+          "MOK",
+          "Android",
+          "Guide"
+        ],
+        "collection": "onboarding",
+        "thumbnailUrl": "/src/assets/images/video_thumb_academy_1798562738329.jpg",
+        "sourceType": "embed",
+        "videoUrl": "",
+        "embedUrl": "",
+        "duration": "04:18",
+        "publishedAt": "2025-02-10",
+        "status": "published",
+        "order": 0
+      },
+      {
+        "id": "vid-2",
+        "title": {
+          "fa": "مرور مبانی ریتم و تربیت شنوایی",
+          "en": "Rhythm Foundations & Ear Training"
+        },
+        "description": {
+          "fa": "نگاهی کاربردی به استفاده از مترونوم و تمرین‌های روزانه در مسیر یادگیری موسیقی.",
+          "en": "A practical walkthrough on metronome discipline and daily ear-training exercises."
+        },
+        "category": {
+          "fa": "آموزش موسیقی",
+          "en": "Music Education"
+        },
+        "tags": [
+          "Theory",
+          "Rhythm"
+        ],
+        "collection": "education",
+        "thumbnailUrl": "/src/assets/images/video_thumb_theory_1798562738921.jpg",
+        "sourceType": "embed",
+        "videoUrl": "",
+        "embedUrl": "",
+        "duration": "07:45",
+        "publishedAt": "2025-02-18",
+        "status": "published",
+        "order": 1
+      }
+    ],
+    "news": [
+      {
+        "id": "news-1",
+        "slug": "mok-official-website-launch",
+        "title": {
+          "fa": "راه‌اندازی وب‌سایت رسمی MOK با سیستم مدیریت محتوای جامع",
+          "en": "Launch of the official MOK website and visual CMS"
+        },
+        "excerpt": {
+          "fa": "وب‌سایت جدید mokplus.ir برای ارائه مستقیم اپلیکیشن اندروید، ویدیوهای آموزشی و اطلاعیه‌های رسمی آغاز به کار کرد.",
+          "en": "The new mokplus.ir portal is now live, delivering direct APK releases, educational videos, and verified announcements."
+        },
+        "category": {
+          "fa": "اطلاعیه رسمی",
+          "en": "Official Notice"
+        },
+        "featuredImage": "/src/assets/images/news_thumb_release_1798562738104.jpg",
+        "author": "MOK Team",
+        "publishedAt": "2025-02-24",
+        "status": "published",
+        "blocks": [
+          {
+            "id": "n1-b1",
+            "type": "paragraph",
+            "text": {
+              "fa": "نسخه جدید وب‌سایت رسمی MOK در دامنه mokplus.ir با هدف دسترسی ساده، سریع و امن کاربران به آخرین نسخه اپلیکیشن اندروید طراحی و پیاده‌سازی شده است.",
+              "en": "The rebuilt mokplus.ir platform gives listeners and learners a single trusted destination to obtain the official Android APK and read platform updates."
+            }
+          },
+          {
+            "id": "n1-b2",
+            "type": "heading3",
+            "text": {
+              "fa": "ویژگی‌های اصلی این نسخه",
+              "en": "Highlights of This Release"
+            }
+          },
+          {
+            "id": "n1-b3",
+            "type": "bullet_list",
+            "items": [
+              {
+                "fa": "پشتیبانی کامل از زبان فارسی (RTL) و انگلیسی (LTR)",
+                "en": "Full Persian (RTL) and English (LTR) bilingual publishing"
+              },
+              {
+                "fa": "بخش اختصاصی دانلود مستقیم APK همراه با بررسی نسخه و SHA-256",
+                "en": "Dedicated APK release portal with versioning and SHA-256 checksums"
+              },
+              {
+                "fa": "پنل مدیریت بصری برای ویرایش قالب، تصاویر، ویدیوها و بخش‌ها",
+                "en": "Visual CMS for managing themes, media, videos, and page sections"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "news-2",
+        "slug": "preparing-android-release-channel",
+        "title": {
+          "fa": "آماده‌سازی کانال انتشار مستقیم نسخه اندروید MOK",
+          "en": "Preparing the direct Android release channel"
+        },
+        "excerpt": {
+          "fa": "تمامی به‌روزرسانی‌های اپلیکیشن اندروید از این پس همراه با یادداشت تغییرات و آرشیو نسخه‌ها در دسترس خواهند بود.",
+          "en": "All future Android releases will be published directly with detailed changelogs and optional version archives."
+        },
+        "category": {
+          "fa": "انتشار نسخه",
+          "en": "Release Notes"
+        },
+        "featuredImage": "/src/assets/images/app_showcase_main_1798562737973.jpg",
+        "author": "Engineering",
+        "publishedAt": "2025-02-12",
+        "status": "published",
+        "blocks": [
+          {
+            "id": "n2-b1",
+            "type": "paragraph",
+            "text": {
+              "fa": "برای جلوگیری از انتشار نسخه‌های غیررسمی، تمامی فایل‌های APK اپلیکیشن MOK به‌صورت متمرکز از طریق سرور رسمی مدیریت و توزیع می‌شوند.",
+              "en": "To ensure every installation comes from a verified source, all MOK APK packages are hosted and served directly from the official platform server."
+            }
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "id": "faq-1",
+        "question": {
+          "fa": "چگونه آخرین نسخه اپلیکیشن اندروید MOK را دانلود کنم؟",
+          "en": "How do I download the latest MOK Android APK?"
+        },
+        "answer": {
+          "fa": "از منوی بالای سایت وارد صفحه «دانلود APK» شوید و روی دکمه دانلود کلیک کنید. این دکمه همیشه به آخرین نسخه منتشرشده توسط مدیر سایت متصل است.",
+          "en": "Open the Download page from the top menu and click the primary download button. It always points to the latest published and recommended APK version."
+        },
+        "category": {
+          "fa": "نصب و دانلود",
+          "en": "Installation"
+        },
+        "order": 0,
+        "status": "published"
+      },
+      {
+        "id": "faq-2",
+        "question": {
+          "fa": "آیا نصب فایل APK روی گوشی‌های اندروید امن است؟",
+          "en": "Is installing the APK from mokplus.ir safe?"
+        },
+        "answer": {
+          "fa": "بله، تنها فایل‌های منتشرشده روی دامنه رسمی mokplus.ir مورد تایید تیم MOK هستند. در صفحه دانلود می‌توانید شماره نسخه و کد بررسی SHA-256 را مشاهده کنید.",
+          "en": "Yes. Only APK packages published directly on mokplus.ir are official releases. You can verify the version code and SHA-256 checksum right on the Download page."
+        },
+        "category": {
+          "fa": "امنیت",
+          "en": "Security"
+        },
+        "order": 1,
+        "status": "published"
+      },
+      {
+        "id": "faq-3",
+        "question": {
+          "fa": "حداقل نسخه اندروید مورد نیاز چیست؟",
+          "en": "What is the minimum supported Android version?"
+        },
+        "answer": {
+          "fa": "اپلیکیشن MOK روی اندروید ۸.۰ (Oreo) و نسخه‌های جدیدتر به‌طور کامل پشتیبانی می‌شود.",
+          "en": "MOK supports Android 8.0 (Oreo) and all newer Android releases."
+        },
+        "category": {
+          "fa": "سازگاری",
+          "en": "Compatibility"
+        },
+        "order": 2,
+        "status": "published"
+      },
+      {
+        "id": "faq-4",
+        "question": {
+          "fa": "آیا امکان دسترسی به نسخه‌های قبلی اپلیکیشن وجود دارد؟",
+          "en": "Can I download previous versions of the app?"
+        },
+        "answer": {
+          "fa": "نمایش آرشیو نسخه‌های قبلی توسط مدیر سایت کنترل می‌شود و در صورت فعال بودن، در پایین صفحه دانلود قابل مشاهده است.",
+          "en": "The previous-versions archive is controlled by the administrator. When enabled, older published releases appear below the latest version card."
+        },
+        "category": {
+          "fa": "نصب و دانلود",
+          "en": "Installation"
+        },
+        "order": 3,
+        "status": "published"
+      }
+    ],
+    "apks": [
+      {
+        "id": "apk-initial",
+        "version": "1.0.0",
+        "versionCode": 100,
+        "minAndroid": "Android 8.0+",
+        "fileSize": "—",
+        "fileSizeBytes": 0,
+        "releaseNotes": {
+          "fa": "نسخه پایه پلتفرم MOK. پس از بارگذاری فایل رسمی APK از بخش مدیریت APK در داشبورد، دکمه دانلود عمومی به‌صورت خودکار فایل واقعی را ارائه خواهد داد.",
+          "en": "Initial release entry for MOK Android. Upload your signed official APK in the Admin APK Manager to enable direct server downloads."
+        },
+        "filename": "",
+        "originalName": "",
+        "downloadUrl": "",
+        "sha256": "",
+        "releaseDate": "2025-02-24",
+        "status": "published",
+        "isRecommended": true,
+        "downloadCount": 0,
+        "hasFile": false
+      }
+    ],
+    "sectionTemplates": [],
+    "redirects": []
+  },
+  "hasUnpublishedChanges": false,
+  "lastPublishedAt": "2026-12-29T16:52:39.507Z",
+  "lastDraftSavedAt": "2026-12-29T16:52:39.507Z",
+  "history": [
+    {
+      "id": "snap-d5ff350d",
+      "label": "Initial MOK baseline",
+      "author": "system",
+      "createdAt": "2026-12-29T16:52:39.507Z",
+      "state": {
+        "settings": {
+          "siteName": "MOK",
+          "tagline": {
+            "fa": "موسیقیِ دانش — پلتفرم جامع آموزش، تحلیل و شنیدن آگاهانه موسیقی",
+            "en": "Music Of Knowledge — Structured learning, analysis, and mindful listening"
+          },
+          "domain": "https://mokplus.ir",
+          "defaultLang": "fa",
+          "logoUrl": "",
+          "allowPreviousApks": true,
+          "maintenanceMode": false,
+          "analyticsId": "",
+          "contactFormEnabled": true,
+          "appPackageName": "ir.mokplus.android",
+          "supportEmail": "support@mokplus.ir",
+          "supportHours": {
+            "fa": "شنبه تا پنجشنبه، ساعت ۹ تا ۱۸",
+            "en": "Saturday to Thursday, 09:00 – 18:00 IRST"
+          }
+        },
+        "seo": {
+          "siteTitle": {
+            "fa": "MOK — Music Of Knowledge | وب‌سایت رسمی و دانلود اپلیکیشن اندروید",
+            "en": "MOK — Music Of Knowledge | Official Website & Android Download"
+          },
+          "metaDescription": {
+            "fa": "دریافت مستقیم آخرین نسخه اپلیکیشن اندروید MOK، مشاهده ویدیوهای آموزشی موسیقی، اخبار رسمی و پرسش‌های متداول در mokplus.ir.",
+            "en": "Download the latest official MOK Android APK, watch music education videos, read official announcements, and explore Music Of Knowledge."
+          },
+          "keywords": {
+            "fa": "MOK, Music Of Knowledge, دانلود اپلیکیشن MOK, آموزش موسیقی, دانلود APK, mokplus",
+            "en": "MOK, Music Of Knowledge, MOK Android APK, music education, mokplus"
+          },
+          "ogImage": "/src/assets/images/hero_mok_platform_1798562737819.jpg",
+          "faviconUrl": "",
+          "canonicalUrl": "https://mokplus.ir",
+          "robotsTxt": "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/admin\nSitemap: https://mokplus.ir/sitemap.xml\n",
+          "sitemapEnabled": true
+        },
+        "activeThemeId": "mok-default",
+        "themes": [
+          {
+            "id": "mok-default",
+            "name": {
+              "fa": "قالب پیش‌فرض MOK",
+              "en": "MOK Default"
+            },
+            "mode": "light",
+            "colors": {
+              "primary": "#0B172A",
+              "secondary": "#162844",
+              "accent": "#B88E38",
+              "background": "#F7F8FA",
+              "surface": "#FFFFFF",
+              "cardBg": "#FFFFFF",
+              "text": "#0F172A",
+              "mutedText": "#526074",
+              "border": "#E2E6EC",
+              "buttonBg": "#0B172A",
+              "buttonText": "#FFFFFF",
+              "buttonHover": "#192C4A",
+              "navBg": "rgba(255, 255, 255, 0.92)",
+              "navText": "#0F172A",
+              "footerBg": "#091221",
+              "footerText": "#E2E8F0",
+              "gradientStart": "#0B172A",
+              "gradientEnd": "#1E3354"
+            },
+            "typography": {
+              "fontFa": "Vazirmatn",
+              "fontEn": "Plus Jakarta Sans",
+              "baseSize": 16,
+              "headingScale": 1
+            },
+            "layout": {
+              "radiusSm": 6,
+              "radiusMd": 10,
+              "radiusLg": 16,
+              "buttonShape": "rounded",
+              "sectionSpacing": 88,
+              "shadowMode": "subtle"
+            }
+          },
+          {
+            "id": "mok-dark",
+            "name": {
+              "fa": "قالب تیره شبانه",
+              "en": "Dark Theme"
+            },
+            "mode": "dark",
+            "colors": {
+              "primary": "#D4AF5A",
+              "secondary": "#132138",
+              "accent": "#D4AF5A",
+              "background": "#070E1A",
+              "surface": "#0F1A2E",
+              "cardBg": "#111E35",
+              "text": "#F1F5F9",
+              "mutedText": "#94A3B8",
+              "border": "#1F2F4B",
+              "buttonBg": "#C9A24B",
+              "buttonText": "#070E1A",
+              "buttonHover": "#DBB763",
+              "navBg": "rgba(7, 14, 26, 0.90)",
+              "navText": "#F1F5F9",
+              "footerBg": "#050A14",
+              "footerText": "#CBD5E1",
+              "gradientStart": "#0B172A",
+              "gradientEnd": "#162947"
+            },
+            "typography": {
+              "fontFa": "Vazirmatn",
+              "fontEn": "Plus Jakarta Sans",
+              "baseSize": 16,
+              "headingScale": 1
+            },
+            "layout": {
+              "radiusSm": 6,
+              "radiusMd": 10,
+              "radiusLg": 16,
+              "buttonShape": "rounded",
+              "sectionSpacing": 88,
+              "shadowMode": "none"
+            }
+          },
+          {
+            "id": "mok-light",
+            "name": {
+              "fa": "قالب روشن مینیمال",
+              "en": "Light Theme"
+            },
+            "mode": "light",
+            "colors": {
+              "primary": "#1E293B",
+              "secondary": "#334155",
+              "accent": "#9A7225",
+              "background": "#FFFFFF",
+              "surface": "#F8FAFC",
+              "cardBg": "#FFFFFF",
+              "text": "#111827",
+              "mutedText": "#64748B",
+              "border": "#E5E7EB",
+              "buttonBg": "#9A7225",
+              "buttonText": "#FFFFFF",
+              "buttonHover": "#825E1B",
+              "navBg": "rgba(255, 255, 255, 0.96)",
+              "navText": "#111827",
+              "footerBg": "#F1F5F9",
+              "footerText": "#1E293B",
+              "gradientStart": "#1E293B",
+              "gradientEnd": "#334155"
+            },
+            "typography": {
+              "fontFa": "Vazirmatn",
+              "fontEn": "Manrope",
+              "baseSize": 16,
+              "headingScale": 1
+            },
+            "layout": {
+              "radiusSm": 4,
+              "radiusMd": 8,
+              "radiusLg": 12,
+              "buttonShape": "sharp",
+              "sectionSpacing": 84,
+              "shadowMode": "none"
+            }
+          },
+          {
+            "id": "mok-custom",
+            "name": {
+              "fa": "قالب سفارشی",
+              "en": "Custom Theme"
+            },
+            "mode": "custom",
+            "colors": {
+              "primary": "#0E2439",
+              "secondary": "#1C3B57",
+              "accent": "#C99B3B",
+              "background": "#F4F6F9",
+              "surface": "#FFFFFF",
+              "cardBg": "#FFFFFF",
+              "text": "#0D1B2A",
+              "mutedText": "#556578",
+              "border": "#DCE2EA",
+              "buttonBg": "#0E2439",
+              "buttonText": "#FFFFFF",
+              "buttonHover": "#1C3B57",
+              "navBg": "rgba(244, 246, 249, 0.92)",
+              "navText": "#0D1B2A",
+              "footerBg": "#0A1929",
+              "footerText": "#DCE4EE",
+              "gradientStart": "#0E2439",
+              "gradientEnd": "#1C3B57"
+            },
+            "typography": {
+              "fontFa": "Vazirmatn",
+              "fontEn": "Plus Jakarta Sans",
+              "baseSize": 16,
+              "headingScale": 1
+            },
+            "layout": {
+              "radiusSm": 6,
+              "radiusMd": 12,
+              "radiusLg": 18,
+              "buttonShape": "soft",
+              "sectionSpacing": 92,
+              "shadowMode": "elevated"
+            }
+          }
+        ],
+        "navigation": [
+          {
+            "id": "nav-home",
+            "label": {
+              "fa": "صفحه اصلی",
+              "en": "Home"
+            },
+            "href": "/",
+            "isExternal": false,
+            "hidden": false,
+            "order": 0
+          },
+          {
+            "id": "nav-download",
+            "label": {
+              "fa": "دانلود APK",
+              "en": "Download"
+            },
+            "href": "/download",
+            "isExternal": false,
+            "hidden": false,
+            "order": 1
+          },
+          {
+            "id": "nav-videos",
+            "label": {
+              "fa": "ویدیوها",
+              "en": "Videos"
+            },
+            "href": "/videos",
+            "isExternal": false,
+            "hidden": false,
+            "order": 2
+          },
+          {
+            "id": "nav-news",
+            "label": {
+              "fa": "اخبار",
+              "en": "News"
+            },
+            "href": "/news",
+            "isExternal": false,
+            "hidden": false,
+            "order": 3
+          },
+          {
+            "id": "nav-about",
+            "label": {
+              "fa": "درباره ما",
+              "en": "About"
+            },
+            "href": "/about",
+            "isExternal": false,
+            "hidden": false,
+            "order": 4,
+            "children": [
+              {
+                "id": "nav-faq",
+                "label": {
+                  "fa": "پرسش‌های متداول",
+                  "en": "FAQ"
+                },
+                "href": "/faq",
+                "isExternal": false
+              },
+              {
+                "id": "nav-contact",
+                "label": {
+                  "fa": "تماس با ما",
+                  "en": "Contact"
+                },
+                "href": "/contact",
+                "isExternal": false
+              }
+            ]
+          }
+        ],
+        "footer": {
+          "logoUrl": "",
+          "brandTitle": "MOK",
+          "description": {
+            "fa": "MOK (Music Of Knowledge) مرجع رسمی دسترسی به اپلیکیشن اندروید، آرشیو آموزشی و تازه‌ترین اطلاعیه‌های پلتفرم دانش موسیقی.",
+            "en": "MOK (Music Of Knowledge) is the official hub for the Android application, educational video archive, and platform releases."
+          },
+          "copyright": {
+            "fa": "© ۲۰۲۵ تمامی حقوق این وب‌سایت متعلق به MOK (mokplus.ir) است.",
+            "en": "© 2025 MOK (mokplus.ir). All rights reserved."
+          },
+          "contactEmail": "support@mokplus.ir",
+          "contactPhone": "+98 21 0000 0000",
+          "contactAddress": {
+            "fa": "تهران — دفتر توسعه پلتفرم MOK",
+            "en": "Tehran — MOK Platform Studio"
+          },
+          "bgColor": "#091221",
+          "textColor": "#E2E8F0",
+          "socialLinks": [
+            {
+              "id": "soc-1",
+              "platform": "telegram",
+              "label": "Telegram",
+              "url": "https://t.me/mokplus"
+            },
+            {
+              "id": "soc-2",
+              "platform": "instagram",
+              "label": "Instagram",
+              "url": "https://instagram.com/mokplus.ir"
+            },
+            {
+              "id": "soc-3",
+              "platform": "youtube",
+              "label": "YouTube",
+              "url": "https://youtube.com/@mokplus"
+            }
+          ]
+        },
+        "homeSections": [
+          {
+            "id": "sec-hero",
+            "type": "hero",
+            "title": {
+              "fa": "موسیقی را با ساختار، دانش و تمرکز عمیق تجربه کنید",
+              "en": "Experience music with structure, knowledge, and focus"
+            },
+            "subtitle": {
+              "fa": "وب‌سایت رسمی MOK (Music Of Knowledge). جدیدترین نسخه اپلیکیشن اندروید را مستقیماً از سرور رسمی دانلود کنید و به مجموعه دوره‌های آموزشی و اطلاعیه‌ها دسترسی داشته باشید.",
+              "en": "The official home of MOK (Music Of Knowledge). Download the latest verified Android APK directly and explore curated music lessons and platform releases."
+            },
+            "ctaLabel": {
+              "fa": "دانلود مستقیم اپلیکیشن اندروید",
+              "en": "Download Android APK"
+            },
+            "ctaUrl": "/download",
+            "secondaryCtaLabel": {
+              "fa": "مشاهده گالری ویدیو",
+              "en": "Watch Videos"
+            },
+            "secondaryCtaUrl": "/videos",
+            "layout": "split",
+            "align": "start",
+            "bgColor": "#0B172A",
+            "textColor": "#F8FAFC",
+            "bgImage": "/src/assets/images/hero_mok_platform_1798562737819.jpg",
+            "foregroundImage": "/src/assets/images/app_showcase_main_1798562737973.jpg",
+            "paddingY": 88,
+            "hidden": false,
+            "order": 0,
+            "decorativeAccent": true
+          },
+          {
+            "id": "sec-features",
+            "type": "features",
+            "title": {
+              "fa": "امکانات کلیدی پلتفرم MOK",
+              "en": "Core capabilities of the MOK platform"
+            },
+            "subtitle": {
+              "fa": "طراحی‌شده برای هنرجویان، نوازندگان و علاقه‌مندان به شنیدن آگاهانه در محیطی آرام، سریع و ساختارمند.",
+              "en": "Built for learners, musicians, and attentive listeners in a calm, fast, and thoughtfully structured workspace."
+            },
+            "layout": "bento",
+            "align": "start",
+            "bgColor": "",
+            "textColor": "",
+            "paddingY": 84,
+            "hidden": false,
+            "order": 1,
+            "decorativeAccent": false,
+            "items": [
+              {
+                "id": "feat-1",
+                "title": {
+                  "fa": "۰۱. مسیرهای یادگیری ساختارمند",
+                  "en": "01. Structured Learning Paths"
+                },
+                "description": {
+                  "fa": "دسترسی مرحله‌به‌مرحله به مبانی تئوری، تربیت شنوایی و تحلیل ریتم با دسته‌بندی روشن و بدون شلوغی.",
+                  "en": "Step-by-step access to music theory, ear training, and rhythm analysis arranged with editorial clarity."
+                },
+                "meta": {
+                  "fa": "تئوری و عمل",
+                  "en": "Theory & Practice"
+                }
+              },
+              {
+                "id": "feat-2",
+                "title": {
+                  "fa": "۰۲. پخش پایدار و بهینه روی اندروید",
+                  "en": "02. Reliable Android Playback"
+                },
+                "description": {
+                  "fa": "معماری سبک، مصرف بهینه منابع دستگاه و پایداری در پخش تمرین‌ها و فایل‌های آموزشی حتی در اتصال محدود.",
+                  "en": "Lightweight architecture with low memory overhead and dependable playback even on constrained connections."
+                },
+                "meta": {
+                  "fa": "سازگار با اندروید ۸+",
+                  "en": "Android 8.0+"
+                }
+              },
+              {
+                "id": "feat-3",
+                "title": {
+                  "fa": "۰۳. آرشیو ویدیویی و اطلاعیه‌های رسمی",
+                  "en": "03. Video Archive & Releases"
+                },
+                "description": {
+                  "fa": "انتشار مستقیم ویدیوهای آموزشی، یادداشت‌های نسخه و اخبار پلتفرم هم‌زمان با به‌روزرسانی اپلیکیشن.",
+                  "en": "Direct publishing of educational videos, release notes, and platform news synchronized with every app update."
+                },
+                "meta": {
+                  "fa": "به‌روزرسانی پیوسته",
+                  "en": "Continuous Updates"
+                }
+              },
+              {
+                "id": "feat-4",
+                "title": {
+                  "fa": "۰۴. دانلود امن با بررسی اصالت فایل",
+                  "en": "04. Verified Direct APK Delivery"
+                },
+                "description": {
+                  "fa": "ارائه مستقیم فایل APK از سرور رسمی mokplus.ir همراه با شماره نسخه، حجم دقیق و کد بررسی SHA-256.",
+                  "en": "Every APK is served directly from mokplus.ir with exact version codes, file size, and SHA-256 checksums."
+                },
+                "meta": {
+                  "fa": "منبع رسمی",
+                  "en": "Official Source"
+                }
+              }
+            ]
+          },
+          {
+            "id": "sec-showcase",
+            "type": "showcase",
+            "title": {
+              "fa": "طراحی‌شده برای تمرکز بر صدا و محتوا",
+              "en": "Designed around sound and clarity"
+            },
+            "subtitle": {
+              "fa": "رابط کاربری تمیز با کنتراست بالا، پشتیبانی کامل از زبان فارسی و ناوبری روان روی تمام نمایشگرهای اندروید.",
+              "en": "High-contrast typography, full Persian RTL support, and effortless navigation across modern Android screens."
+            },
+            "body": {
+              "fa": "هر بخش از اپلیکیشن MOK با هدف کاهش حواس‌پرتی و تسهیل مرور روزانه مفاهیم موسیقایی شکل گرفته است. تمامی تصاویر و اسکرین‌شات‌های این بخش از طریق کتابخانه رسانه پنل مدیریت قابل جایگزینی هستند.",
+              "en": "Every screen in MOK reduces visual noise so daily musical study stays effortless. All screenshots and visuals in this section can be replaced directly from the CMS Media Library."
+            },
+            "ctaLabel": {
+              "fa": "مشاهده جزئیات آخرین نسخه",
+              "en": "Inspect Latest Release"
+            },
+            "ctaUrl": "/download",
+            "layout": "split",
+            "align": "start",
+            "bgColor": "",
+            "textColor": "",
+            "foregroundImage": "/src/assets/images/app_showcase_main_1798562737973.jpg",
+            "paddingY": 84,
+            "hidden": false,
+            "order": 2,
+            "decorativeAccent": true
+          },
+          {
+            "id": "sec-video",
+            "type": "video",
+            "title": {
+              "fa": "ویدیوهای برگزیده و معرفی پلتفرم",
+              "en": "Featured videos & platform overview"
+            },
+            "subtitle": {
+              "fa": "گزیده‌ای از ویدیوهای آموزشی و معرفی قابلیت‌های نسخه جدید اپلیکیشن MOK.",
+              "en": "A selection of instructional sessions and walkthroughs introducing the MOK Android experience."
+            },
+            "ctaLabel": {
+              "fa": "مشاهده همه ویدیوها",
+              "en": "Explore All Videos"
+            },
+            "ctaUrl": "/videos",
+            "layout": "grid",
+            "align": "start",
+            "bgColor": "",
+            "textColor": "",
+            "paddingY": 84,
+            "hidden": false,
+            "order": 3,
+            "decorativeAccent": false
+          },
+          {
+            "id": "sec-news",
+            "type": "news",
+            "title": {
+              "fa": "آخرین اخبار و اطلاعیه‌ها",
+              "en": "Latest news & announcements"
+            },
+            "subtitle": {
+              "fa": "گزارش نسخه‌های جدید، تغییرات فنی و یادداشت‌های آموزشی تیم MOK.",
+              "en": "Release announcements, engineering notes, and educational updates from the MOK team."
+            },
+            "ctaLabel": {
+              "fa": "آرشیو اخبار",
+              "en": "View All News"
+            },
+            "ctaUrl": "/news",
+            "layout": "grid",
+            "align": "start",
+            "bgColor": "",
+            "textColor": "",
+            "paddingY": 84,
+            "hidden": false,
+            "order": 4,
+            "decorativeAccent": false
+          },
+          {
+            "id": "sec-faq",
+            "type": "faq",
+            "title": {
+              "fa": "پرسش‌های متداول",
+              "en": "Frequently asked questions"
+            },
+            "subtitle": {
+              "fa": "پاسخ کوتاه به سوالات رایج درباره نصب فایل APK، به‌روزرسانی‌ها و حساب کاربری.",
+              "en": "Clear answers regarding APK installation, updates, compatibility, and support."
+            },
+            "ctaLabel": {
+              "fa": "مشاهده تمام سوالات",
+              "en": "See Full FAQ"
+            },
+            "ctaUrl": "/faq",
+            "layout": "centered",
+            "align": "start",
+            "bgColor": "",
+            "textColor": "",
+            "paddingY": 84,
+            "hidden": false,
+            "order": 5,
+            "decorativeAccent": false
+          },
+          {
+            "id": "sec-cta",
+            "type": "download_cta",
+            "title": {
+              "fa": "آماده شروع با اپلیکیشن رسمی MOK هستید؟",
+              "en": "Ready to install the official MOK Android app?"
+            },
+            "subtitle": {
+              "fa": "نسخه منتشرشده را همیشه با اطمینان از دامنه رسمی mokplus.ir دریافت کنید.",
+              "en": "Always download the latest published build directly from mokplus.ir."
+            },
+            "ctaLabel": {
+              "fa": "ورود به صفحه دانلود",
+              "en": "Go to Download Page"
+            },
+            "ctaUrl": "/download",
+            "layout": "centered",
+            "align": "center",
+            "bgColor": "#0B172A",
+            "textColor": "#F8FAFC",
+            "paddingY": 76,
+            "hidden": false,
+            "order": 6,
+            "decorativeAccent": true
+          }
+        ],
+        "pages": [
+          {
+            "slug": "home",
+            "title": {
+              "fa": "صفحه اصلی",
+              "en": "Homepage"
+            },
+            "subtitle": {
+              "fa": "پلتفرم رسمی MOK",
+              "en": "Official MOK Platform"
+            },
+            "metaDescription": {
+              "fa": "وب‌سایت رسمی MOK برای دانلود اپلیکیشن اندروید و دسترسی به منابع آموزشی موسیقی.",
+              "en": "Official MOK website for Android APK download and music education resources."
+            },
+            "blocks": [
+              {
+                "id": "hp-b1",
+                "type": "paragraph",
+                "text": {
+                  "fa": "محتوای صفحه اصلی از طریق بخش سازنده بصری قابل چیدمان و ویرایش است.",
+                  "en": "Homepage sections can be visually arranged and edited from the Visual Website Builder."
+                }
+              }
+            ],
+            "updatedAt": "2026-12-29T16:52:39.507Z"
+          },
+          {
+            "slug": "download",
+            "title": {
+              "fa": "دانلود اپلیکیشن اندروید MOK",
+              "en": "Download MOK for Android"
+            },
+            "subtitle": {
+              "fa": "دریافت مستقیم و بدون واسطه جدیدترین فایل رسمی APK از سرورهای mokplus.ir",
+              "en": "Direct, verified download of the latest official APK hosted on mokplus.ir"
+            },
+            "metaDescription": {
+              "fa": "آخرین نسخه اپلیکیشن اندروید MOK همراه با یادداشت انتشار و راهنمای نصب.",
+              "en": "Latest MOK Android APK release with changelog and installation guide."
+            },
+            "blocks": [
+              {
+                "id": "dl-b1",
+                "type": "heading2",
+                "text": {
+                  "fa": "راهنمای کوتاه نصب",
+                  "en": "Installation Guide"
+                }
+              },
+              {
+                "id": "dl-b2",
+                "type": "numbered_list",
+                "items": [
+                  {
+                    "fa": "فایل APK را از دکمه دانلود رسمی همین صفحه دریافت کنید.",
+                    "en": "Download the APK file using the official download button above."
+                  },
+                  {
+                    "fa": "در صورت درخواست اندروید، اجازه نصب از منبع مرورگر را فعال نمایید.",
+                    "en": "Allow installing unknown apps from your browser when prompted by Android."
+                  },
+                  {
+                    "fa": "پس از نصب، اپلیکیشن MOK را اجرا کرده و از امکانات آن استفاده کنید.",
+                    "en": "Open MOK once installation finishes and sign in to continue."
+                  }
+                ]
+              }
+            ],
+            "updatedAt": "2026-12-29T16:52:39.507Z"
+          },
+          {
+            "slug": "about",
+            "title": {
+              "fa": "درباره MOK",
+              "en": "About MOK"
+            },
+            "subtitle": {
+              "fa": "تلاقی فناوری مدرن، طراحی دقیق و دانش بنیادین موسیقی",
+              "en": "Where modern software engineering meets structured musical knowledge"
+            },
+            "metaDescription": {
+              "fa": "آشنایی با اهداف، ماموریت و خدمات پلتفرم MOK (Music Of Knowledge).",
+              "en": "Learn about the mission, goals, and services behind MOK (Music Of Knowledge)."
+            },
+            "heroImage": "/src/assets/images/about_mok_studio_1798562738700.jpg",
+            "blocks": [
+              {
+                "id": "ab-b1",
+                "type": "heading2",
+                "text": {
+                  "fa": "چشم‌انداز پلتفرم",
+                  "en": "Platform Vision"
+                }
+              },
+              {
+                "id": "ab-b2",
+                "type": "paragraph",
+                "text": {
+                  "fa": "پلتفرم MOK (Music Of Knowledge) با هدف ارائه تجربه‌ای شفاف، آرام و عمیق در یادگیری و مرور مفاهیم موسیقی شکل گرفته است. تمرکز اصلی ما ساخت ابزاری ماندگار برای جامعه فارسی‌زبان و بین‌المللی است.",
+                  "en": "MOK (Music Of Knowledge) was created to deliver a calm, focused, and deeply structured environment for musical study. Our priority is building a dependable platform for Persian and international communities alike."
+                }
+              },
+              {
+                "id": "ab-b3",
+                "type": "heading3",
+                "text": {
+                  "fa": "آنچه ارائه می‌دهیم",
+                  "en": "What We Deliver"
+                }
+              },
+              {
+                "id": "ab-b4",
+                "type": "bullet_list",
+                "items": [
+                  {
+                    "fa": "انتشار مستقیم و منظم اپلیکیشن اندروید با بررسی اصالت فایل",
+                    "en": "Verified, direct Android APK distribution with release history"
+                  },
+                  {
+                    "fa": "آرشیو ویدیوهای آموزشی با کیفیت بالا و دسته‌بندی روشن",
+                    "en": "Categorized educational video library with streaming playback"
+                  },
+                  {
+                    "fa": "پایگاه اخبار، یادداشت‌های انتشار و راهنمای فنی کاربران",
+                    "en": "Official release notes, announcements, and technical documentation"
+                  }
+                ]
+              }
+            ],
+            "updatedAt": "2026-12-29T16:52:39.507Z"
+          },
+          {
+            "slug": "contact",
+            "title": {
+              "fa": "تماس با ما",
+              "en": "Contact Us"
+            },
+            "subtitle": {
+              "fa": "برای پشتیبانی فنی، گزارش خطا یا همکاری با تیم MOK در ارتباط باشید.",
+              "en": "Reach out for technical support, bug reports, or partnership inquiries."
+            },
+            "metaDescription": {
+              "fa": "راه‌های ارتباطی رسمی و فرم تماس با تیم پشتیبانی MOK.",
+              "en": "Official contact channels and support message form for MOK."
+            },
+            "blocks": [
+              {
+                "id": "ct-b1",
+                "type": "paragraph",
+                "text": {
+                  "fa": "پیام‌های ارسالی از طریق این فرم مستقیماً در صندوق پیام‌های پنل مدیریت ثبت می‌شوند و در کوتاه‌ترین زمان بررسی خواهند شد.",
+                  "en": "Messages submitted here are delivered directly to the administration inbox and reviewed by our team promptly."
+                }
+              }
+            ],
+            "updatedAt": "2026-12-29T16:52:39.507Z"
+          },
+          {
+            "slug": "terms",
+            "title": {
+              "fa": "قوانین و شرایط استفاده",
+              "en": "Terms & Conditions"
+            },
+            "subtitle": {
+              "fa": "ضوابط بهره‌برداری از وب‌سایت و اپلیکیشن MOK",
+              "en": "Terms governing use of the MOK website and Android application"
+            },
+            "metaDescription": {
+              "fa": "شرایط و قوانین استفاده از خدمات پلتفرم MOK.",
+              "en": "Terms and conditions for MOK services."
+            },
+            "blocks": [
+              {
+                "id": "tm-b1",
+                "type": "paragraph",
+                "text": {
+                  "fa": "تمامی محتوای متنی، ویدیویی و فایل‌های نصب ارائه شده در دامنه mokplus.ir صرفاً از طریق این وب‌سایت رسمی منتشر می‌شوند. کاربران موظف به استفاده از آخرین نسخه رسمی جهت حفظ امنیت دستگاه خود هستند.",
+                  "en": "All written materials, videos, and APK packages on mokplus.ir are published exclusively through this official website. Users should install only the latest verified release."
+                }
+              }
+            ],
+            "updatedAt": "2026-12-29T16:52:39.507Z"
+          },
+          {
+            "slug": "privacy",
+            "title": {
+              "fa": "سیاست حریم خصوصی",
+              "en": "Privacy Policy"
+            },
+            "subtitle": {
+              "fa": "اصول حفاظت از اطلاعات کاربران در MOK",
+              "en": "How MOK protects visitor and user information"
+            },
+            "metaDescription": {
+              "fa": "سیاست حریم خصوصی و نحوه نگهداری داده‌ها در وب‌سایت رسمی MOK.",
+              "en": "Privacy policy and data handling principles for MOK."
+            },
+            "blocks": [
+              {
+                "id": "pr-b1",
+                "type": "paragraph",
+                "text": {
+                  "fa": "وب‌سایت رسمی MOK تنها داده‌های ضروری جهت پاسخگویی به فرم تماس و آمار کلی بازدید و دانلود را ثبت می‌کند. هیچ اطلاعات شخصی بدون رضایت کاربر با اشخاص ثالث به اشتراک گذاشته نمی‌شود.",
+                  "en": "The official MOK website records only essential contact submissions and aggregate visit/download statistics. Personal data is never shared with third parties without consent."
+                }
+              }
+            ],
+            "updatedAt": "2026-12-29T16:52:39.507Z"
+          }
+        ],
+        "media": [
+          {
+            "id": "media-hero",
+            "filename": "hero_mok_platform_1798562737819.jpg",
+            "originalName": "hero-mok-studio.jpg",
+            "mimeType": "image/jpeg",
+            "size": 320000,
+            "folder": "hero",
+            "url": "/src/assets/images/hero_mok_platform_1798562737819.jpg",
+            "alt": {
+              "fa": "استودیوی موسیقی و دانش MOK",
+              "en": "MOK acoustic music studio"
+            },
+            "description": {
+              "fa": "تصویر اصلی هدر صفحه نخست",
+              "en": "Primary hero background image"
+            },
+            "createdAt": "2026-12-29T16:52:39.507Z",
+            "isBuiltIn": true
+          },
+          {
+            "id": "media-app",
+            "filename": "app_showcase_main_1798562737973.jpg",
+            "originalName": "mok-android-showcase.jpg",
+            "mimeType": "image/jpeg",
+            "size": 245000,
+            "folder": "app",
+            "url": "/src/assets/images/app_showcase_main_1798562737973.jpg",
+            "alt": {
+              "fa": "پیش‌نمایش اپلیکیشن اندروید MOK",
+              "en": "MOK Android application preview"
+            },
+            "description": {
+              "fa": "نمایش سخت‌افزاری اپلیکیشن اندروید",
+              "en": "Hardware showcase for the Android app"
+            },
+            "createdAt": "2026-12-29T16:52:39.507Z",
+            "isBuiltIn": true
+          },
+          {
+            "id": "media-video-1",
+            "filename": "video_thumb_academy_1798562738329.jpg",
+            "originalName": "piano-session-cover.jpg",
+            "mimeType": "image/jpeg",
+            "size": 280000,
+            "folder": "videos",
+            "url": "/src/assets/images/video_thumb_academy_1798562738329.jpg",
+            "alt": {
+              "fa": "اجرای پیانو در سالن آکادمی",
+              "en": "Grand piano performance session"
+            },
+            "description": {
+              "fa": "کاور ویدیوی آموزشی اجرا",
+              "en": "Thumbnail for performance workshop video"
+            },
+            "createdAt": "2026-12-29T16:52:39.507Z",
+            "isBuiltIn": true
+          },
+          {
+            "id": "media-video-2",
+            "filename": "video_thumb_theory_1798562738921.jpg",
+            "originalName": "music-theory-cover.jpg",
+            "mimeType": "image/jpeg",
+            "size": 260000,
+            "folder": "videos",
+            "url": "/src/assets/images/video_thumb_theory_1798562738921.jpg",
+            "alt": {
+              "fa": "نت موسیقی و مترونوم برنجی",
+              "en": "Sheet music and brass metronome"
+            },
+            "description": {
+              "fa": "کاور ویدیوی مبانی تئوری موسیقی",
+              "en": "Thumbnail for music theory video"
+            },
+            "createdAt": "2026-12-29T16:52:39.507Z",
+            "isBuiltIn": true
+          },
+          {
+            "id": "media-news-1",
+            "filename": "news_thumb_release_1798562738104.jpg",
+            "originalName": "studio-headphones-release.jpg",
+            "mimeType": "image/jpeg",
+            "size": 215000,
+            "folder": "news",
+            "url": "/src/assets/images/news_thumb_release_1798562738104.jpg",
+            "alt": {
+              "fa": "هدفون مرجع و کارت صدا",
+              "en": "Reference studio headphones and interface"
+            },
+            "description": {
+              "fa": "تصویر شاخص اطلاعیه انتشار",
+              "en": "Featured image for release announcement"
+            },
+            "createdAt": "2026-12-29T16:52:39.507Z",
+            "isBuiltIn": true
+          },
+          {
+            "id": "media-about",
+            "filename": "about_mok_studio_1798562738700.jpg",
+            "originalName": "mok-library-interior.jpg",
+            "mimeType": "image/jpeg",
+            "size": 310000,
+            "folder": "general",
+            "url": "/src/assets/images/about_mok_studio_1798562738700.jpg",
+            "alt": {
+              "fa": "کتابخانه و فضای آموزشی MOK",
+              "en": "MOK music library and acoustic lounge"
+            },
+            "description": {
+              "fa": "تصویر صفحه درباره ما",
+              "en": "Hero photograph for the About page"
+            },
+            "createdAt": "2026-12-29T16:52:39.507Z",
+            "isBuiltIn": true
+          }
+        ],
+        "videos": [
+          {
+            "id": "vid-1",
+            "title": {
+              "fa": "معرفی پلتفرم MOK و ساختار آموزش",
+              "en": "Introducing MOK & Structured Learning"
+            },
+            "description": {
+              "fa": "آشنایی با هدف، طراحی و نحوه کار با بخش‌های اصلی اپلیکیشن اندروید MOK. مدیر سایت می‌تواند فایل MP4 یا لینک آپارات/یوتیوب را از پنل مدیریت جایگزین کند.",
+              "en": "An overview of MOK’s goals, interface, and core modules. Administrators can upload an MP4 or attach an external embed URL from the Video Manager."
+            },
+            "category": {
+              "fa": "معرفی پلتفرم",
+              "en": "Platform Overview"
+            },
+            "tags": [
+              "MOK",
+              "Android",
+              "Guide"
+            ],
+            "collection": "onboarding",
+            "thumbnailUrl": "/src/assets/images/video_thumb_academy_1798562738329.jpg",
+            "sourceType": "embed",
+            "videoUrl": "",
+            "embedUrl": "",
+            "duration": "04:18",
+            "publishedAt": "2025-02-10",
+            "status": "published",
+            "order": 0
+          },
+          {
+            "id": "vid-2",
+            "title": {
+              "fa": "مرور مبانی ریتم و تربیت شنوایی",
+              "en": "Rhythm Foundations & Ear Training"
+            },
+            "description": {
+              "fa": "نگاهی کاربردی به استفاده از مترونوم و تمرین‌های روزانه در مسیر یادگیری موسیقی.",
+              "en": "A practical walkthrough on metronome discipline and daily ear-training exercises."
+            },
+            "category": {
+              "fa": "آموزش موسیقی",
+              "en": "Music Education"
+            },
+            "tags": [
+              "Theory",
+              "Rhythm"
+            ],
+            "collection": "education",
+            "thumbnailUrl": "/src/assets/images/video_thumb_theory_1798562738921.jpg",
+            "sourceType": "embed",
+            "videoUrl": "",
+            "embedUrl": "",
+            "duration": "07:45",
+            "publishedAt": "2025-02-18",
+            "status": "published",
+            "order": 1
+          }
+        ],
+        "news": [
+          {
+            "id": "news-1",
+            "slug": "mok-official-website-launch",
+            "title": {
+              "fa": "راه‌اندازی وب‌سایت رسمی MOK با سیستم مدیریت محتوای جامع",
+              "en": "Launch of the official MOK website and visual CMS"
+            },
+            "excerpt": {
+              "fa": "وب‌سایت جدید mokplus.ir برای ارائه مستقیم اپلیکیشن اندروید، ویدیوهای آموزشی و اطلاعیه‌های رسمی آغاز به کار کرد.",
+              "en": "The new mokplus.ir portal is now live, delivering direct APK releases, educational videos, and verified announcements."
+            },
+            "category": {
+              "fa": "اطلاعیه رسمی",
+              "en": "Official Notice"
+            },
+            "featuredImage": "/src/assets/images/news_thumb_release_1798562738104.jpg",
+            "author": "MOK Team",
+            "publishedAt": "2025-02-24",
+            "status": "published",
+            "blocks": [
+              {
+                "id": "n1-b1",
+                "type": "paragraph",
+                "text": {
+                  "fa": "نسخه جدید وب‌سایت رسمی MOK در دامنه mokplus.ir با هدف دسترسی ساده، سریع و امن کاربران به آخرین نسخه اپلیکیشن اندروید طراحی و پیاده‌سازی شده است.",
+                  "en": "The rebuilt mokplus.ir platform gives listeners and learners a single trusted destination to obtain the official Android APK and read platform updates."
+                }
+              },
+              {
+                "id": "n1-b2",
+                "type": "heading3",
+                "text": {
+                  "fa": "ویژگی‌های اصلی این نسخه",
+                  "en": "Highlights of This Release"
+                }
+              },
+              {
+                "id": "n1-b3",
+                "type": "bullet_list",
+                "items": [
+                  {
+                    "fa": "پشتیبانی کامل از زبان فارسی (RTL) و انگلیسی (LTR)",
+                    "en": "Full Persian (RTL) and English (LTR) bilingual publishing"
+                  },
+                  {
+                    "fa": "بخش اختصاصی دانلود مستقیم APK همراه با بررسی نسخه و SHA-256",
+                    "en": "Dedicated APK release portal with versioning and SHA-256 checksums"
+                  },
+                  {
+                    "fa": "پنل مدیریت بصری برای ویرایش قالب، تصاویر، ویدیوها و بخش‌ها",
+                    "en": "Visual CMS for managing themes, media, videos, and page sections"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "news-2",
+            "slug": "preparing-android-release-channel",
+            "title": {
+              "fa": "آماده‌سازی کانال انتشار مستقیم نسخه اندروید MOK",
+              "en": "Preparing the direct Android release channel"
+            },
+            "excerpt": {
+              "fa": "تمامی به‌روزرسانی‌های اپلیکیشن اندروید از این پس همراه با یادداشت تغییرات و آرشیو نسخه‌ها در دسترس خواهند بود.",
+              "en": "All future Android releases will be published directly with detailed changelogs and optional version archives."
+            },
+            "category": {
+              "fa": "انتشار نسخه",
+              "en": "Release Notes"
+            },
+            "featuredImage": "/src/assets/images/app_showcase_main_1798562737973.jpg",
+            "author": "Engineering",
+            "publishedAt": "2025-02-12",
+            "status": "published",
+            "blocks": [
+              {
+                "id": "n2-b1",
+                "type": "paragraph",
+                "text": {
+                  "fa": "برای جلوگیری از انتشار نسخه‌های غیررسمی، تمامی فایل‌های APK اپلیکیشن MOK به‌صورت متمرکز از طریق سرور رسمی مدیریت و توزیع می‌شوند.",
+                  "en": "To ensure every installation comes from a verified source, all MOK APK packages are hosted and served directly from the official platform server."
+                }
+              }
+            ]
+          }
+        ],
+        "faqs": [
+          {
+            "id": "faq-1",
+            "question": {
+              "fa": "چگونه آخرین نسخه اپلیکیشن اندروید MOK را دانلود کنم؟",
+              "en": "How do I download the latest MOK Android APK?"
+            },
+            "answer": {
+              "fa": "از منوی بالای سایت وارد صفحه «دانلود APK» شوید و روی دکمه دانلود کلیک کنید. این دکمه همیشه به آخرین نسخه منتشرشده توسط مدیر سایت متصل است.",
+              "en": "Open the Download page from the top menu and click the primary download button. It always points to the latest published and recommended APK version."
+            },
+            "category": {
+              "fa": "نصب و دانلود",
+              "en": "Installation"
+            },
+            "order": 0,
+            "status": "published"
+          },
+          {
+            "id": "faq-2",
+            "question": {
+              "fa": "آیا نصب فایل APK روی گوشی‌های اندروید امن است؟",
+              "en": "Is installing the APK from mokplus.ir safe?"
+            },
+            "answer": {
+              "fa": "بله، تنها فایل‌های منتشرشده روی دامنه رسمی mokplus.ir مورد تایید تیم MOK هستند. در صفحه دانلود می‌توانید شماره نسخه و کد بررسی SHA-256 را مشاهده کنید.",
+              "en": "Yes. Only APK packages published directly on mokplus.ir are official releases. You can verify the version code and SHA-256 checksum right on the Download page."
+            },
+            "category": {
+              "fa": "امنیت",
+              "en": "Security"
+            },
+            "order": 1,
+            "status": "published"
+          },
+          {
+            "id": "faq-3",
+            "question": {
+              "fa": "حداقل نسخه اندروید مورد نیاز چیست؟",
+              "en": "What is the minimum supported Android version?"
+            },
+            "answer": {
+              "fa": "اپلیکیشن MOK روی اندروید ۸.۰ (Oreo) و نسخه‌های جدیدتر به‌طور کامل پشتیبانی می‌شود.",
+              "en": "MOK supports Android 8.0 (Oreo) and all newer Android releases."
+            },
+            "category": {
+              "fa": "سازگاری",
+              "en": "Compatibility"
+            },
+            "order": 2,
+            "status": "published"
+          },
+          {
+            "id": "faq-4",
+            "question": {
+              "fa": "آیا امکان دسترسی به نسخه‌های قبلی اپلیکیشن وجود دارد؟",
+              "en": "Can I download previous versions of the app?"
+            },
+            "answer": {
+              "fa": "نمایش آرشیو نسخه‌های قبلی توسط مدیر سایت کنترل می‌شود و در صورت فعال بودن، در پایین صفحه دانلود قابل مشاهده است.",
+              "en": "The previous-versions archive is controlled by the administrator. When enabled, older published releases appear below the latest version card."
+            },
+            "category": {
+              "fa": "نصب و دانلود",
+              "en": "Installation"
+            },
+            "order": 3,
+            "status": "published"
+          }
+        ],
+        "apks": [
+          {
+            "id": "apk-initial",
+            "version": "1.0.0",
+            "versionCode": 100,
+            "minAndroid": "Android 8.0+",
+            "fileSize": "—",
+            "fileSizeBytes": 0,
+            "releaseNotes": {
+              "fa": "نسخه پایه پلتفرم MOK. پس از بارگذاری فایل رسمی APK از بخش مدیریت APK در داشبورد، دکمه دانلود عمومی به‌صورت خودکار فایل واقعی را ارائه خواهد داد.",
+              "en": "Initial release entry for MOK Android. Upload your signed official APK in the Admin APK Manager to enable direct server downloads."
+            },
+            "filename": "",
+            "originalName": "",
+            "downloadUrl": "",
+            "sha256": "",
+            "releaseDate": "2025-02-24",
+            "status": "published",
+            "isRecommended": true,
+            "downloadCount": 0,
+            "hasFile": false
+          }
+        ]
+      }
+    }
+  ],
+  "users": [],
+  "auditLogs": [],
+  "contacts": [],
+  "analytics": {
+    "totalVisits": 2,
+    "totalDownloads": 0,
+    "daily": [
+      {
+        "date": "2026-12-16",
+        "visits": 0,
+        "downloads": 0
+      },
+      {
+        "date": "2026-12-17",
+        "visits": 0,
+        "downloads": 0
+      },
+      {
+        "date": "2026-12-18",
+        "visits": 0,
+        "downloads": 0
+      },
+      {
+        "date": "2026-12-19",
+        "visits": 0,
+        "downloads": 0
+      },
+      {
+        "date": "2026-12-20",
+        "visits": 0,
+        "downloads": 0
+      },
+      {
+        "date": "2026-12-21",
+        "visits": 0,
+        "downloads": 0
+      },
+      {
+        "date": "2026-12-22",
+        "visits": 0,
+        "downloads": 0
+      },
+      {
+        "date": "2026-12-23",
+        "visits": 0,
+        "downloads": 0
+      },
+      {
+        "date": "2026-12-24",
+        "visits": 0,
+        "downloads": 0
+      },
+      {
+        "date": "2026-12-25",
+        "visits": 0,
+        "downloads": 0
+      },
+      {
+        "date": "2026-12-26",
+        "visits": 0,
+        "downloads": 0
+      },
+      {
+        "date": "2026-12-27",
+        "visits": 0,
+        "downloads": 0
+      },
+      {
+        "date": "2026-12-28",
+        "visits": 0,
+        "downloads": 0
+      },
+      {
+        "date": "2026-12-29",
+        "visits": 2,
+        "downloads": 0
+      }
+    ],
+    "pageViews": {
+      "/": 2
+    }
+  },
+  "backups": [],
+  "newsletter": []
+}

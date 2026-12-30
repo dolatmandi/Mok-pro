@@ -11,15 +11,19 @@ import { createServer as createViteServer } from 'vite';
 import 'dotenv/config';
 import {
   APKS_DIR,
+  AUDIO_DIR,
   BACKUPS_DIR,
+  DOCS_DIR,
   IMAGES_DIR,
   VIDEOS_DIR,
   addAuditLog,
   createBackupSnapshot,
+  detectMagicBytes,
   formatBytes,
   getDb,
   getStorageSummary,
   recordDownload,
+  recordVideoView,
   recordVisit,
   safeResolveWithin,
   saveDb,
@@ -38,7 +42,15 @@ import {
   verifyPassword,
   type AuthedRequest,
 } from './server/auth.ts';
-import type { CmsState } from './src/types/cms.ts';
+import {
+  buildOtpAuthUri,
+  generateRecoveryCodes,
+  generateTotpSecret,
+  hashRecoveryCode,
+  verifyTotpCode,
+} from './server/totp.ts';
+import { isAiConfigured, runCmsAssistant, type AiTaskType } from './server/ai.ts';
+import type { CmsState, MediaItem } from './src/types/cms.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const isProd = process.env.NODE_ENV === 'production';
@@ -75,6 +87,18 @@ const authLimiter = rateLimit({
 });
 const contactLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+const newsletterLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+const aiLimiter = rateLimit({
+  windowMs: 60 * 1000,
   max: 15,
   standardHeaders: true,
   legacyHeaders: false,
@@ -134,6 +158,12 @@ function validateCmsUrls(state: CmsState): string | null {
     if (!isAllowedEmbedUrl(v.embedUrl)) return 'Embed URL must be HTTPS from YouTube, Aparat, or Vimeo';
     if (!sanitizeSafeUrl(v.videoUrl)) return 'Invalid video URL';
     if (!sanitizeSafeUrl(v.thumbnailUrl)) return 'Invalid video thumbnail URL';
+    if (v.subtitleUrl && !sanitizeSafeUrl(v.subtitleUrl)) return 'Invalid subtitle URL';
+  }
+  for (const r of state.redirects || []) {
+    if (!r.fromPath.startsWith('/') || !sanitizeSafeUrl(r.toPath)) {
+      return 'Redirect rules must start from a relative /path and target a safe URL';
+    }
   }
   return null;
 }
@@ -171,39 +201,55 @@ function makeAdminPayload() {
     analytics: db.analytics,
     storage: getStorageSummary(),
     contacts: db.contacts,
+    newsletterSubscribers: db.newsletter,
     users: db.users.map((u) => ({
       id: u.id,
       email: u.email,
       name: u.name,
       role: u.role,
+      totpEnabled: Boolean(u.totpEnabled),
       createdAt: u.createdAt,
       lastLoginAt: u.lastLoginAt,
     })),
     backups: db.backups,
+    aiConfigured: isAiConfigured(),
   };
 }
 
 // Multer disk-streaming storage
 const ALLOWED_IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.svg']);
+const ALLOWED_AUDIO_EXT = new Set(['.mp3', '.wav', '.ogg']);
+const ALLOWED_DOC_EXT = new Set(['.pdf']);
+const ALLOWED_MEDIA_EXT = new Set([...ALLOWED_IMAGE_EXT, ...ALLOWED_AUDIO_EXT, ...ALLOWED_DOC_EXT]);
 const ALLOWED_VIDEO_EXT = new Set(['.mp4', '.webm']);
 const ALLOWED_APK_EXT = new Set(['.apk']);
 
-const imageStorage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, IMAGES_DIR),
+function getMediaDirAndType(ext: string): { dir: string; urlFolder: string; fileType: 'image' | 'audio' | 'document' } {
+  const e = ext.toLowerCase();
+  if (ALLOWED_AUDIO_EXT.has(e)) return { dir: AUDIO_DIR, urlFolder: 'audio', fileType: 'audio' };
+  if (ALLOWED_DOC_EXT.has(e)) return { dir: DOCS_DIR, urlFolder: 'documents', fileType: 'document' };
+  return { dir: IMAGES_DIR, urlFolder: 'images', fileType: 'image' };
+}
+
+const mediaStorage = multer.diskStorage({
+  destination: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    cb(null, getMediaDirAndType(ext).dir);
+  },
   filename: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
-    const safeExt = ALLOWED_IMAGE_EXT.has(ext) ? ext : '.bin';
+    const safeExt = ALLOWED_MEDIA_EXT.has(ext) ? ext : '.bin';
     cb(null, `${crypto.randomUUID()}${safeExt}`);
   },
 });
 
-const uploadImages = multer({
-  storage: imageStorage,
-  limits: { fileSize: 12 * 1024 * 1024, files: 12 },
+const uploadMedia = multer({
+  storage: mediaStorage,
+  limits: { fileSize: 25 * 1024 * 1024, files: 12 },
   fileFilter: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
-    if (!ALLOWED_IMAGE_EXT.has(ext)) {
-      cb(new Error('Only JPG, JPEG, PNG, WebP, and SVG images are permitted'));
+    if (!ALLOWED_MEDIA_EXT.has(ext)) {
+      cb(new Error('Only JPG, JPEG, PNG, WebP, SVG, MP3, WAV, OGG, and PDF files are permitted'));
       return;
     }
     cb(null, true);
@@ -259,9 +305,19 @@ const uploadApk = multer({
 app.get('/api/public/site', (_req, res) => {
   const db = getDb();
   const publicState: CmsState = structuredClone(db.published);
-  // Filter drafts out of public response strictly
-  publicState.news = publicState.news.filter((n) => n.status === 'published');
-  publicState.videos = publicState.videos.filter((v) => v.status === 'published');
+  const nowMs = Date.now();
+  const isLiveSchedule = (scheduledAt?: string) => {
+    if (!scheduledAt) return true;
+    const t = Date.parse(scheduledAt);
+    return Number.isNaN(t) || t <= nowMs;
+  };
+  // Filter drafts & future-scheduled items out of public response strictly
+  publicState.news = publicState.news.filter(
+    (n) => n.status === 'published' && isLiveSchedule(n.scheduledAt)
+  );
+  publicState.videos = publicState.videos.filter(
+    (v) => v.status === 'published' && isLiveSchedule(v.scheduledAt)
+  );
   publicState.faqs = publicState.faqs.filter((f) => f.status === 'published');
   publicState.apks = publicState.apks.filter((a) => a.status === 'published');
   publicState.homeSections = publicState.homeSections
@@ -325,10 +381,55 @@ app.post('/api/public/contact', contactLimiter, (req, res) => {
   res.json({ ok: true });
 });
 
-// Stream media files (images & videos with Range support)
+app.post('/api/public/video/:id/view', (req, res) => {
+  const views = recordVideoView(String(req.params.id || '').slice(0, 80));
+  res.json({ ok: true, views });
+});
+
+app.post('/api/public/newsletter', newsletterLimiter, (req, res) => {
+  const schema = z.object({
+    email: z.string().trim().email().max(160),
+    locale: z.enum(['fa', 'en']).optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Please enter a valid email address.' });
+    return;
+  }
+  const db = getDb();
+  if (db.published.settings.newsletterEnabled === false) {
+    res.status(403).json({ error: 'Newsletter sign-ups are currently paused.' });
+    return;
+  }
+  const normalized = parsed.data.email.toLowerCase();
+  if (db.newsletter.some((s) => s.email.toLowerCase() === normalized)) {
+    res.json({ ok: true, alreadySubscribed: true });
+    return;
+  }
+  db.newsletter.unshift({
+    id: `sub-${crypto.randomUUID().slice(0, 10)}`,
+    email: normalized,
+    locale: parsed.data.locale || 'fa',
+    createdAt: new Date().toISOString(),
+  });
+  if (db.newsletter.length > 2000) db.newsletter = db.newsletter.slice(0, 2000);
+  saveDb();
+  res.json({ ok: true });
+});
+
+// Stream media files (images, audio, documents & videos with Range support)
 app.get('/api/media/file/:folder/:filename', (req, res) => {
   const { folder, filename } = req.params;
-  const baseDir = folder === 'images' ? IMAGES_DIR : folder === 'videos' ? VIDEOS_DIR : null;
+  const baseDir =
+    folder === 'images'
+      ? IMAGES_DIR
+      : folder === 'videos'
+        ? VIDEOS_DIR
+        : folder === 'audio'
+          ? AUDIO_DIR
+          : folder === 'documents'
+            ? DOCS_DIR
+            : null;
   if (!baseDir) {
     res.status(404).end();
     return;
@@ -339,9 +440,12 @@ app.get('/api/media/file/:folder/:filename', (req, res) => {
     return;
   }
   const ext = path.extname(resolved).toLowerCase();
+  res.setHeader('X-Content-Type-Options', 'nosniff');
   if (folder === 'images' && ext === '.svg') {
     res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'");
-    res.setHeader('X-Content-Type-Options', 'nosniff');
+  }
+  if (folder === 'documents') {
+    res.setHeader('Content-Disposition', `attachment; filename="${path.basename(resolved)}"`);
   }
   if (folder === 'videos') {
     const stat = fs.statSync(resolved);
@@ -428,8 +532,9 @@ app.get('/sitemap.xml', (_req, res) => {
   }
   const base = (db.published.seo.canonicalUrl || 'https://mokplus.ir').replace(/\/$/, '');
   const staticPaths = ['', '/download', '/about', '/videos', '/faq', '/news', '/contact', '/terms', '/privacy'];
+  const nowMs = Date.now();
   const newsPaths = db.published.news
-    .filter((n) => n.status === 'published')
+    .filter((n) => n.status === 'published' && (!n.scheduledAt || Date.parse(n.scheduledAt) <= nowMs))
     .map((n) => `/news/${encodeURIComponent(n.slug)}`);
   const urls = [...staticPaths, ...newsPaths]
     .map((p) => `  <url><loc>${base}${p}</loc></url>`)
@@ -496,6 +601,7 @@ app.post('/api/auth/login', authLimiter, (req, res) => {
   const schema = z.object({
     email: z.string().trim().email().max(160).optional(),
     password: z.string().min(1).max(128),
+    totpCode: z.string().trim().max(32).optional(),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -517,7 +623,7 @@ app.post('/api/auth/login', authLimiter, (req, res) => {
     });
     res.json({
       token,
-      user: { id: 'env-admin', email, name: 'MOK Owner', role: 'super_admin' },
+      user: { id: 'env-admin', email, name: 'MOK Owner', role: 'super_admin', totpEnabled: false },
     });
     return;
   }
@@ -536,6 +642,39 @@ app.post('/api/auth/login', authLimiter, (req, res) => {
     return;
   }
 
+  // Verify TOTP 2FA if enabled for this account
+  if (user.totpEnabled && user.totpSecret) {
+    const code = parsed.data.totpCode?.trim() || '';
+    if (!code) {
+      res.status(401).json({
+        error: 'Enter the 6-digit authenticator code (or a recovery code) to complete sign-in.',
+        requiresTotp: true,
+      });
+      return;
+    }
+    const validTotp = verifyTotpCode(user.totpSecret, code);
+    let usedRecovery = false;
+    if (!validTotp && Array.isArray(user.totpRecoveryHashes) && user.totpRecoveryHashes.length > 0) {
+      const codeHash = hashRecoveryCode(code);
+      const matchIdx = user.totpRecoveryHashes.findIndex((h) => h === codeHash);
+      if (matchIdx !== -1) {
+        user.totpRecoveryHashes.splice(matchIdx, 1);
+        usedRecovery = true;
+      }
+    }
+    if (!validTotp && !usedRecovery) {
+      recordFailedLogin(ip);
+      res.status(401).json({
+        error: 'Invalid verification code.',
+        requiresTotp: true,
+      });
+      return;
+    }
+    if (usedRecovery) {
+      addAuditLog(user.email, 'LOGIN_RECOVERY_CODE', 'auth', 'Signed in using a single-use recovery code');
+    }
+  }
+
   clearFailedLogin(ip);
   touchUserLogin(user.id);
   addAuditLog(user.email, 'LOGIN', 'auth', 'Administrator signed in');
@@ -549,7 +688,13 @@ app.post('/api/auth/login', authLimiter, (req, res) => {
   });
   res.json({
     token,
-    user: { id: user.id, email: user.email, name: user.name, role: user.role },
+    user: {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      totpEnabled: Boolean(user.totpEnabled),
+    },
   });
 });
 
@@ -562,7 +707,78 @@ app.post('/api/auth/logout', requireAuth, (req: AuthedRequest, res) => {
 });
 
 app.get('/api/auth/me', requireAuth, (req: AuthedRequest, res) => {
-  res.json({ user: req.adminUser });
+  const db = getDb();
+  const user =
+    req.adminUser && req.adminUser.userId !== 'env-admin'
+      ? db.users.find((u) => u.id === req.adminUser!.userId)
+      : undefined;
+  res.json({
+    user: req.adminUser
+      ? { ...req.adminUser, totpEnabled: Boolean(user?.totpEnabled) }
+      : undefined,
+  });
+});
+
+// TOTP 2FA Management
+app.post('/api/auth/totp/setup', requireAuth, (req: AuthedRequest, res) => {
+  if (req.adminUser!.userId === 'env-admin') {
+    res.status(400).json({ error: 'Create a standard admin account to enroll TOTP 2FA.' });
+    return;
+  }
+  const db = getDb();
+  const user = db.users.find((u) => u.id === req.adminUser!.userId);
+  if (!user) {
+    res.status(404).json({ error: 'Account not found' });
+    return;
+  }
+  const secret = generateTotpSecret();
+  user.totpSecret = secret;
+  user.totpEnabled = false;
+  saveDb();
+  res.json({ secret, otpAuthUri: buildOtpAuthUri(secret, user.email, 'MOK CMS') });
+});
+
+app.post('/api/auth/totp/enable', requireAuth, (req: AuthedRequest, res) => {
+  const code = String(req.body?.code || '').trim();
+  const db = getDb();
+  const user = db.users.find((u) => u.id === req.adminUser!.userId);
+  if (!user || !user.totpSecret) {
+    res.status(400).json({ error: 'Start 2FA setup before verifying.' });
+    return;
+  }
+  if (!verifyTotpCode(user.totpSecret, code)) {
+    res.status(400).json({ error: 'Invalid 6-digit authenticator code.' });
+    return;
+  }
+  const recoveryCodes = generateRecoveryCodes(6);
+  user.totpEnabled = true;
+  user.totpRecoveryHashes = recoveryCodes.map(hashRecoveryCode);
+  addAuditLog(user.email, 'TOTP_ENABLED', 'security', 'Enabled TOTP two-factor authentication');
+  saveDb();
+  res.json({ ok: true, recoveryCodes });
+});
+
+app.post('/api/auth/totp/disable', requireAuth, (req: AuthedRequest, res) => {
+  const code = String(req.body?.code || '').trim();
+  const db = getDb();
+  const user = db.users.find((u) => u.id === req.adminUser!.userId);
+  if (!user || !user.totpEnabled || !user.totpSecret) {
+    res.status(400).json({ error: 'Two-factor authentication is not enabled.' });
+    return;
+  }
+  const validTotp = verifyTotpCode(user.totpSecret, code);
+  const hash = hashRecoveryCode(code);
+  const validRecovery = (user.totpRecoveryHashes || []).includes(hash);
+  if (!validTotp && !validRecovery) {
+    res.status(400).json({ error: 'Enter a valid authenticator or recovery code to disable 2FA.' });
+    return;
+  }
+  user.totpEnabled = false;
+  user.totpSecret = undefined;
+  user.totpRecoveryHashes = [];
+  addAuditLog(user.email, 'TOTP_DISABLED', 'security', 'Disabled TOTP two-factor authentication');
+  saveDb();
+  res.json({ ok: true });
 });
 
 // ========================
@@ -644,27 +860,78 @@ app.post('/api/admin/rollback/:snapshotId', requireAuth, requireRole(['super_adm
   res.json(makeAdminPayload());
 });
 
-// Media Library Upload (multiple images)
+// AI Assistant (proposal-only, never auto-publishes)
+app.post(
+  '/api/admin/ai/assist',
+  requireAuth,
+  requireRole(['super_admin', 'editor']),
+  aiLimiter,
+  async (req: AuthedRequest, res) => {
+    const schema = z.object({
+      task: z.enum([
+        'generate_copy',
+        'rewrite',
+        'headlines',
+        'seo_meta',
+        'faq_suggestions',
+        'draft_news',
+        'alt_text',
+        'translate',
+        'homepage_audit',
+        'explain_cms',
+      ]),
+      prompt: z.string().trim().min(2).max(2500),
+      context: z.string().max(2500).optional(),
+      locale: z.enum(['fa', 'en']).optional(),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Provide a valid AI task and prompt.' });
+      return;
+    }
+    try {
+      const result = await runCmsAssistant({
+        task: parsed.data.task as AiTaskType,
+        prompt: parsed.data.prompt,
+        context: parsed.data.context,
+        locale: parsed.data.locale || 'fa',
+      });
+      addAuditLog(req.adminUser!.email, 'AI_ASSIST', 'ai', `Requested proposal for "${parsed.data.task}"`);
+      saveDb();
+      res.json({ result });
+    } catch (err) {
+      const e = err as Error & { statusCode?: number };
+      res.status(e.statusCode || 502).json({
+        error: e.message || 'Unable to reach AI assistant service.',
+      });
+    }
+  }
+);
+
+// Media Library Upload (images, audio, PDF documents with magic-byte + SHA-256 check)
 app.post(
   '/api/admin/media',
   requireAuth,
   requireRole(['super_admin', 'editor']),
-  uploadImages.array('files', 12),
-  (req: AuthedRequest, res) => {
+  uploadMedia.array('files', 12),
+  async (req: AuthedRequest, res) => {
     const files = (req.files as Express.Multer.File[]) || [];
     if (files.length === 0) {
-      res.status(400).json({ error: 'No image files received' });
+      res.status(400).json({ error: 'No media files received' });
       return;
     }
-    const folder = (['general', 'hero', 'app', 'videos', 'news', 'branding'].includes(req.body.folder)
-      ? req.body.folder
-      : 'general') as 'general' | 'hero' | 'app' | 'videos' | 'news' | 'branding';
+    const allowedFolders = ['general', 'hero', 'app', 'videos', 'news', 'branding', 'documents', 'audio'];
+    const requestedFolder = allowedFolders.includes(req.body.folder)
+      ? (req.body.folder as MediaItem['folder'])
+      : 'general';
 
     const db = getDb();
-    const added = [];
+    const added: MediaItem[] = [];
+    const duplicates: { originalName: string; duplicateOf: string }[] = [];
+
     for (const f of files) {
       const ext = path.extname(f.filename).toLowerCase();
-      if (ext === '.svg' && scanSvgForDanger(f.path)) {
+      if (!detectMagicBytes(f.path, ext) || (ext === '.svg' && scanSvgForDanger(f.path))) {
         try {
           fs.unlinkSync(f.path);
         } catch {
@@ -672,14 +939,31 @@ app.post(
         }
         continue;
       }
-      const item = {
+      const sha256 = await computeFileSha256(f.path);
+      const existingDup = db.draft.media.find((m) => m.sha256 && m.sha256 === sha256);
+      if (existingDup) {
+        duplicates.push({
+          originalName: path.basename(f.originalname).slice(0, 120),
+          duplicateOf: existingDup.originalName,
+        });
+      }
+      const info = getMediaDirAndType(ext);
+      const folder: MediaItem['folder'] =
+        info.fileType === 'audio'
+          ? 'audio'
+          : info.fileType === 'document'
+            ? 'documents'
+            : requestedFolder;
+      const item: MediaItem = {
         id: `media-${crypto.randomUUID().slice(0, 10)}`,
         filename: f.filename,
         originalName: path.basename(f.originalname).slice(0, 120),
         mimeType: f.mimetype,
+        fileType: info.fileType,
         size: f.size,
+        sha256,
         folder,
-        url: `/api/media/file/images/${f.filename}`,
+        url: `/api/media/file/${info.urlFolder}/${f.filename}`,
         alt: { fa: path.parse(f.originalname).name, en: path.parse(f.originalname).name },
         description: { fa: '', en: '' },
         createdAt: new Date().toISOString(),
@@ -688,14 +972,14 @@ app.post(
       added.push(item);
     }
     if (added.length === 0) {
-      res.status(400).json({ error: 'Uploaded SVG files failed safety validation' });
+      res.status(400).json({ error: 'Uploaded files failed content signature or safety validation.' });
       return;
     }
     db.hasUnpublishedChanges = true;
     db.lastDraftSavedAt = new Date().toISOString();
-    addAuditLog(req.adminUser!.email, 'MEDIA_UPLOAD', 'media', `Uploaded ${added.length} image(s) to ${folder}`);
+    addAuditLog(req.adminUser!.email, 'MEDIA_UPLOAD', 'media', `Uploaded ${added.length} asset(s)`);
     saveDb();
-    res.json({ added, ...makeAdminPayload() });
+    res.json({ added, duplicates, ...makeAdminPayload() });
   }
 );
 
@@ -703,17 +987,17 @@ app.post(
   '/api/admin/media/:id/replace',
   requireAuth,
   requireRole(['super_admin', 'editor']),
-  uploadImages.single('file'),
-  (req: AuthedRequest, res) => {
+  uploadMedia.single('file'),
+  async (req: AuthedRequest, res) => {
     const file = req.file;
     if (!file) {
-      res.status(400).json({ error: 'No replacement image received' });
+      res.status(400).json({ error: 'No replacement file received' });
       return;
     }
     const ext = path.extname(file.filename).toLowerCase();
-    if (ext === '.svg' && scanSvgForDanger(file.path)) {
+    if (!detectMagicBytes(file.path, ext) || (ext === '.svg' && scanSvgForDanger(file.path))) {
       fs.unlinkSync(file.path);
-      res.status(400).json({ error: 'SVG failed safety validation' });
+      res.status(400).json({ error: 'Replacement file failed content signature or safety validation' });
       return;
     }
     const db = getDb();
@@ -724,7 +1008,8 @@ app.post(
       return;
     }
     if (!target.isBuiltIn && target.filename) {
-      const oldPath = safeResolveWithin(IMAGES_DIR, target.filename);
+      const oldExt = path.extname(target.filename).toLowerCase();
+      const oldPath = safeResolveWithin(getMediaDirAndType(oldExt).dir, target.filename);
       if (oldPath && fs.existsSync(oldPath)) {
         try {
           fs.unlinkSync(oldPath);
@@ -733,15 +1018,18 @@ app.post(
         }
       }
     }
+    const info = getMediaDirAndType(ext);
     target.filename = file.filename;
     target.originalName = path.basename(file.originalname).slice(0, 120);
     target.mimeType = file.mimetype;
+    target.fileType = info.fileType;
     target.size = file.size;
-    target.url = `/api/media/file/images/${file.filename}`;
+    target.sha256 = await computeFileSha256(file.path);
+    target.url = `/api/media/file/${info.urlFolder}/${file.filename}`;
     target.isBuiltIn = false;
     db.hasUnpublishedChanges = true;
     db.lastDraftSavedAt = new Date().toISOString();
-    addAuditLog(req.adminUser!.email, 'MEDIA_REPLACE', 'media', `Replaced image "${target.originalName}"`);
+    addAuditLog(req.adminUser!.email, 'MEDIA_REPLACE', 'media', `Replaced asset "${target.originalName}"`);
     saveDb();
     res.json(makeAdminPayload());
   }
@@ -756,7 +1044,8 @@ app.delete('/api/admin/media/:id', requireAuth, requireRole(['super_admin', 'edi
   }
   const [removed] = db.draft.media.splice(idx, 1);
   if (!removed.isBuiltIn && removed.filename) {
-    const filePath = safeResolveWithin(IMAGES_DIR, removed.filename);
+    const ext = path.extname(removed.filename).toLowerCase();
+    const filePath = safeResolveWithin(getMediaDirAndType(ext).dir, removed.filename);
     if (filePath && fs.existsSync(filePath)) {
       try {
         fs.unlinkSync(filePath);
@@ -783,6 +1072,16 @@ app.post(
       res.status(400).json({ error: 'No video file received' });
       return;
     }
+    const ext = path.extname(file.filename).toLowerCase();
+    if (!detectMagicBytes(file.path, ext)) {
+      try {
+        fs.unlinkSync(file.path);
+      } catch {
+        // ignore
+      }
+      res.status(400).json({ error: 'Uploaded video file failed format signature verification.' });
+      return;
+    }
     const videoUrl = `/api/media/file/videos/${file.filename}`;
     addAuditLog(req.adminUser!.email, 'VIDEO_UPLOAD', 'video', `Uploaded video "${path.basename(file.originalname)}" (${formatBytes(file.size)})`);
     saveDb();
@@ -795,7 +1094,7 @@ app.post(
   }
 );
 
-// APK Upload (streamed to disk + SHA-256)
+// APK Upload (streamed to disk + magic-byte ZIP signature check + SHA-256)
 app.post(
   '/api/admin/apks/upload',
   requireAuth,
@@ -805,6 +1104,15 @@ app.post(
     const file = req.file;
     if (!file) {
       res.status(400).json({ error: 'No .apk file received' });
+      return;
+    }
+    if (!detectMagicBytes(file.path, '.apk')) {
+      try {
+        fs.unlinkSync(file.path);
+      } catch {
+        // ignore
+      }
+      res.status(400).json({ error: 'File is not a valid Android APK archive (missing ZIP signature).' });
       return;
     }
     const version = String(req.body.version || '1.0.0').trim().slice(0, 40);
@@ -979,6 +1287,15 @@ app.delete('/api/admin/contacts/:id', requireAuth, requireRole(['super_admin', '
   res.json(makeAdminPayload());
 });
 
+// Newsletter Subscribers
+app.delete('/api/admin/newsletter/:id', requireAuth, requireRole(['super_admin', 'editor']), (req: AuthedRequest, res) => {
+  const db = getDb();
+  db.newsletter = db.newsletter.filter((s) => s.id !== req.params.id);
+  addAuditLog(req.adminUser!.email, 'SUBSCRIBER_DELETE', 'newsletter', `Removed subscriber ${req.params.id}`);
+  saveDb();
+  res.json(makeAdminPayload());
+});
+
 // Backup & Restore
 app.post('/api/admin/backups', requireAuth, requireRole(['super_admin']), (req: AuthedRequest, res) => {
   const label = typeof req.body?.label === 'string' ? req.body.label.slice(0, 100) : undefined;
@@ -1046,6 +1363,23 @@ app.use((err: Error, _req: express.Request, res: express.Response, next: express
     return;
   }
   next(err);
+});
+
+// 301/302 Redirect Manager middleware (never intercepts /api or /admin)
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  if (req.path.startsWith('/api/') || req.path.startsWith('/admin')) return next();
+  const db = getDb();
+  const rules = db.published.redirects || [];
+  if (rules.length === 0) return next();
+  const match = rules.find(
+    (r) => r.enabled && r.fromPath && r.toPath && r.fromPath === req.path && r.fromPath !== r.toPath
+  );
+  if (match && sanitizeSafeUrl(match.toPath)) {
+    res.redirect(match.statusCode === 302 ? 302 : 301, match.toPath);
+    return;
+  }
+  next();
 });
 
 // ========================

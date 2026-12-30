@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { ChevronDown, Download, Globe, Menu, X } from 'lucide-react';
+import { ChevronDown, Download, Globe, Menu, Search, X } from 'lucide-react';
 import type { CmsState, Locale } from '../../types/cms';
+import { api } from '../../lib/api';
 import { safeUrl, t } from '../../lib/utils';
 import { MokBrandMark } from '../shared/MokBrandMark';
+import { OfflineIndicator, PWAInstallButton } from '../../hooks/usePWAInstall';
 
 interface PublicShellProps {
   state: CmsState;
@@ -10,6 +12,7 @@ interface PublicShellProps {
   currentPath: string;
   onNavigate: (path: string) => void;
   onToggleLocale: (next: Locale) => void;
+  onOpenSearch: () => void;
   previewBanner?: {
     onExitPreview: () => void;
   };
@@ -22,11 +25,42 @@ export function PublicShell({
   currentPath,
   onNavigate,
   onToggleLocale,
+  onOpenSearch,
   previewBanner,
   children,
 }: PublicShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [newsletterMsg, setNewsletterMsg] = useState('');
+
+  const banner = state.settings.announcementBanner;
+
+  const handleNewsletter = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim()) return;
+    setNewsletterStatus('loading');
+    setNewsletterMsg('');
+    try {
+      const res = await api.subscribeNewsletter({ email: newsletterEmail.trim(), locale });
+      setNewsletterStatus('success');
+      setNewsletterEmail('');
+      setNewsletterMsg(
+        res.alreadySubscribed
+          ? locale === 'fa'
+            ? 'این ایمیل قبلاً ثبت شده است.'
+            : 'This email is already subscribed.'
+          : locale === 'fa'
+            ? 'عضویت شما در خبرنامه ثبت شد.'
+            : 'You are subscribed to MOK updates.'
+      );
+    } catch (err) {
+      setNewsletterStatus('error');
+      setNewsletterMsg(err instanceof Error ? err.message : 'Unable to subscribe');
+    }
+  };
 
   const navItems = [...state.navigation]
     .filter((n) => !n.hidden)
@@ -66,6 +100,37 @@ export function PublicShell({
             style={{ backgroundColor: '#C9A24B', color: '#0B172A' }}
           >
             {locale === 'fa' ? 'بازگشت به مدیریت' : 'Back to Admin'}
+          </button>
+        </div>
+      )}
+
+      <OfflineIndicator locale={locale} />
+
+      {banner && banner.enabled && !bannerDismissed && (
+        <div
+          className="px-4 py-2 text-xs flex items-center justify-center gap-3 relative"
+          style={{
+            backgroundColor: banner.bgColor || '#B88E38',
+            color: banner.textColor || '#0B172A',
+          }}
+        >
+          <span className="font-medium text-center">{t(banner.text, locale)}</span>
+          {t(banner.ctaLabel, locale) && banner.ctaUrl && (
+            <a
+              href={safeUrl(banner.ctaUrl)}
+              onClick={(e) => handleLink(e, banner.ctaUrl, banner.ctaUrl.startsWith('http'))}
+              className="underline underline-offset-4 font-semibold whitespace-nowrap shrink-0"
+            >
+              {t(banner.ctaLabel, locale)}
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={() => setBannerDismissed(true)}
+            aria-label="Dismiss announcement"
+            className="p-1 opacity-75 hover:opacity-100 cursor-pointer shrink-0"
+          >
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
@@ -175,8 +240,18 @@ export function PublicShell({
             })}
           </nav>
 
-          {/* Zone 3: Language toggle + Single primary action */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* Zone 3: Search + Language toggle + Single primary action */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label={locale === 'fa' ? 'جستجو' : 'Search'}
+              title={locale === 'fa' ? 'جستجو (Ctrl+K)' : 'Search (Ctrl+K)'}
+              className="inline-flex items-center justify-center w-9 h-9 rounded-lg opacity-75 hover:opacity-100 cursor-pointer transition-opacity"
+              style={{ color: 'var(--mok-nav-text)' }}
+            >
+              <Search className="w-4 h-4" />
+            </button>
             <button
               type="button"
               onClick={() => onToggleLocale(locale === 'fa' ? 'en' : 'fa')}
@@ -361,6 +436,45 @@ export function PublicShell({
                   <p>{t(state.footer.contactAddress, locale)}</p>
                 )}
               </div>
+              {state.settings.newsletterEnabled !== false && (
+                <form onSubmit={handleNewsletter} className="pt-3 space-y-2">
+                  <p className="text-xs font-medium opacity-90">
+                    {locale === 'fa' ? 'عضویت در خبرنامه انتشار نسخه‌ها' : 'Release Updates Newsletter'}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="email"
+                      required
+                      dir="ltr"
+                      value={newsletterEmail}
+                      onChange={(e) => setNewsletterEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="flex-1 min-w-0 px-3 py-2 text-xs rounded-md bg-white/10 border border-white/15 text-white placeholder:text-white/45 focus:outline-none focus:border-[#C9A24B]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={newsletterStatus === 'loading'}
+                      className="px-3.5 py-2 text-xs font-semibold rounded-md cursor-pointer whitespace-nowrap disabled:opacity-60"
+                      style={{ backgroundColor: 'var(--mok-accent)', color: '#0B172A' }}
+                    >
+                      {newsletterStatus === 'loading'
+                        ? '...'
+                        : locale === 'fa'
+                          ? 'عضویت'
+                          : 'Subscribe'}
+                    </button>
+                  </div>
+                  {newsletterMsg && (
+                    <p
+                      className={`text-xs ${
+                        newsletterStatus === 'error' ? 'text-red-300' : 'text-amber-200'
+                      }`}
+                    >
+                      {newsletterMsg}
+                    </p>
+                  )}
+                </form>
+              )}
               <div className="pt-2 flex flex-wrap items-center gap-4 text-xs opacity-70">
                 <a href="/terms" onClick={(e) => handleLink(e, '/terms', false)} className="hover:opacity-100">
                   {locale === 'fa' ? 'قوانین استفاده' : 'Terms'}
@@ -378,17 +492,20 @@ export function PublicShell({
           </div>
 
           <div
-            className="mt-12 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs opacity-65"
+            className="mt-12 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs opacity-75"
             style={{ borderColor: 'rgba(255,255,255,0.10)' }}
           >
             <p>{t(state.footer.copyright, locale)}</p>
-            <button
-              type="button"
-              onClick={() => onToggleLocale(locale === 'fa' ? 'en' : 'fa')}
-              className="hover:opacity-100 cursor-pointer whitespace-nowrap"
-            >
-              {locale === 'fa' ? 'Switch to English (LTR)' : 'تغییر زبان به فارسی (RTL)'}
-            </button>
+            <div className="flex items-center gap-4">
+              <PWAInstallButton locale={locale} />
+              <button
+                type="button"
+                onClick={() => onToggleLocale(locale === 'fa' ? 'en' : 'fa')}
+                className="hover:opacity-100 cursor-pointer whitespace-nowrap"
+              >
+                {locale === 'fa' ? 'Switch to English (LTR)' : 'تغییر زبان به فارسی (RTL)'}
+              </button>
+            </div>
           </div>
         </div>
       </footer>

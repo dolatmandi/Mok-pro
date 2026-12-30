@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import type { AdminRole, CmsState, Locale, VideoItem } from './types/cms';
 import { api } from './lib/api';
 import { applyDocumentTheme } from './lib/theme';
-import { t } from './lib/utils';
 import { PublicShell } from './components/public/PublicShell';
 import { HomeSections } from './components/public/HomeSections';
 import {
@@ -13,25 +12,82 @@ import {
   LegalPage,
   NewsDetailPage,
   NewsListPage,
+  NotFoundPage,
   VideosPage,
 } from './components/public/PublicPages';
 import { VideoPlayerModal } from './components/public/VideoPlayerModal';
+import { GlobalSearchModal, type VisitorBookmarks } from './components/public/GlobalSearchModal';
+import { SeoHead } from './components/shared/SeoHead';
 import { AdminAuthScreen } from './components/admin/AdminAuthScreen';
 import { AdminDashboard } from './components/admin/AdminDashboard';
+
+const BOOKMARKS_KEY = 'mok_visitor_bookmarks';
+
+function readBookmarks(): VisitorBookmarks {
+  try {
+    const raw = localStorage.getItem(BOOKMARKS_KEY);
+    if (!raw) return { newsIds: [], videoIds: [] };
+    const parsed = JSON.parse(raw) as VisitorBookmarks;
+    return {
+      newsIds: Array.isArray(parsed.newsIds) ? parsed.newsIds : [],
+      videoIds: Array.isArray(parsed.videoIds) ? parsed.videoIds : [],
+    };
+  } catch {
+    return { newsIds: [], videoIds: [] };
+  }
+}
 
 export default function App() {
   const [currentPath, setCurrentPath] = useState(() => window.location.pathname || '/');
   const [locale, setLocale] = useState<Locale>('fa');
   const [publicState, setPublicState] = useState<CmsState | null>(null);
   const [previewDraft, setPreviewDraft] = useState<CmsState | null>(null);
+  const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [adminUser, setAdminUser] = useState<{
     id: string;
     email: string;
     name: string;
     role: AdminRole;
+    totpEnabled?: boolean;
   } | null>(null);
   const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [bookmarks, setBookmarks] = useState<VisitorBookmarks>(readBookmarks);
   const [loadError, setLoadError] = useState('');
+
+  const toggleBookmarkNews = useCallback((id: string) => {
+    setBookmarks((prev) => {
+      const next: VisitorBookmarks = {
+        ...prev,
+        newsIds: prev.newsIds.includes(id)
+          ? prev.newsIds.filter((x) => x !== id)
+          : [...prev.newsIds, id],
+      };
+      try {
+        localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const toggleBookmarkVideo = useCallback((id: string) => {
+    setBookmarks((prev) => {
+      const next: VisitorBookmarks = {
+        ...prev,
+        videoIds: prev.videoIds.includes(id)
+          ? prev.videoIds.filter((x) => x !== id)
+          : [...prev.videoIds, id],
+      };
+      try {
+        localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
 
   const loadPublicSite = useCallback(async () => {
     try {
@@ -54,6 +110,19 @@ export default function App() {
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
+
+  // Ctrl+K / Cmd+K global search shortcut on public site
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (currentPath.startsWith('/admin') && !previewDraft) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [currentPath, previewDraft]);
 
   // Track real page visits on public pages
   useEffect(() => {
@@ -83,8 +152,6 @@ export default function App() {
     if (theme) {
       applyDocumentTheme(theme, locale);
     }
-    const title = t(effectiveState.seo.siteTitle, locale, 'MOK — Music Of Knowledge');
-    document.title = title;
   }, [effectiveState, locale]);
 
   // Admin Console Route (/admin)
@@ -106,13 +173,15 @@ export default function App() {
           user={adminUser}
           locale={locale}
           onToggleLocale={setLocale}
-          onPreviewDraft={(draft) => {
+          onPreviewDraft={(draft, device = 'desktop') => {
             setPreviewDraft(draft);
+            setPreviewDevice(device);
             setCurrentPath('/');
           }}
           onPublishedChange={loadPublicSite}
           onExitToPublic={() => {
             setPreviewDraft(null);
+            setPreviewDevice('desktop');
             navigate('/');
           }}
           onLoggedOut={() => setAdminUser(null)}
@@ -154,6 +223,16 @@ export default function App() {
   }
 
   const renderPage = () => {
+    if (currentPath === '/') {
+      return (
+        <HomeSections
+          state={effectiveState}
+          locale={locale}
+          onNavigate={navigate}
+          onPlayVideo={(vid) => setActiveVideo(vid)}
+        />
+      );
+    }
     if (currentPath === '/download') {
       return <DownloadPage state={effectiveState} locale={locale} onNavigate={navigate} />;
     }
@@ -184,6 +263,8 @@ export default function App() {
           locale={locale}
           slug={slug}
           onNavigate={navigate}
+          bookmarkedNewsIds={bookmarks.newsIds}
+          onToggleBookmarkNews={toggleBookmarkNews}
         />
       );
     }
@@ -197,41 +278,84 @@ export default function App() {
       return <LegalPage state={effectiveState} locale={locale} slug="privacy" onNavigate={navigate} />;
     }
     return (
-      <HomeSections
-        state={effectiveState}
+      <NotFoundPage
         locale={locale}
         onNavigate={navigate}
-        onPlayVideo={(vid) => setActiveVideo(vid)}
+        onOpenSearch={() => setSearchOpen(true)}
       />
     );
   };
 
+  const previewWidthClass =
+    previewDraft && previewDevice === 'mobile'
+      ? 'max-w-[390px] mx-auto border-x shadow-2xl'
+      : previewDraft && previewDevice === 'tablet'
+        ? 'max-w-[768px] mx-auto border-x shadow-2xl'
+        : '';
+
   return (
-    <>
-      <PublicShell
+    <div className={previewDraft && previewDevice !== 'desktop' ? 'bg-slate-900 min-h-screen' : ''}>
+      <SeoHead state={effectiveState} locale={locale} currentPath={currentPath} />
+      {previewDraft && (
+        <div
+          className="px-4 py-1.5 text-xs flex items-center justify-center gap-2 border-b bg-[#091221] text-slate-200"
+          style={{ borderColor: 'rgba(201,162,75,0.28)' }}
+        >
+          {(['desktop', 'tablet', 'mobile'] as const).map((dev) => (
+            <button
+              key={dev}
+              type="button"
+              onClick={() => setPreviewDevice(dev)}
+              className={`px-2.5 py-1 rounded cursor-pointer capitalize ${
+                previewDevice === dev ? 'bg-[#C9A24B] text-[#0B172A] font-semibold' : 'opacity-70 hover:opacity-100'
+              }`}
+            >
+              {dev}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className={previewWidthClass} style={previewWidthClass ? { borderColor: '#334155' } : undefined}>
+        <PublicShell
+          state={effectiveState}
+          locale={locale}
+          currentPath={currentPath}
+          onNavigate={navigate}
+          onToggleLocale={setLocale}
+          onOpenSearch={() => setSearchOpen(true)}
+          previewBanner={
+            previewDraft
+              ? {
+                  onExitPreview: () => {
+                    setPreviewDraft(null);
+                    setPreviewDevice('desktop');
+                    setCurrentPath('/admin');
+                  },
+                }
+              : undefined
+          }
+        >
+          {renderPage()}
+        </PublicShell>
+      </div>
+      <GlobalSearchModal
+        open={searchOpen}
         state={effectiveState}
         locale={locale}
-        currentPath={currentPath}
+        bookmarks={bookmarks}
+        onClose={() => setSearchOpen(false)}
         onNavigate={navigate}
-        onToggleLocale={setLocale}
-        previewBanner={
-          previewDraft
-            ? {
-                onExitPreview: () => {
-                  setPreviewDraft(null);
-                  setCurrentPath('/admin');
-                },
-              }
-            : undefined
-        }
-      >
-        {renderPage()}
-      </PublicShell>
+        onPlayVideo={(vid) => setActiveVideo(vid)}
+      />
       <VideoPlayerModal
         video={activeVideo}
+        allVideos={effectiveState.videos}
         locale={locale}
+        isBookmarked={activeVideo ? bookmarks.videoIds.includes(activeVideo.id) : false}
+        onToggleBookmark={toggleBookmarkVideo}
+        onSelectVideo={(rv) => setActiveVideo(rv)}
         onClose={() => setActiveVideo(null)}
       />
-    </>
+    </div>
   );
 }

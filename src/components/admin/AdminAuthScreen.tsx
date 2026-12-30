@@ -7,7 +7,7 @@ import { MokBrandMark } from '../shared/MokBrandMark';
 interface AdminAuthScreenProps {
   locale: Locale;
   onToggleLocale: (next: Locale) => void;
-  onAuthenticated: (user: { id: string; email: string; name: string; role: AdminRole }) => void;
+  onAuthenticated: (user: { id: string; email: string; name: string; role: AdminRole; totpEnabled?: boolean }) => void;
   onBackHome: () => void;
 }
 
@@ -25,6 +25,8 @@ export function AdminAuthScreen({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [requiresTotp, setRequiresTotp] = useState(false);
+  const [totpCode, setTotpCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -59,11 +61,19 @@ export function AdminAuthScreen({
     try {
       const res = setupRequired
         ? await api.setupAdmin({ name, email, password })
-        : await api.login({ email: email || undefined, password });
+        : await api.login({
+            email: email || undefined,
+            password,
+            totpCode: requiresTotp && totpCode.trim() ? totpCode.trim() : undefined,
+          });
       setAuthToken(res.token);
       onAuthenticated(res.user);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Authentication failed');
+      const authErr = err as Error & { requiresTotp?: boolean };
+      if (authErr.requiresTotp) {
+        setRequiresTotp(true);
+      }
+      setError(authErr.message || 'Authentication failed');
     } finally {
       setSubmitting(false);
     }
@@ -177,6 +187,24 @@ export function AdminAuthScreen({
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="••••••••"
                     className="w-full px-3.5 py-2.5 rounded-lg bg-[#070E1A] border border-white/15 text-sm text-white focus:outline-none focus:border-[#C9A24B]"
+                  />
+                </label>
+              )}
+
+              {!setupRequired && requiresTotp && (
+                <label className="block space-y-1.5 text-sm">
+                  <span className="text-xs text-slate-300">
+                    {locale === 'fa' ? 'کد تایید دومرحله‌ای (TOTP) یا کد بازیابی' : '2FA Authenticator / Recovery Code'}
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    dir="ltr"
+                    autoFocus
+                    value={totpCode}
+                    onChange={(e) => setTotpCode(e.target.value)}
+                    placeholder="123456"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#070E1A] border border-[#C9A24B]/60 text-sm text-white font-mono-tabular tracking-widest focus:outline-none focus:border-[#C9A24B]"
                   />
                 </label>
               )}

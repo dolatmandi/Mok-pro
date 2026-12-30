@@ -60,7 +60,26 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
             paddingBottom: `${Math.max(48, padY)}px`,
           }}
         >
-          {section.bgImage && (
+          {section.bgVideoUrl ? (
+            <>
+              <video
+                autoPlay
+                loop
+                muted
+                playsInline
+                poster={section.bgImage || undefined}
+                src={section.bgVideoUrl}
+                className="absolute inset-0 w-full h-full object-cover opacity-35"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(120deg, rgba(11,23,42,0.92) 0%, rgba(11,23,42,0.78) 55%, rgba(11,23,42,0.68) 100%)',
+                }}
+              />
+            </>
+          ) : section.bgImage ? (
             <>
               <img
                 src={section.bgImage}
@@ -77,7 +96,7 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
                 }}
               />
             </>
-          )}
+          ) : null}
 
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div

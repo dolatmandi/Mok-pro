@@ -275,7 +275,7 @@ export function NewsManagerModule({
                 value={selected.category}
                 onChange={(next) => updateSelected({ category: next })}
               />
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <label className="text-xs space-y-1 block">
                   <span className="text-slate-500">Slug</span>
                   <input
@@ -293,6 +293,20 @@ export function NewsManagerModule({
                     dir="ltr"
                     value={selected.publishedAt}
                     onChange={(e) => updateSelected({ publishedAt: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent font-mono-tabular"
+                  />
+                </label>
+                <label className="text-xs space-y-1 block">
+                  <span className="text-slate-500">{locale === 'fa' ? 'زمان‌بندی انتشار (اختیاری)' : 'Schedule Publish (optional)'}</span>
+                  <input
+                    type="datetime-local"
+                    dir="ltr"
+                    value={selected.scheduledAt ? selected.scheduledAt.slice(0, 16) : ''}
+                    onChange={(e) =>
+                      updateSelected({
+                        scheduledAt: e.target.value ? new Date(e.target.value).toISOString() : undefined,
+                      })
+                    }
                     className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent font-mono-tabular"
                   />
                 </label>
