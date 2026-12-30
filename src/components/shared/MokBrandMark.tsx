@@ -1,53 +1,56 @@
 import React from 'react';
 
+export const OFFICIAL_MOKPRO_LOGO_URL =
+  '/assets/aistudio/Picsart_26-12-14_21-08-56-136_6939cd85.png';
+
+export const OFFICIAL_MOKPRO_HERO_URL =
+  '/assets/aistudio/file_00000000a8ec92129dc95672bb514c0b_5e791153.png';
+
 interface BrandMarkProps {
   logoUrl?: string;
   size?: number;
   className?: string;
+  alt?: string;
 }
 
-export function MokBrandMark({ logoUrl, size = 28, className = '' }: BrandMarkProps) {
-  if (logoUrl) {
+/**
+ * Renders the official MOKPRO brand mark strictly preserving its original
+ * proportions, frame, and visual identity (never stretched, cropped, or redrawn).
+ */
+export function MokBrandMark({
+  logoUrl,
+  size = 34,
+  className = '',
+  alt = 'MOKPRO',
+}: BrandMarkProps) {
+  const [failed, setFailed] = React.useState(false);
+  const src = logoUrl || OFFICIAL_MOKPRO_LOGO_URL;
+
+  React.useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (failed) {
     return (
-      <img
-        src={logoUrl}
-        alt="MOK"
-        referrerPolicy="no-referrer"
+      <span
         style={{ width: size, height: size }}
-        className={`object-contain shrink-0 rounded ${className}`}
-      />
+        className={`inline-flex items-center justify-center rounded-lg bg-[#0B1230] border border-[#BCA4FF]/30 text-[#BCA4FF] font-extrabold text-xs shrink-0 select-none ${className}`}
+        aria-label={alt}
+      >
+        MP
+      </span>
     );
   }
+
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 36 36"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      className={`shrink-0 ${className}`}
-    >
-      <rect width="36" height="36" rx="8" fill="var(--mok-primary)" />
-      <rect
-        x="1"
-        y="1"
-        width="34"
-        height="34"
-        rx="7"
-        stroke="var(--mok-accent)"
-        strokeOpacity="0.45"
-        strokeWidth="1.25"
-      />
-      <path
-        d="M9 24.5V11.5L18 19.5L27 11.5V24.5"
-        stroke="var(--mok-accent)"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="18" cy="11.5" r="1.8" fill="var(--mok-accent)" />
-    </svg>
+    <img
+      src={src}
+      alt={alt}
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      style={{ width: size, height: size }}
+      className={`object-contain shrink-0 select-none ${className}`}
+    />
   );
 }
 
@@ -55,10 +58,17 @@ interface SafeImageProps {
   src?: string;
   alt: string;
   className?: string;
+  objectPosition?: string;
   fallbackTitle?: string;
 }
 
-export function SafeImage({ src, alt, className = '', fallbackTitle }: SafeImageProps) {
+export function SafeImage({
+  src,
+  alt,
+  className = '',
+  objectPosition,
+  fallbackTitle,
+}: SafeImageProps) {
   const [failed, setFailed] = React.useState(false);
 
   React.useEffect(() => {
@@ -68,10 +78,12 @@ export function SafeImage({ src, alt, className = '', fallbackTitle }: SafeImage
   if (!src || failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#0B172A] via-[#152642] to-[#1E3354] text-slate-200 p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#05091B] via-[#13103A] to-[#231457] text-[#E2E0F5] p-6 text-center ${className}`}
       >
-        <MokBrandMark size={36} className="mb-3 opacity-90" />
-        <span className="text-xs tracking-wide opacity-80">{fallbackTitle || alt || 'MOK'}</span>
+        <MokBrandMark size={40} className="mb-3 opacity-90" />
+        <span className="text-xs tracking-wide text-[#BCA4FF]/90">
+          {fallbackTitle || alt || 'MOKPRO'}
+        </span>
       </div>
     );
   }
@@ -82,6 +94,7 @@ export function SafeImage({ src, alt, className = '', fallbackTitle }: SafeImage
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
+      style={objectPosition ? { objectPosition } : undefined}
       className={className}
     />
   );

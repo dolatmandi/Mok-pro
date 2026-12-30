@@ -12,7 +12,15 @@ import type {
   StorageSummary,
   VersionSnapshot,
 } from '../src/types/cms.ts';
-import { createInitialAnalytics, createInitialCmsState } from './seedData.ts';
+import {
+  DEFAULT_CONTACT_INFO,
+  DEFAULT_QUICK_ACCESS_ITEMS,
+  DEFAULT_THEMES,
+  HERO_ARTWORK_URL,
+  OFFICIAL_LOGO_URL,
+  createInitialAnalytics,
+  createInitialCmsState,
+} from './seedData.ts';
 
 export interface StoredAdminUser {
   id: string;
@@ -53,6 +61,8 @@ export const DOCS_DIR = path.join(UPLOADS_DIR, 'documents');
 export const APKS_DIR = path.join(UPLOADS_DIR, 'apks');
 export const BACKUPS_DIR = path.join(DATA_DIR, 'backups');
 
+const CURRENT_SCHEMA_VERSION = 3;
+
 function ensureDirectories() {
   for (const dir of [
     DATA_DIR,
@@ -79,6 +89,115 @@ export function safeResolveWithin(baseDir: string, unsafeFilename: string): stri
   const resolved = path.resolve(resolvedBase, cleaned);
   if (!resolved.startsWith(resolvedBase + path.sep)) return null;
   return resolved;
+}
+
+export function stripUrlQuery(url: string | undefined): string {
+  if (!url) return '';
+  const idx = url.indexOf('?');
+  return idx >= 0 ? url.slice(0, idx) : url;
+}
+
+/**
+ * Replaces every occurrence of oldUrl (matching with or without ?v= cache-bust query)
+ * inside a CmsState object and returns the count of updated fields.
+ */
+export function replaceMediaUrlReferences(
+  state: CmsState,
+  oldUrl: string,
+  newUrl: string
+): number {
+  const targetBase = stripUrlQuery(oldUrl);
+  if (!targetBase) return 0;
+  let count = 0;
+
+  const swap = (val: string | undefined): string => {
+    if (!val) return val || '';
+    if (stripUrlQuery(val) === targetBase) {
+      count += 1;
+      return newUrl;
+    }
+    return val;
+  };
+
+  state.settings.logoUrl = swap(state.settings.logoUrl);
+  if (state.settings.altLogoUrl !== undefined) {
+    state.settings.altLogoUrl = swap(state.settings.altLogoUrl);
+  }
+  state.seo.ogImage = swap(state.seo.ogImage);
+  state.seo.faviconUrl = swap(state.seo.faviconUrl);
+  state.footer.logoUrl = swap(state.footer.logoUrl);
+  if (state.footer.secondaryLogoUrl !== undefined) {
+    state.footer.secondaryLogoUrl = swap(state.footer.secondaryLogoUrl);
+  }
+  if (state.footer.bgImage !== undefined) {
+    state.footer.bgImage = swap(state.footer.bgImage);
+  }
+
+  for (const sec of state.homeSections) {
+    if (sec.bgImage !== undefined) sec.bgImage = swap(sec.bgImage);
+    if (sec.foregroundImage !== undefined) sec.foregroundImage = swap(sec.foregroundImage);
+    if (sec.heroLogoUrl !== undefined) sec.heroLogoUrl = swap(sec.heroLogoUrl);
+    if (sec.items) {
+      for (const item of sec.items) {
+        if (item.imageUrl !== undefined) item.imageUrl = swap(item.imageUrl);
+      }
+    }
+  }
+
+  for (const page of state.pages) {
+    if (page.heroImage !== undefined) page.heroImage = swap(page.heroImage);
+    for (const blk of page.blocks) {
+      if (blk.imageUrl !== undefined) blk.imageUrl = swap(blk.imageUrl);
+    }
+  }
+
+  for (const article of state.news) {
+    article.featuredImage = swap(article.featuredImage);
+    for (const blk of article.blocks) {
+      if (blk.imageUrl !== undefined) blk.imageUrl = swap(blk.imageUrl);
+    }
+  }
+
+  for (const video of state.videos) {
+    video.thumbnailUrl = swap(video.thumbnailUrl);
+  }
+
+  return count;
+}
+
+/**
+ * Checks whether a media URL (ignoring ?v= query) is referenced anywhere in a CmsState.
+ */
+export function isMediaUrlReferenced(state: CmsState, url: string): boolean {
+  const targetBase = stripUrlQuery(url);
+  if (!targetBase) return false;
+  const eq = (val?: string) => Boolean(val && stripUrlQuery(val) === targetBase);
+
+  if (
+    eq(state.settings.logoUrl) ||
+    eq(state.settings.altLogoUrl) ||
+    eq(state.seo.ogImage) ||
+    eq(state.seo.faviconUrl) ||
+    eq(state.footer.logoUrl) ||
+    eq(state.footer.secondaryLogoUrl) ||
+    eq(state.footer.bgImage)
+  ) {
+    return true;
+  }
+  for (const sec of state.homeSections) {
+    if (eq(sec.bgImage) || eq(sec.foregroundImage) || eq(sec.heroLogoUrl)) return true;
+    if (sec.items?.some((it) => eq(it.imageUrl))) return true;
+  }
+  for (const p of state.pages) {
+    if (eq(p.heroImage) || p.blocks.some((b) => eq(b.imageUrl))) return true;
+  }
+  for (const n of state.news) {
+    if (eq(n.featuredImage) || n.blocks.some((b) => eq(b.imageUrl))) return true;
+  }
+  for (const v of state.videos) {
+    if (eq(v.thumbnailUrl)) return true;
+  }
+  return false;
 }
 
 export function detectMagicBytes(filePath: string, ext: string): boolean {
@@ -131,7 +250,6 @@ export function detectMagicBytes(filePath: string, ext: string): boolean {
       return buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3;
     }
     if (e === '.apk') {
-      // Android APK is a ZIP archive starting with PK\x03\x04
       return buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04;
     }
     return false;
@@ -156,22 +274,172 @@ function ensureCmsDefaults(state: CmsState) {
   if (typeof state.settings.newsletterEnabled !== 'boolean') {
     state.settings.newsletterEnabled = true;
   }
+  if (!state.settings.contactInfo) {
+    state.settings.contactInfo = {
+      ...structuredClone(DEFAULT_CONTACT_INFO),
+      primaryPhone: state.footer.contactPhone || DEFAULT_CONTACT_INFO.primaryPhone,
+      primaryEmail: state.footer.contactEmail || DEFAULT_CONTACT_INFO.primaryEmail,
+      supportEmail: state.settings.supportEmail || state.footer.contactEmail || DEFAULT_CONTACT_INFO.supportEmail,
+      address: state.footer.contactAddress?.fa || state.footer.contactAddress?.en
+        ? structuredClone(state.footer.contactAddress)
+        : structuredClone(DEFAULT_CONTACT_INFO.address),
+    };
+  }
+  if (!state.settings.shortDescription) {
+    state.settings.shortDescription = {
+      fa: 'شبکه جامع تشکل‌های موسیقی استان کرمانشاه — مرجع رسمی رویدادها، آموزش، رسانه و حمایت از هنرمندان.',
+      en: 'Official digital platform connecting Music Organizations of Kermanshah, events, education, media, and artist support.',
+    };
+  }
+  if (!state.settings.fullDescription) {
+    state.settings.fullDescription = {
+      fa: 'MOKPRO (Music Organizations of Kermanshah) پلتفرم رسمی گردهمایی انجمن‌ها، گروه‌ها، آموزشگاه‌ها و کنشگران موسیقی کرمانشاه است.',
+      en: 'MOKPRO (Music Organizations of Kermanshah) brings together associations, ensembles, academies, and artists across Kermanshah.',
+    };
+  }
   if (!state.settings.announcementBanner) {
     state.settings.announcementBanner = {
       enabled: false,
       text: {
-        fa: 'نسخه جدید اپلیکیشن اندروید MOK هم‌اکنون آماده دریافت مستقیم از سرور رسمی است.',
-        en: 'A new official MOK Android release is now available for direct download.',
+        fa: 'نسخه جدید اپلیکیشن اندروید MOKPRO هم‌اکنون آماده دریافت مستقیم از سرور رسمی است.',
+        en: 'A new official MOKPRO Android release is now available for direct download.',
       },
       ctaLabel: { fa: 'مشاهده نسخه جدید', en: 'View Release' },
       ctaUrl: '/download',
-      bgColor: '#B88E38',
-      textColor: '#0B172A',
+      bgColor: '#7138F5',
+      textColor: '#F8F7FF',
     };
   }
   if (typeof state.seo.noIndex !== 'boolean') {
     state.seo.noIndex = false;
   }
+  for (const p of state.pages) {
+    if (typeof p.published !== 'boolean') p.published = true;
+  }
+}
+
+/**
+ * Idempotent v2 -> v3 upgrade so existing deployments receive the MOKPRO identity,
+ * official logo assets, dark midnight-navy theme, 5 quick-access shortcuts, and
+ * core organization pages while preserving all admin accounts & uploaded assets.
+ */
+function migrateToMokproV3(state: CmsState) {
+  const initial = createInitialCmsState();
+
+  // Add new MOKPRO themes if missing and activate MOKPRO Midnight
+  const existingThemeIds = new Set(state.themes.map((th) => th.id));
+  const missingThemes = DEFAULT_THEMES.filter((th) => !existingThemeIds.has(th.id));
+  if (missingThemes.length > 0) {
+    state.themes = [...missingThemes, ...state.themes];
+  }
+  if (state.activeThemeId === 'mok-default' || !state.themes.some((th) => th.id === state.activeThemeId)) {
+    state.activeThemeId = 'mokpro-midnight';
+  }
+
+  // Upgrade default branding & official assets only if still using old empty defaults
+  if (!state.settings.siteName || state.settings.siteName === 'MOK') {
+    state.settings.siteName = 'MOKPRO';
+  }
+  if (!state.settings.logoUrl) {
+    state.settings.logoUrl = OFFICIAL_LOGO_URL;
+  }
+  if (!state.settings.altLogoUrl) {
+    state.settings.altLogoUrl = HERO_ARTWORK_URL;
+  }
+  state.settings.tagline = initial.settings.tagline;
+  if (!state.seo.faviconUrl) state.seo.faviconUrl = OFFICIAL_LOGO_URL;
+  if (state.seo.ogImage === '/src/assets/images/hero_mok_platform_1798562737819.jpg') {
+    state.seo.ogImage = HERO_ARTWORK_URL;
+  }
+  state.seo.siteTitle = initial.seo.siteTitle;
+  state.seo.metaDescription = initial.seo.metaDescription;
+  state.seo.keywords = initial.seo.keywords;
+
+  // Upgrade footer to MOKPRO dark midnight styling + official logo + linkGroups
+  if (!state.footer.logoUrl) state.footer.logoUrl = OFFICIAL_LOGO_URL;
+  if (state.footer.brandTitle === 'MOK' || !state.footer.brandTitle) {
+    state.footer.brandTitle = 'MOKPRO';
+  }
+  if (state.footer.bgColor === '#091221' || !state.footer.bgColor) {
+    state.footer.bgColor = '#040716';
+    state.footer.textColor = '#E2E0F5';
+  }
+  if (!state.footer.linkGroups || state.footer.linkGroups.length === 0) {
+    state.footer.linkGroups = structuredClone(initial.footer.linkGroups);
+  }
+  if (!state.settings.contactInfo) {
+    state.settings.contactInfo = structuredClone(DEFAULT_CONTACT_INFO);
+  }
+  state.footer.description = initial.footer.description;
+  state.footer.copyright = initial.footer.copyright;
+
+  // Upgrade hero section to MOKPRO cinematic direction with 5 quick-access shortcuts
+  const hero = state.homeSections.find((s) => s.type === 'hero');
+  if (hero) {
+    hero.title = initial.homeSections[0].title;
+    hero.heroEnglishSubtitle = 'MUSIC ORGANIZATIONS OF KERMANSHAH';
+    hero.heroSlogan = initial.homeSections[0].heroSlogan;
+    hero.heroLogoUrl = hero.heroLogoUrl || OFFICIAL_LOGO_URL;
+    hero.bgImage = hero.bgImage && hero.bgImage.startsWith('/api/media/') ? hero.bgImage : HERO_ARTWORK_URL;
+    hero.foregroundImage =
+      hero.foregroundImage && hero.foregroundImage.startsWith('/api/media/')
+        ? hero.foregroundImage
+        : OFFICIAL_LOGO_URL;
+    hero.bgColor = '#05091B';
+    hero.textColor = '#F8F7FF';
+    hero.layout = 'centered';
+    hero.align = 'center';
+    hero.paddingY = 64;
+    hero.subtitle = initial.homeSections[0].subtitle;
+    hero.ctaLabel = initial.homeSections[0].ctaLabel;
+    hero.secondaryCtaLabel = initial.homeSections[0].secondaryCtaLabel;
+    hero.secondaryCtaUrl = '/events';
+    if (!hero.quickAccessItems || hero.quickAccessItems.length === 0) {
+      hero.quickAccessItems = structuredClone(DEFAULT_QUICK_ACCESS_ITEMS);
+    }
+  }
+
+  // Upgrade showcase & news section backgrounds so dark sections blend smoothly
+  const showcase = state.homeSections.find((s) => s.type === 'showcase');
+  if (showcase && !showcase.bgColor) {
+    showcase.bgColor = '#0B1230';
+    showcase.textColor = '#F8F7FF';
+  }
+  const newsSec = state.homeSections.find((s) => s.type === 'news');
+  if (newsSec && !newsSec.bgColor) {
+    newsSec.bgColor = '#0B1230';
+    newsSec.textColor = '#F8F7FF';
+  }
+  const ctaSec = state.homeSections.find((s) => s.type === 'download_cta');
+  if (ctaSec && ctaSec.bgColor === '#0B172A') {
+    ctaSec.bgColor = '';
+    ctaSec.textColor = '#F8F7FF';
+  }
+  const featSec = state.homeSections.find((s) => s.type === 'features');
+  if (featSec && featSec.id === 'sec-features') {
+    featSec.title = initial.homeSections[1].title;
+    featSec.subtitle = initial.homeSections[1].subtitle;
+    featSec.items = structuredClone(initial.homeSections[1].items);
+  }
+
+  // Ensure navigation includes the 5 key MOKPRO destinations
+  state.navigation = structuredClone(initial.navigation);
+
+  // Add official logo & hero artwork to Media Library if absent
+  const existingMediaIds = new Set(state.media.map((m) => m.id));
+  const coreMedia = initial.media.filter((m) => !existingMediaIds.has(m.id));
+  if (coreMedia.length > 0) {
+    state.media = [...coreMedia, ...state.media];
+  }
+
+  // Add core MOKPRO pages (/organizations, /events, /education, /artists) if absent
+  const existingSlugs = new Set(state.pages.map((p) => p.slug));
+  const missingPages = initial.pages.filter((p) => !existingSlugs.has(p.slug));
+  if (missingPages.length > 0) {
+    state.pages = [...missingPages, ...state.pages];
+  }
+
+  ensureCmsDefaults(state);
 }
 
 export function getDb(): PersistedDatabase {
@@ -186,6 +454,15 @@ export function getDb(): PersistedDatabase {
         if (!Array.isArray(parsed.newsletter)) parsed.newsletter = [];
         ensureCmsDefaults(parsed.draft);
         ensureCmsDefaults(parsed.published);
+        if ((parsed.schemaVersion || 1) < CURRENT_SCHEMA_VERSION) {
+          migrateToMokproV3(parsed.draft);
+          migrateToMokproV3(parsed.published);
+          parsed.schemaVersion = CURRENT_SCHEMA_VERSION;
+          parsed.hasUnpublishedChanges = false;
+          cachedDb = parsed;
+          saveDb();
+          return cachedDb;
+        }
         cachedDb = parsed;
         return cachedDb;
       }
@@ -197,7 +474,7 @@ export function getDb(): PersistedDatabase {
   const initial = createInitialCmsState();
   const now = new Date().toISOString();
   cachedDb = {
-    schemaVersion: 2,
+    schemaVersion: CURRENT_SCHEMA_VERSION,
     draft: structuredClone(initial),
     published: structuredClone(initial),
     hasUnpublishedChanges: false,
@@ -206,7 +483,7 @@ export function getDb(): PersistedDatabase {
     history: [
       {
         id: `snap-${crypto.randomUUID().slice(0, 8)}`,
-        label: 'Initial MOK baseline',
+        label: 'Initial MOKPRO baseline',
         author: 'system',
         createdAt: now,
         state: structuredClone(initial),

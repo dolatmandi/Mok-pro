@@ -50,7 +50,7 @@ export function LocalizedField({
               value={value.fa}
               placeholder="فارسی"
               onChange={(e) => onChange({ ...value, fa: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:border-[#B88E38]"
+              className="mok-admin-input leading-relaxed"
             />
             <textarea
               dir="ltr"
@@ -58,7 +58,7 @@ export function LocalizedField({
               value={value.en}
               placeholder="English"
               onChange={(e) => onChange({ ...value, en: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:border-[#B88E38]"
+              className="mok-admin-input leading-relaxed"
             />
           </>
         ) : (
@@ -69,7 +69,7 @@ export function LocalizedField({
               value={value.fa}
               placeholder="فارسی"
               onChange={(e) => onChange({ ...value, fa: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:border-[#B88E38]"
+              className="mok-admin-input"
             />
             <input
               type="text"
@@ -77,7 +77,7 @@ export function LocalizedField({
               value={value.en}
               placeholder="English"
               onChange={(e) => onChange({ ...value, en: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:border-[#B88E38]"
+              className="mok-admin-input"
             />
           </>
         )}
@@ -130,11 +130,14 @@ export function MediaPickerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+      className="mok-modal-backdrop fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[85vh] flex flex-col rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden text-slate-900 dark:text-slate-100"
+        role="dialog"
+        aria-modal="true"
+        aria-label={locale === 'fa' ? 'انتخاب تصویر از کتابخانه رسانه' : 'Select Image from Media Library'}
+        className="mok-modal-panel w-full max-w-4xl max-h-[85vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-hidden text-slate-900 dark:text-slate-100"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
@@ -143,8 +146,9 @@ export function MediaPickerModal({
           </h3>
           <button
             type="button"
+            aria-label={locale === 'fa' ? 'بستن' : 'Close'}
             onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -152,16 +156,17 @@ export function MediaPickerModal({
 
         <div className="px-5 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[200px]">
-            <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 text-slate-400" />
+            <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 text-slate-400 pointer-events-none" />
             <input
-              type="text"
+              type="search"
+              aria-label={locale === 'fa' ? 'جستجو در نام فایل' : 'Search filename'}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={locale === 'fa' ? 'جستجو در نام فایل...' : 'Search filename...'}
-              className="w-full ps-9 pe-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent focus:outline-none focus:border-[#B88E38]"
+              className="mok-admin-input ps-9 pe-3"
             />
           </div>
-          <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-[#0B172A] text-white cursor-pointer hover:bg-[#192C4A] shrink-0">
+              <label className="inline-flex items-center gap-2 h-9 px-4 rounded-lg text-xs font-semibold bg-[#7138F5] text-white cursor-pointer hover:bg-[#963BFF] transition-colors shrink-0">
             <Upload className="w-3.5 h-3.5" />
             <span>{uploading ? (locale === 'fa' ? 'در حال آپلود...' : 'Uploading...') : locale === 'fa' ? 'آپلود تصویر جدید' : 'Upload New'}</span>
             <input type="file" accept=".jpg,.jpeg,.png,.webp,.svg" multiple onChange={handleFileInput} className="hidden" />
@@ -177,10 +182,10 @@ export function MediaPickerModal({
                 onSelect(item);
                 onClose();
               }}
-              className="group text-start rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden hover:border-[#B88E38] transition-colors cursor-pointer bg-slate-50 dark:bg-slate-800"
+              className="group text-start rounded-xl border border-slate-200 dark:border-[#BCA4FF]/20 overflow-hidden hover:border-[#7138F5] transition-colors cursor-pointer bg-slate-50 dark:bg-[#05091B]"
             >
               <div className="aspect-[4/3] overflow-hidden">
-                <SafeImage src={item.url} alt={t(item.alt, locale)} className="w-full h-full object-cover" />
+                <SafeImage src={item.url} alt={t(item.alt, locale)} className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" />
               </div>
               <div className="p-2.5">
                 <p className="text-xs font-medium truncate">{item.originalName}</p>
@@ -258,13 +263,13 @@ export function RichTextEditor({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+      <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
         {(Object.keys(blockLabels) as RichBlockType[]).map((type) => (
           <button
             key={type}
             type="button"
             onClick={() => addBlock(type)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#B88E38] cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-medium rounded-lg bg-white dark:bg-[#05091B] border border-slate-200 dark:border-[#BCA4FF]/20 hover:border-[#7138F5] transition-colors cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-3 h-3" />
             <span>{blockLabels[type]}</span>
@@ -273,7 +278,7 @@ export function RichTextEditor({
       </div>
 
       {blocks.length === 0 ? (
-        <div className="p-8 text-center rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-xs text-slate-500">
+        <div className="p-8 text-center rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-xs text-slate-500">
           {locale === 'fa' ? 'برای شروع، یک بلوک از نوار بالا اضافه کنید.' : 'Add a content block from the toolbar above to begin.'}
         </div>
       ) : (
@@ -281,7 +286,7 @@ export function RichTextEditor({
           {blocks.map((block, idx) => (
             <div
               key={block.id}
-              className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 space-y-3"
+              className="mok-admin-card p-4 space-y-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
                 <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -456,7 +461,7 @@ export function RichTextEditor({
                   <button
                     type="button"
                     onClick={() => updateBlock(block.id, { items: [...(block.items || []), { fa: '', en: '' }] })}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#B88E38] cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#7138F5] dark:text-[#BCA4FF] cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>{locale === 'fa' ? 'افزودن مورد جدید' : 'Add list item'}</span>
@@ -471,13 +476,13 @@ export function RichTextEditor({
                       <SafeImage
                         src={block.imageUrl}
                         alt={t(block.imageAlt, locale)}
-                        className="w-28 h-20 object-cover rounded border border-slate-200"
+                        className="w-28 h-20 object-cover rounded border border-slate-200 dark:border-[#BCA4FF]/20"
                       />
                     )}
                     <button
                       type="button"
                       onClick={() => setPickerBlockId(block.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:border-[#B88E38] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#BCA4FF]/25 hover:border-[#7138F5] cursor-pointer"
                     >
                       <ImageIcon className="w-3.5 h-3.5" />
                       <span>{locale === 'fa' ? 'انتخاب تصویر' : 'Choose Image'}</span>

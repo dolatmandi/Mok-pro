@@ -9,12 +9,18 @@ export function buildThemeVars(theme: ThemeConfig, locale: Locale): Record<strin
         ? '14px'
         : `${Math.max(4, theme.layout.radiusSm)}px`;
 
+  const isDark = theme.mode === 'dark';
+
   const cardShadow =
     theme.layout.shadowMode === 'none'
       ? 'none'
       : theme.layout.shadowMode === 'elevated'
-        ? '0 10px 32px rgba(11, 23, 42, 0.10), 0 2px 6px rgba(11, 23, 42, 0.05)'
-        : '0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04)';
+        ? isDark
+          ? '0 14px 36px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.24)'
+          : '0 12px 32px rgba(11, 23, 42, 0.09), 0 2px 6px rgba(11, 23, 42, 0.04)'
+        : isDark
+          ? '0 1px 2px rgba(0, 0, 0, 0.24), 0 8px 24px rgba(0, 0, 0, 0.22)'
+          : '0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04)';
 
   const activeFont =
     locale === 'fa'
@@ -25,12 +31,18 @@ export function buildThemeVars(theme: ThemeConfig, locale: Locale): Record<strin
     '--mok-primary': theme.colors.primary,
     '--mok-secondary': theme.colors.secondary,
     '--mok-accent': theme.colors.accent,
+    '--mok-accent-hover': theme.colors.buttonHover || theme.colors.accent,
+    '--mok-accent-soft': isDark ? 'rgba(113, 56, 245, 0.22)' : 'rgba(113, 56, 245, 0.12)',
     '--mok-bg': theme.colors.background,
     '--mok-surface': theme.colors.surface,
+    '--mok-surface-subtle': isDark ? 'rgba(188, 164, 255, 0.08)' : 'rgba(15, 23, 42, 0.035)',
+    '--mok-surface-raised': theme.colors.cardBg,
+    '--mok-surface-overlay': isDark ? 'rgba(5, 9, 27, 0.95)' : 'rgba(255, 255, 255, 0.96)',
     '--mok-card-bg': theme.colors.cardBg,
     '--mok-text': theme.colors.text,
     '--mok-muted': theme.colors.mutedText,
     '--mok-border': theme.colors.border,
+    '--mok-border-strong': isDark ? 'rgba(188, 164, 255, 0.34)' : 'rgba(15, 23, 42, 0.2)',
     '--mok-btn-bg': theme.colors.buttonBg,
     '--mok-btn-text': theme.colors.buttonText,
     '--mok-btn-hover': theme.colors.buttonHover,
@@ -45,6 +57,8 @@ export function buildThemeVars(theme: ThemeConfig, locale: Locale): Record<strin
     '--mok-font-active': activeFont,
     '--mok-base-size': `${theme.typography.baseSize}px`,
     '--mok-heading-scale': String(theme.typography.headingScale),
+    '--mok-leading-body': locale === 'fa' ? '1.84' : '1.7',
+    '--mok-leading-heading': locale === 'fa' ? '1.38' : '1.22',
     '--mok-radius-sm': `${theme.layout.radiusSm}px`,
     '--mok-radius-md': `${theme.layout.radiusMd}px`,
     '--mok-radius-lg': `${theme.layout.radiusLg}px`,

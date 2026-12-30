@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import QRCode from 'qrcode';
 import {
+  Building2,
   Download,
   History,
-  Image as ImageIcon,
   Mail,
+  Phone,
   Plus,
   RotateCcw,
   ShieldCheck,
@@ -14,24 +15,279 @@ import type {
   AdminDashboardPayload,
   AdminRole,
   CmsState,
+  ContactInfo,
   Locale,
 } from '../../types/cms';
 import { api } from '../../lib/api';
 import { formatBytes } from '../../lib/utils';
-import { LocalizedField, MediaPickerModal } from './AdminShared';
+import { LocalizedField } from './AdminShared';
+import { ImageReplaceControl, type DirectImageReplaceResult } from './ImageReplaceControl';
+
+export function BrandIdentityModule({
+  draft,
+  locale,
+  onUpdateDraft,
+  onUploadMedia,
+  onServerMediaUploaded,
+}: {
+  draft: CmsState;
+  locale: Locale;
+  onUpdateDraft: (next: CmsState) => void;
+  onUploadMedia: (files: File[], folder: string) => Promise<void>;
+  onServerMediaUploaded?: (res: DirectImageReplaceResult) => void;
+}) {
+  const s = draft.settings;
+  const updateSettings = (patch: Partial<CmsState['settings']>) => {
+    onUpdateDraft({ ...draft, settings: { ...s, ...patch } });
+  };
+  const updateSeo = (patch: Partial<CmsState['seo']>) => {
+    onUpdateDraft({ ...draft, seo: { ...draft.seo, ...patch } });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-bold tracking-tight flex items-center gap-2">
+          <Building2 className="w-5 h-5 text-[#7138F5] dark:text-[#BCA4FF]" />
+          <span>{locale === 'fa' ? 'هویت بصری و اطلاعات برند' : 'Brand Identity & Logos'}</span>
+        </h2>
+        <p className="text-xs text-slate-500 mt-1">
+          {locale === 'fa'
+            ? 'مدیریت نام برند، لوگوهای رسمی (بدون برش و کشیدگی)، آیکون سایت، شعار و معرفی کامل.'
+            : 'Manage brand name, preserved primary & alternate logos, favicon, tagline, and descriptions.'}
+        </p>
+      </div>
+
+      <div className="p-6 mok-admin-card space-y-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label className="text-xs space-y-1 block">
+            <span className="text-slate-500">{locale === 'fa' ? 'نام رسمی برند' : 'Brand Name'}</span>
+            <input
+              type="text"
+              value={s.siteName}
+              onChange={(e) => updateSettings({ siteName: e.target.value })}
+              className="mok-admin-input"
+            />
+          </label>
+          <label className="text-xs space-y-1 block">
+            <span className="text-slate-500">{locale === 'fa' ? 'دامنه رسمی' : 'Official Domain'}</span>
+            <input
+              type="text"
+              dir="ltr"
+              value={s.domain}
+              onChange={(e) => updateSettings({ domain: e.target.value })}
+              className="mok-admin-input font-mono-tabular"
+            />
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+          <ImageReplaceControl
+            label={locale === 'fa' ? 'لوگوی رسمی اصلی' : 'Primary Official Logo'}
+            hint={locale === 'fa' ? 'نسبت اصلی حفظ می‌شود' : 'Aspect ratio preserved'}
+            value={s.logoUrl}
+            folder="branding"
+            locale={locale}
+            media={draft.media}
+            objectContain
+            allowReplaceAllRefs
+            onChange={(url) => updateSettings({ logoUrl: url })}
+            onServerMediaUploaded={onServerMediaUploaded}
+            onUploadLibraryFiles={onUploadMedia}
+          />
+          <ImageReplaceControl
+            label={locale === 'fa' ? 'لوگوی جایگزین (اختیاری)' : 'Alternate Logo (optional)'}
+            value={s.altLogoUrl}
+            folder="branding"
+            locale={locale}
+            media={draft.media}
+            objectContain
+            onChange={(url) => updateSettings({ altLogoUrl: url })}
+            onServerMediaUploaded={onServerMediaUploaded}
+            onUploadLibraryFiles={onUploadMedia}
+          />
+          <ImageReplaceControl
+            label={locale === 'fa' ? 'آیکون مرورگر (Favicon)' : 'Site Favicon'}
+            value={draft.seo.faviconUrl}
+            folder="branding"
+            locale={locale}
+            media={draft.media}
+            objectContain
+            onChange={(url) => updateSeo({ faviconUrl: url })}
+            onServerMediaUploaded={onServerMediaUploaded}
+            onUploadLibraryFiles={onUploadMedia}
+          />
+        </div>
+
+        <LocalizedField
+          label={locale === 'fa' ? 'شعار برند (Tagline)' : 'Brand Tagline'}
+          value={s.tagline}
+          onChange={(next) => updateSettings({ tagline: next })}
+        />
+        <LocalizedField
+          label={locale === 'fa' ? 'معرفی کوتاه' : 'Short Description'}
+          value={s.shortDescription || { fa: '', en: '' }}
+          multiline
+          rows={2}
+          onChange={(next) => updateSettings({ shortDescription: next })}
+        />
+        <LocalizedField
+          label={locale === 'fa' ? 'معرفی کامل پلتفرم' : 'Full Description'}
+          value={s.fullDescription || { fa: '', en: '' }}
+          multiline
+          rows={4}
+          onChange={(next) => updateSettings({ fullDescription: next })}
+        />
+      </div>
+    </div>
+  );
+}
+
+const EMPTY_CONTACT: ContactInfo = {
+  primaryPhone: '',
+  secondaryPhone: '',
+  supportPhone: '',
+  whatsappNumber: '',
+  primaryEmail: '',
+  supportEmail: '',
+  address: { fa: '', en: '' },
+  postalCode: '',
+  cityProvince: { fa: '', en: '' },
+  googleMapsUrl: '',
+  telegramUrl: '',
+  instagramUrl: '',
+  youtubeUrl: '',
+};
+
+export function ContactSettingsModule({
+  draft,
+  locale,
+  onUpdateDraft,
+}: {
+  draft: CmsState;
+  locale: Locale;
+  onUpdateDraft: (next: CmsState) => void;
+}) {
+  const c: ContactInfo = { ...EMPTY_CONTACT, ...(draft.settings.contactInfo || {}) };
+
+  const updateContact = (patch: Partial<ContactInfo>) => {
+    const nextContact: ContactInfo = { ...c, ...patch };
+    onUpdateDraft({
+      ...draft,
+      settings: {
+        ...draft.settings,
+        supportEmail: nextContact.supportEmail || draft.settings.supportEmail,
+        contactInfo: nextContact,
+      },
+      footer: {
+        ...draft.footer,
+        contactEmail: nextContact.primaryEmail || draft.footer.contactEmail,
+        contactPhone: nextContact.primaryPhone || draft.footer.contactPhone,
+        contactAddress: nextContact.address || draft.footer.contactAddress,
+      },
+    });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-bold tracking-tight flex items-center gap-2">
+          <Phone className="w-5 h-5 text-[#7138F5] dark:text-[#BCA4FF]" />
+          <span>{locale === 'fa' ? 'اطلاعات تماس و شبکه‌های اجتماعی' : 'Contact Info (Single Source of Truth)'}</span>
+        </h2>
+        <p className="text-xs text-slate-500 mt-1">
+          {locale === 'fa'
+            ? 'تمام تغییرات این بخش به‌صورت خودکار در صفحه تماس و فوتر وب‌سایت همگام‌سازی می‌شوند.'
+            : 'Changes made here automatically sync across both the Contact page and global Footer.'}
+        </p>
+      </div>
+
+      <div className="p-6 mok-admin-card space-y-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <label className="text-xs space-y-1 block">
+            <span className="text-slate-500">{locale === 'fa' ? 'تلفن اصلی' : 'Primary Phone'}</span>
+            <input dir="ltr" value={c.primaryPhone} onChange={(e) => updateContact({ primaryPhone: e.target.value })} className="mok-admin-input font-mono-tabular" />
+          </label>
+          <label className="text-xs space-y-1 block">
+            <span className="text-slate-500">{locale === 'fa' ? 'تلفن دوم' : 'Secondary Phone'}</span>
+            <input dir="ltr" value={c.secondaryPhone} onChange={(e) => updateContact({ secondaryPhone: e.target.value })} className="mok-admin-input font-mono-tabular" />
+          </label>
+          <label className="text-xs space-y-1 block">
+            <span className="text-slate-500">{locale === 'fa' ? 'تلفن پشتیبانی' : 'Support Phone'}</span>
+            <input dir="ltr" value={c.supportPhone} onChange={(e) => updateContact({ supportPhone: e.target.value })} className="mok-admin-input font-mono-tabular" />
+          </label>
+          <label className="text-xs space-y-1 block">
+            <span className="text-slate-500">{locale === 'fa' ? 'شماره واتساپ' : 'WhatsApp'}</span>
+            <input dir="ltr" value={c.whatsappNumber} onChange={(e) => updateContact({ whatsappNumber: e.target.value })} className="mok-admin-input font-mono-tabular" />
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label className="text-xs space-y-1 block">
+            <span className="text-slate-500">{locale === 'fa' ? 'ایمیل اصلی' : 'Primary Email'}</span>
+            <input type="email" dir="ltr" value={c.primaryEmail} onChange={(e) => updateContact({ primaryEmail: e.target.value })} className="mok-admin-input font-mono-tabular" />
+          </label>
+          <label className="text-xs space-y-1 block">
+            <span className="text-slate-500">{locale === 'fa' ? 'ایمیل پشتیبانی' : 'Support Email'}</span>
+            <input type="email" dir="ltr" value={c.supportEmail} onChange={(e) => updateContact({ supportEmail: e.target.value })} className="mok-admin-input font-mono-tabular" />
+          </label>
+        </div>
+
+        <LocalizedField
+          label={locale === 'fa' ? 'نشانی دقیق' : 'Street Address'}
+          value={c.address}
+          onChange={(next) => updateContact({ address: next })}
+        />
+
+        <LocalizedField
+          label={locale === 'fa' ? 'شهر و استان' : 'City & Province'}
+          value={c.cityProvince}
+          onChange={(next) => updateContact({ cityProvince: next })}
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label className="text-xs space-y-1 block">
+            <span className="text-slate-500">{locale === 'fa' ? 'کد پستی' : 'Postal Code'}</span>
+            <input dir="ltr" value={c.postalCode} onChange={(e) => updateContact({ postalCode: e.target.value })} className="mok-admin-input font-mono-tabular" />
+          </label>
+          <label className="text-xs space-y-1 block">
+            <span className="text-slate-500">{locale === 'fa' ? 'لینک نقشه گوگل' : 'Google Maps URL'}</span>
+            <input type="url" dir="ltr" value={c.googleMapsUrl} onChange={(e) => updateContact({ googleMapsUrl: e.target.value })} className="mok-admin-input font-mono-tabular" />
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-100 dark:border-[#BCA4FF]/15">
+          <label className="text-xs space-y-1 block">
+            <span className="text-slate-500">Telegram URL</span>
+            <input type="url" dir="ltr" value={c.telegramUrl} onChange={(e) => updateContact({ telegramUrl: e.target.value })} className="mok-admin-input font-mono-tabular" />
+          </label>
+          <label className="text-xs space-y-1 block">
+            <span className="text-slate-500">Instagram URL</span>
+            <input type="url" dir="ltr" value={c.instagramUrl} onChange={(e) => updateContact({ instagramUrl: e.target.value })} className="mok-admin-input font-mono-tabular" />
+          </label>
+          <label className="text-xs space-y-1 block">
+            <span className="text-slate-500">YouTube URL</span>
+            <input type="url" dir="ltr" value={c.youtubeUrl} onChange={(e) => updateContact({ youtubeUrl: e.target.value })} className="mok-admin-input font-mono-tabular" />
+          </label>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function SeoSettingsModule({
   draft,
   locale,
   onUpdateDraft,
   onUploadMedia,
+  onServerMediaUploaded,
 }: {
   draft: CmsState;
   locale: Locale;
   onUpdateDraft: (next: CmsState) => void;
   onUploadMedia: (files: File[], folder: string) => Promise<void>;
+  onServerMediaUploaded?: (res: DirectImageReplaceResult) => void;
 }) {
-  const [pickerTarget, setPickerTarget] = useState<'ogImage' | 'faviconUrl' | null>(null);
   const seo = draft.seo;
   const updateSeo = (patch: Partial<CmsState['seo']>) => {
     onUpdateDraft({ ...draft, seo: { ...seo, ...patch } });
@@ -50,40 +306,44 @@ export function SeoSettingsModule({
         </p>
       </div>
 
-      <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-5">
+      <div className="p-6 mok-admin-card space-y-5">
         <LocalizedField label={locale === 'fa' ? 'عنوان وب‌سایت' : 'Site Title'} value={seo.siteTitle} onChange={(next) => updateSeo({ siteTitle: next })} />
         <LocalizedField label={locale === 'fa' ? 'توضیحات متا' : 'Meta Description'} value={seo.metaDescription} multiline rows={2} onChange={(next) => updateSeo({ metaDescription: next })} />
         <LocalizedField label={locale === 'fa' ? 'کلمات کلیدی' : 'Keywords'} value={seo.keywords} onChange={(next) => updateSeo({ keywords: next })} />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <label className="text-xs space-y-1 block">
-            <span className="text-slate-500">Canonical URL</span>
-            <input
-              type="url"
-              dir="ltr"
-              value={seo.canonicalUrl}
-              onChange={(e) => updateSeo({ canonicalUrl: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent font-mono-tabular"
-            />
-          </label>
-          <div className="flex items-end gap-3">
-            <button
-              type="button"
-              onClick={() => setPickerTarget('ogImage')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs cursor-pointer"
-            >
-              <ImageIcon className="w-3.5 h-3.5" />
-              <span>{locale === 'fa' ? 'تصویر Open Graph' : 'OG Image'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setPickerTarget('faviconUrl')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs cursor-pointer"
-            >
-              <ImageIcon className="w-3.5 h-3.5" />
-              <span>Favicon</span>
-            </button>
-          </div>
+        <label className="text-xs space-y-1 block max-w-md">
+          <span className="text-slate-500">Canonical URL</span>
+          <input
+            type="url"
+            dir="ltr"
+            value={seo.canonicalUrl}
+            onChange={(e) => updateSeo({ canonicalUrl: e.target.value })}
+            className="mok-admin-input font-mono-tabular"
+          />
+        </label>
+
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <ImageReplaceControl
+            label={locale === 'fa' ? 'تصویر Open Graph' : 'Open Graph Image'}
+            value={seo.ogImage}
+            folder="branding"
+            locale={locale}
+            media={draft.media}
+            onChange={(url) => updateSeo({ ogImage: url })}
+            onServerMediaUploaded={onServerMediaUploaded}
+            onUploadLibraryFiles={onUploadMedia}
+          />
+          <ImageReplaceControl
+            label="Favicon"
+            value={seo.faviconUrl}
+            folder="branding"
+            locale={locale}
+            media={draft.media}
+            objectContain
+            onChange={(url) => updateSeo({ faviconUrl: url })}
+            onServerMediaUploaded={onServerMediaUploaded}
+            onUploadLibraryFiles={onUploadMedia}
+          />
         </div>
 
         <div className="flex flex-wrap gap-6">
@@ -112,11 +372,11 @@ export function SeoSettingsModule({
             rows={5}
             value={seo.robotsTxt}
             onChange={(e) => updateSeo({ robotsTxt: e.target.value })}
-            className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent font-mono-tabular text-xs"
+            className="mok-admin-input font-mono-tabular text-xs"
           />
         </label>
 
-        <div className="flex items-center gap-4 text-xs text-[#B88E38]">
+        <div className="flex items-center gap-4 text-xs text-[#7138F5] dark:text-[#BCA4FF]">
           <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="underline">
             /sitemap.xml
           </a>
@@ -125,17 +385,6 @@ export function SeoSettingsModule({
           </a>
         </div>
       </div>
-
-      <MediaPickerModal
-        open={Boolean(pickerTarget)}
-        media={draft.media}
-        locale={locale}
-        onClose={() => setPickerTarget(null)}
-        onUploadFiles={onUploadMedia}
-        onSelect={(item) => {
-          if (pickerTarget) updateSeo({ [pickerTarget]: item.url });
-        }}
-      />
     </div>
   );
 }
@@ -259,7 +508,7 @@ export function UsersManagerModule({
       </div>
 
       {isSuperAdmin && (
-        <form onSubmit={handleAdd} className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+        <form onSubmit={handleAdd} className="p-5 mok-admin-card grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <label className="sm:col-span-3 text-xs space-y-1 block">
             <span className="text-slate-500">{locale === 'fa' ? 'نام' : 'Name'}</span>
             <input required value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
@@ -280,14 +529,14 @@ export function UsersManagerModule({
               <option value="super_admin">Super Admin</option>
             </select>
           </label>
-          <button type="submit" disabled={creating} className="sm:col-span-2 inline-flex items-center justify-center gap-1 py-2 px-3 rounded-lg bg-[#0B172A] text-white text-xs font-semibold cursor-pointer">
+          <button type="submit" disabled={creating} className="sm:col-span-2 inline-flex items-center justify-center gap-1 py-2 px-3 rounded-lg bg-[#7138F5] hover:bg-[#963BFF] text-white text-xs font-semibold cursor-pointer">
             <Plus className="w-3.5 h-3.5" />
             <span>{locale === 'fa' ? 'افزودن' : 'Add'}</span>
           </button>
         </form>
       )}
 
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-auto">
+      <div className="mok-admin-card overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
@@ -327,11 +576,11 @@ export function UsersManagerModule({
       </div>
 
       {/* Self-service Two-Factor Authentication (TOTP) */}
-      <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+      <div className="p-6 mok-admin-card space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#B88E38]" />
+              <ShieldCheck className="w-4 h-4 text-[#7138F5] dark:text-[#BCA4FF]" />
               <span>{locale === 'fa' ? 'احراز هویت دومرحله‌ای حساب شما (TOTP)' : 'Two-Factor Authentication (TOTP)'}</span>
             </h3>
             <p className="text-xs text-slate-500 mt-1">
@@ -349,7 +598,7 @@ export function UsersManagerModule({
               type="button"
               disabled={totpBusy}
               onClick={handleStartTotp}
-              className="px-4 py-2 rounded-lg bg-[#0B172A] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-lg bg-[#7138F5] hover:bg-[#963BFF] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
             >
               {locale === 'fa' ? 'راه‌اندازی 2FA' : 'Set Up 2FA'}
             </button>
@@ -357,7 +606,7 @@ export function UsersManagerModule({
         </div>
 
         {totpSetup && (
-          <div className="p-4 rounded-lg border border-[#B88E38]/40 bg-slate-50 dark:bg-slate-950/60 flex flex-wrap gap-6 items-start">
+          <div className="p-4 rounded-lg border border-[#7138F5]/40 bg-slate-50 dark:bg-[#05091B]/70 flex flex-wrap gap-6 items-start">
             <img src={totpSetup.qrDataUrl} alt="TOTP QR Code" className="w-44 h-44 rounded-lg bg-white p-2 border border-slate-200" />
             <div className="flex-1 min-w-[240px] space-y-3 text-xs">
               <p className="text-slate-600 dark:text-slate-300 leading-5">
@@ -381,7 +630,7 @@ export function UsersManagerModule({
                   type="button"
                   disabled={totpBusy}
                   onClick={handleEnableTotp}
-                  className="px-4 py-2 rounded-lg bg-[#B88E38] text-[#0B172A] font-semibold cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-[#7138F5] hover:bg-[#963BFF] text-white font-semibold cursor-pointer disabled:opacity-50"
                 >
                   {locale === 'fa' ? 'تایید و فعال‌سازی' : 'Verify & Enable'}
                 </button>
@@ -445,6 +694,7 @@ export function WebsiteSettingsModule({
   locale,
   onUpdateDraft,
   onUploadMedia,
+  onServerMediaUploaded,
   onPayload,
 }: {
   payload: AdminDashboardPayload;
@@ -452,9 +702,9 @@ export function WebsiteSettingsModule({
   locale: Locale;
   onUpdateDraft: (next: CmsState) => void;
   onUploadMedia: (files: File[], folder: string) => Promise<void>;
+  onServerMediaUploaded?: (res: DirectImageReplaceResult) => void;
   onPayload: (p: AdminDashboardPayload) => void;
 }) {
-  const [logoPickerOpen, setLogoPickerOpen] = useState(false);
   const s = draft.settings;
   const update = (patch: Partial<CmsState['settings']>) => {
     onUpdateDraft({ ...draft, settings: { ...s, ...patch } });
@@ -468,7 +718,7 @@ export function WebsiteSettingsModule({
         </h2>
       </div>
 
-      <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-5">
+      <div className="p-6 mok-admin-card space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <label className="text-xs space-y-1 block">
             <span className="text-slate-500">{locale === 'fa' ? 'نام وب‌سایت' : 'Site Name'}</span>
@@ -486,23 +736,31 @@ export function WebsiteSettingsModule({
 
         <LocalizedField label={locale === 'fa' ? 'شعار برند' : 'Tagline'} value={s.tagline} onChange={(next) => update({ tagline: next })} />
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
           <label className="text-xs space-y-1 block">
             <span className="text-slate-500">{locale === 'fa' ? 'زبان پیش‌فرض' : 'Default Language'}</span>
-            <select value={s.defaultLang} onChange={(e) => update({ defaultLang: e.target.value as Locale })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs">
+            <select value={s.defaultLang} onChange={(e) => update({ defaultLang: e.target.value as Locale })} className="mok-admin-input">
               <option value="fa">فارسی (RTL)</option>
               <option value="en">English (LTR)</option>
             </select>
           </label>
           <label className="text-xs space-y-1 block">
             <span className="text-slate-500">{locale === 'fa' ? 'شناسه آنالیتیکس (اختیاری)' : 'Analytics ID (optional)'}</span>
-            <input dir="ltr" value={s.analyticsId} onChange={(e) => update({ analyticsId: e.target.value })} placeholder="G-XXXXXXXXXX" className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-mono-tabular" />
+            <input dir="ltr" value={s.analyticsId} onChange={(e) => update({ analyticsId: e.target.value })} placeholder="G-XXXXXXXXXX" className="mok-admin-input font-mono-tabular" />
           </label>
-          <button type="button" onClick={() => setLogoPickerOpen(true)} className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs cursor-pointer">
-            <ImageIcon className="w-3.5 h-3.5" />
-            <span>{locale === 'fa' ? 'انتخاب لوگوی هدر' : 'Header Logo'}</span>
-          </button>
         </div>
+
+        <ImageReplaceControl
+          label={locale === 'fa' ? 'لوگوی هدر' : 'Header Logo'}
+          value={s.logoUrl}
+          folder="branding"
+          locale={locale}
+          media={draft.media}
+          objectContain
+          onChange={(url) => update({ logoUrl: url })}
+          onServerMediaUploaded={onServerMediaUploaded}
+          onUploadLibraryFiles={onUploadMedia}
+        />
 
         <div className="flex flex-wrap gap-6 pt-2 text-xs">
           <label className="inline-flex items-center gap-2 cursor-pointer">
@@ -521,9 +779,9 @@ export function WebsiteSettingsModule({
       </div>
 
       {/* Contact Submissions Inbox */}
-      <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+      <div className="p-6 mok-admin-card space-y-4">
         <h3 className="text-sm font-semibold flex items-center gap-2">
-          <Mail className="w-4 h-4 text-[#B88E38]" />
+          <Mail className="w-4 h-4 text-[#7138F5] dark:text-[#BCA4FF]" />
           <span>{locale === 'fa' ? 'پیام‌های فرم تماس' : 'Contact Inbox'} ({payload.contacts.length})</span>
         </h3>
         {payload.contacts.length === 0 ? (
@@ -543,14 +801,14 @@ export function WebsiteSettingsModule({
                     <button
                       type="button"
                       onClick={async () => onPayload(await api.markContactRead(msg.id, !msg.read))}
-                      className="text-[#B88E38] cursor-pointer"
+                      className="text-[#7138F5] dark:text-[#BCA4FF] cursor-pointer"
                     >
                       {msg.read ? (locale === 'fa' ? 'خوانده‌نشده' : 'Mark unread') : locale === 'fa' ? 'خوانده شد' : 'Mark read'}
                     </button>
                     <button
                       type="button"
                       onClick={async () => onPayload(await api.deleteContact(msg.id))}
-                      className="text-red-500 cursor-pointer"
+                      className="text-rose-500 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -562,15 +820,6 @@ export function WebsiteSettingsModule({
           </div>
         )}
       </div>
-
-      <MediaPickerModal
-        open={logoPickerOpen}
-        media={draft.media}
-        locale={locale}
-        onClose={() => setLogoPickerOpen(false)}
-        onUploadFiles={onUploadMedia}
-        onSelect={(item) => update({ logoUrl: item.url })}
-      />
     </div>
   );
 }
@@ -645,7 +894,7 @@ export function BackupRestoreModule({
       </div>
 
       {isSuperAdmin && (
-        <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center gap-3">
+        <div className="p-5 mok-admin-card flex flex-wrap items-center gap-3">
           <input
             type="text"
             value={label}
@@ -657,7 +906,7 @@ export function BackupRestoreModule({
             type="button"
             disabled={busy}
             onClick={createBackup}
-            className="px-4 py-2 rounded-lg bg-[#0B172A] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
+            className="px-4 py-2 rounded-lg bg-[#7138F5] hover:bg-[#963BFF] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
           >
             {locale === 'fa' ? 'ایجاد نسخه پشتیبان' : 'Create Backup Snapshot'}
           </button>
@@ -665,7 +914,7 @@ export function BackupRestoreModule({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
+        <div className="p-5 mok-admin-card space-y-3">
           <h3 className="text-sm font-semibold">{locale === 'fa' ? 'پشتیبان‌های ذخیره‌شده' : 'Saved Backups'}</h3>
           {payload.backups.length === 0 ? (
             <p className="text-xs text-slate-500 py-6 text-center">{locale === 'fa' ? 'هنوز پشتیبانی ایجاد نشده است.' : 'No backups created yet.'}</p>
@@ -693,7 +942,7 @@ export function BackupRestoreModule({
                         type="button"
                         disabled={busy}
                         onClick={() => restore(b.id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#B88E38] text-[#0B172A] font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#7138F5] hover:bg-[#963BFF] text-white font-semibold cursor-pointer"
                       >
                         <RotateCcw className="w-3 h-3" />
                         <span>{locale === 'fa' ? 'بازیابی' : 'Restore'}</span>
@@ -706,9 +955,9 @@ export function BackupRestoreModule({
           )}
         </div>
 
-        <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
+        <div className="p-5 mok-admin-card space-y-3">
           <h3 className="text-sm font-semibold flex items-center gap-1.5">
-            <History className="w-4 h-4 text-[#B88E38]" />
+            <History className="w-4 h-4 text-[#7138F5] dark:text-[#BCA4FF]" />
             <span>{locale === 'fa' ? 'تاریخچه انتشار و بازگشت' : 'Published Version History'}</span>
           </h3>
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -725,7 +974,7 @@ export function BackupRestoreModule({
                     type="button"
                     disabled={busy}
                     onClick={() => rollback(snap.id)}
-                    className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:border-[#B88E38] cursor-pointer"
+                    className="px-3 py-1.5 rounded border border-slate-200 dark:border-[#BCA4FF]/25 hover:border-[#7138F5] cursor-pointer"
                   >
                     {locale === 'fa' ? 'بازگشت' : 'Rollback'}
                   </button>
@@ -757,7 +1006,7 @@ export function ActivityLogsModule({
         </p>
       </div>
 
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-auto">
+      <div className="mok-admin-card overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">

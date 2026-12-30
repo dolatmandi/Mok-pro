@@ -90,6 +90,28 @@ export interface FeatureCardData {
   title: LocalizedText;
   description: LocalizedText;
   meta?: LocalizedText;
+  href?: string;
+  imageUrl?: string;
+}
+
+export type QuickAccessIconName =
+  | 'users'
+  | 'calendar'
+  | 'graduation'
+  | 'video'
+  | 'award'
+  | 'music'
+  | 'book'
+  | 'download'
+  | 'sparkles'
+  | 'compass';
+
+export interface QuickAccessItem {
+  id: string;
+  label: LocalizedText;
+  href: string;
+  icon: QuickAccessIconName;
+  hidden?: boolean;
 }
 
 export interface PageSection {
@@ -98,6 +120,10 @@ export interface PageSection {
   title: LocalizedText;
   subtitle: LocalizedText;
   body?: LocalizedText;
+  heroEnglishSubtitle?: string;
+  heroSlogan?: LocalizedText;
+  heroLogoUrl?: string;
+  quickAccessItems?: QuickAccessItem[];
   ctaLabel?: LocalizedText;
   ctaUrl?: string;
   secondaryCtaLabel?: LocalizedText;
@@ -109,6 +135,8 @@ export interface PageSection {
   bgImage?: string;
   bgVideoUrl?: string;
   foregroundImage?: string;
+  imagePosition?: string;
+  imageAspect?: string;
   paddingY: number;
   hidden: boolean;
   order: number;
@@ -169,8 +197,37 @@ export interface SocialLink {
   url: string;
 }
 
+export interface FooterLinkGroup {
+  id: string;
+  title: LocalizedText;
+  links: {
+    id: string;
+    label: LocalizedText;
+    href: string;
+    isExternal?: boolean;
+  }[];
+}
+
+export interface ContactInfo {
+  primaryPhone: string;
+  secondaryPhone: string;
+  supportPhone: string;
+  whatsappNumber: string;
+  primaryEmail: string;
+  supportEmail: string;
+  address: LocalizedText;
+  postalCode: string;
+  cityProvince: LocalizedText;
+  googleMapsUrl: string;
+  telegramUrl: string;
+  instagramUrl: string;
+  youtubeUrl: string;
+}
+
 export interface FooterConfig {
   logoUrl: string;
+  secondaryLogoUrl?: string;
+  bgImage?: string;
   brandTitle: string;
   description: LocalizedText;
   copyright: LocalizedText;
@@ -180,14 +237,22 @@ export interface FooterConfig {
   bgColor: string;
   textColor: string;
   socialLinks: SocialLink[];
+  linkGroups?: FooterLinkGroup[];
 }
 
 export interface StaticPage {
-  slug: 'home' | 'download' | 'about' | 'contact' | 'terms' | 'privacy';
+  slug: string;
   title: LocalizedText;
   subtitle: LocalizedText;
   metaDescription: LocalizedText;
+  seoTitle?: LocalizedText;
+  keywords?: LocalizedText;
   heroImage?: string;
+  imagePosition?: string;
+  layout?: 'default' | 'wide' | 'split';
+  published?: boolean;
+  isCustom?: boolean;
+  order?: number;
   blocks: RichBlock[];
   updatedAt: string;
 }
@@ -203,7 +268,12 @@ export interface MediaItem {
   folder: 'general' | 'hero' | 'app' | 'videos' | 'news' | 'branding' | 'documents' | 'audio';
   url: string;
   alt: LocalizedText;
+  caption?: LocalizedText;
   description: LocalizedText;
+  aspectRatio?: string;
+  objectPosition?: string;
+  version?: number;
+  updatedAt?: string;
   createdAt: string;
   isBuiltIn?: boolean;
 }
@@ -286,9 +356,12 @@ export interface SeoSettings {
 export interface SiteSettings {
   siteName: string;
   tagline: LocalizedText;
+  shortDescription?: LocalizedText;
+  fullDescription?: LocalizedText;
   domain: string;
   defaultLang: Locale;
   logoUrl: string;
+  altLogoUrl?: string;
   allowPreviousApks: boolean;
   maintenanceMode: boolean;
   analyticsId: string;
@@ -297,6 +370,7 @@ export interface SiteSettings {
   appPackageName: string;
   supportEmail: string;
   supportHours: LocalizedText;
+  contactInfo?: ContactInfo;
   announcementBanner?: AnnouncementBanner;
 }
 

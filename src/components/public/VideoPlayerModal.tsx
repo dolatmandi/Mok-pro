@@ -84,11 +84,14 @@ export function VideoPlayerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+      className="mok-modal-backdrop fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl rounded-xl overflow-hidden border shadow-2xl my-auto"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t(video.title, locale)}
+        className="mok-modal-panel w-full max-w-4xl rounded-2xl overflow-hidden border my-auto"
         style={{ backgroundColor: '#0B172A', borderColor: 'rgba(255,255,255,0.14)', color: '#F8FAFC' }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -195,8 +198,8 @@ export function VideoPlayerModal({
                   key={s}
                   type="button"
                   onClick={() => setSpeed(s)}
-                  className={`px-2 py-1 rounded cursor-pointer tabular-nums ${
-                    speed === s ? 'bg-[#C9A24B] text-[#0B172A] font-semibold' : 'opacity-70 hover:bg-white/10'
+                  className={`px-2.5 py-1 rounded-md cursor-pointer tabular-nums transition-colors ${
+                    speed === s ? 'bg-[#C9A24B] text-[#0B172A] font-semibold' : 'opacity-75 hover:bg-white/10 hover:opacity-100'
                   }`}
                 >
                   {s}x
@@ -207,7 +210,7 @@ export function VideoPlayerModal({
         )}
 
         {t(video.description, locale) && (
-          <div className="px-5 py-4 text-sm opacity-80 leading-7 border-t border-white/10">
+          <div className="px-5 py-4 text-sm opacity-80 mok-body border-t border-white/10">
             {t(video.description, locale)}
           </div>
         )}
@@ -223,7 +226,7 @@ export function VideoPlayerModal({
                   key={rv.id}
                   type="button"
                   onClick={() => onSelectVideo(rv)}
-                  className="flex items-center gap-2.5 p-2 rounded-lg border border-white/10 hover:bg-white/5 text-start cursor-pointer"
+                  className="flex items-center gap-2.5 p-2 rounded-lg border border-white/10 hover:bg-white/5 hover:border-white/20 transition-colors text-start cursor-pointer"
                 >
                   <div className="relative w-16 h-10 rounded overflow-hidden shrink-0 bg-slate-900">
                     <SafeImage

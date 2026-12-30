@@ -7,6 +7,7 @@ import { HomeSections } from './components/public/HomeSections';
 import {
   AboutPage,
   ContactPage,
+  CustomPageView,
   DownloadPage,
   FaqPage,
   LegalPage,
@@ -198,14 +199,24 @@ export default function App() {
 
   if (loadError) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 text-center bg-[#0B172A] text-white">
-        <div className="space-y-4 max-w-md">
-          <h1 className="text-xl font-bold">MOK</h1>
-          <p className="text-sm opacity-80">{loadError}</p>
+      <div className="min-h-screen flex items-center justify-center p-6 bg-[#05091B] text-[#F8F7FF]">
+        <div
+          className="space-y-5 max-w-md w-full text-center p-8 rounded-2xl border"
+          style={{
+            backgroundColor: 'rgba(11,18,48,0.85)',
+            borderColor: 'rgba(188,164,255,0.18)',
+            boxShadow: '0 24px 60px rgba(2,4,16,0.65)',
+          }}
+        >
+          <p className="text-xs font-semibold tracking-widest uppercase text-[#BCA4FF]">MOKPRO</p>
+          <h1 className="text-xl font-bold mok-headline">
+            {locale === 'fa' ? 'خطا در بارگذاری اطلاعات' : 'Unable to load website'}
+          </h1>
+          <p className="text-sm text-[#AAAAC4] leading-relaxed">{loadError}</p>
           <button
             type="button"
             onClick={loadPublicSite}
-            className="px-5 py-2.5 rounded-lg bg-[#C9A24B] text-[#0B172A] text-sm font-semibold cursor-pointer"
+            className="mok-btn-accent h-11 px-6 text-sm"
           >
             {locale === 'fa' ? 'تلاش مجدد' : 'Retry'}
           </button>
@@ -216,8 +227,33 @@ export default function App() {
 
   if (!effectiveState) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F7F8FA] text-[#0B172A] text-sm">
-        {locale === 'fa' ? 'در حال بارگذاری...' : 'Loading MOK...'}
+      <div
+        className="min-h-screen bg-[#05091B] text-[#F8F7FF] flex flex-col"
+        aria-busy="true"
+        aria-live="polite"
+      >
+        <div className="h-16 border-b border-[#BCA4FF]/15 bg-[#05091B]/95 px-4 sm:px-6 lg:px-8 flex items-center justify-between max-w-7xl mx-auto w-full">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-[#0E173B] animate-pulse" />
+            <div className="w-24 h-3.5 rounded bg-[#0E173B] animate-pulse" />
+          </div>
+          <div className="hidden md:flex items-center gap-5">
+            <div className="w-12 h-3 rounded bg-[#0E173B] animate-pulse" />
+            <div className="w-14 h-3 rounded bg-[#0E173B] animate-pulse" />
+            <div className="w-12 h-3 rounded bg-[#0E173B] animate-pulse" />
+            <div className="w-16 h-3 rounded bg-[#0E173B] animate-pulse" />
+          </div>
+          <div className="w-28 h-9 rounded-lg bg-[#7138F5]/30 animate-pulse" />
+        </div>
+        <div className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-28 flex flex-col items-center space-y-6">
+          <div className="w-24 h-24 rounded-2xl bg-[#0E173B] animate-pulse" />
+          <div className="w-64 h-12 rounded-lg bg-[#0E173B] animate-pulse" />
+          <div className="w-96 max-w-full h-5 rounded bg-[#0E173B]/80 animate-pulse" />
+          <div className="flex gap-3 pt-2">
+            <div className="w-36 h-11 rounded-lg bg-[#7138F5]/35 animate-pulse" />
+            <div className="w-36 h-11 rounded-lg bg-[#0E173B] animate-pulse" />
+          </div>
+        </div>
       </div>
     );
   }
@@ -277,6 +313,25 @@ export default function App() {
     if (currentPath === '/privacy') {
       return <LegalPage state={effectiveState} locale={locale} slug="privacy" onNavigate={navigate} />;
     }
+
+    // Dynamic CMS Custom Pages (e.g., /organizations, /events, /education, /artists, /:slug)
+    const normalizedSlug = decodeURIComponent(
+      currentPath.replace(/^\/pages\//, '/').replace(/^\//, '').replace(/\/$/, '')
+    );
+    const dynamicPage = effectiveState.pages.find(
+      (p) => p.slug === normalizedSlug && p.slug !== 'home' && p.published !== false
+    );
+    if (dynamicPage) {
+      return (
+        <CustomPageView
+          state={effectiveState}
+          locale={locale}
+          page={dynamicPage}
+          onNavigate={navigate}
+        />
+      );
+    }
+
     return (
       <NotFoundPage
         locale={locale}
@@ -298,8 +353,8 @@ export default function App() {
       <SeoHead state={effectiveState} locale={locale} currentPath={currentPath} />
       {previewDraft && (
         <div
-          className="px-4 py-1.5 text-xs flex items-center justify-center gap-2 border-b bg-[#091221] text-slate-200"
-          style={{ borderColor: 'rgba(201,162,75,0.28)' }}
+          className="px-4 py-1.5 text-xs flex items-center justify-center gap-2 border-b bg-[#040716] text-[#F8F7FF]"
+          style={{ borderColor: 'rgba(113,56,245,0.38)' }}
         >
           {(['desktop', 'tablet', 'mobile'] as const).map((dev) => (
             <button
@@ -307,7 +362,7 @@ export default function App() {
               type="button"
               onClick={() => setPreviewDevice(dev)}
               className={`px-2.5 py-1 rounded cursor-pointer capitalize ${
-                previewDevice === dev ? 'bg-[#C9A24B] text-[#0B172A] font-semibold' : 'opacity-70 hover:opacity-100'
+                previewDevice === dev ? 'bg-[#7138F5] text-white font-semibold' : 'opacity-70 hover:opacity-100'
               }`}
             >
               {dev}
@@ -315,7 +370,7 @@ export default function App() {
           ))}
         </div>
       )}
-      <div className={previewWidthClass} style={previewWidthClass ? { borderColor: '#334155' } : undefined}>
+      <div className={previewWidthClass} style={previewWidthClass ? { borderColor: 'rgba(188,164,255,0.2)' } : undefined}>
         <PublicShell
           state={effectiveState}
           locale={locale}

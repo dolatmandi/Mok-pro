@@ -150,18 +150,60 @@ export const api = {
       body: fd,
     });
   },
-  replaceMedia: (id: string, file: File) => {
+  replaceMedia: (id: string, file: File, syncPublished = true) => {
     const fd = new FormData();
     fd.append('file', file);
-    return requestJson<AdminDashboardPayload>(`/api/admin/media/${encodeURIComponent(id)}/replace`, {
+    fd.append('syncPublished', String(syncPublished));
+    return requestJson<
+      AdminDashboardPayload & {
+        replaced: { id: string; url: string; originalName: string; version?: number };
+        oldUrl: string;
+        newUrl: string;
+        replacedCount: number;
+        syncedPublished: boolean;
+      }
+    >(`/api/admin/media/${encodeURIComponent(id)}/replace`, {
+      method: 'POST',
+      body: fd,
+    });
+  },
+  directReplaceImage: (params: {
+    file: File;
+    folder?: string;
+    oldUrl?: string;
+    replaceAllRefs?: boolean;
+    syncPublished?: boolean;
+    altFa?: string;
+    altEn?: string;
+  }) => {
+    const fd = new FormData();
+    fd.append('file', params.file);
+    fd.append('folder', params.folder || 'general');
+    if (params.oldUrl) fd.append('oldUrl', params.oldUrl);
+    fd.append('replaceAllRefs', String(Boolean(params.replaceAllRefs)));
+    fd.append('syncPublished', String(params.syncPublished !== false));
+    if (params.altFa) fd.append('altFa', params.altFa);
+    if (params.altEn) fd.append('altEn', params.altEn);
+    return requestJson<
+      AdminDashboardPayload & {
+        item: { id: string; url: string; originalName: string };
+        url: string;
+        oldUrl: string;
+        replacedCount: number;
+        syncedPublished: boolean;
+      }
+    >('/api/admin/media/direct-upload-replace', {
       method: 'POST',
       body: fd,
     });
   },
   deleteMedia: (id: string) =>
-    requestJson<AdminDashboardPayload>(`/api/admin/media/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    }),
+    requestJson<AdminDashboardPayload & { keptFileForLiveSite?: boolean }>(
+      `/api/admin/media/${encodeURIComponent(id)}`,
+      {
+        method: 'DELETE',
+      }
+    ),
 
   // Video
   uploadVideo: (file: File) => {

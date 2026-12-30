@@ -284,7 +284,7 @@ export function AdminAiAssistant({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-5 p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+        <div className="lg:col-span-5 p-5 mok-admin-card space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="block space-y-1 text-xs">
               <span className="text-slate-500">{locale === 'fa' ? 'نوع کار' : 'Task'}</span>
@@ -375,7 +375,7 @@ export function AdminAiAssistant({
           )}
         </div>
 
-        <div className="lg:col-span-7 p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+        <div className="lg:col-span-7 p-5 mok-admin-card space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
             <h3 className="text-sm font-semibold">
               {locale === 'fa' ? 'پیشنهاد تولیدشده' : 'Generated Proposal'}

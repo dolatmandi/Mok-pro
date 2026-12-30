@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  AlertCircle,
   ArrowDown,
   ArrowUp,
   Check,
@@ -9,6 +10,7 @@ import {
   FileAudio,
   FileText,
   Image as ImageIcon,
+  Loader2,
   Play,
   Plus,
   RefreshCw,
@@ -16,6 +18,7 @@ import {
   Star,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import type {
   AdminDashboardPayload,
@@ -49,6 +52,24 @@ export function MediaLibraryModule({
   const [uploading, setUploading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [replaceFile, setReplaceFile] = useState<File | null>(null);
+  const [replacePreviewUrl, setReplacePreviewUrl] = useState('');
+  const [replaceSyncLive, setReplaceSyncLive] = useState(true);
+  const [replacing, setReplacing] = useState(false);
+  const [replaceError, setReplaceError] = useState('');
+
+  React.useEffect(() => {
+    return () => {
+      if (replacePreviewUrl) URL.revokeObjectURL(replacePreviewUrl);
+    };
+  }, [replacePreviewUrl]);
+
+  const clearPendingReplace = () => {
+    if (replacePreviewUrl) URL.revokeObjectURL(replacePreviewUrl);
+    setReplacePreviewUrl('');
+    setReplaceFile(null);
+    setReplaceError('');
+  };
 
   const folders = ['all', 'hero', 'app', 'videos', 'news', 'branding', 'audio', 'documents', 'general'];
   const filtered = draft.media.filter((m) => {
@@ -87,13 +108,25 @@ export function MediaLibraryModule({
     }
   };
 
-  const handleReplace = async (id: string, file: File) => {
+  const handleConfirmReplace = async (id: string) => {
+    if (!replaceFile) return;
+    setReplacing(true);
+    setReplaceError('');
     try {
-      const res = await api.replaceMedia(id, file);
+      const res = await api.replaceMedia(id, replaceFile, replaceSyncLive);
       onPayload(res);
-      onNotify(locale === 'fa' ? 'تصویر جایگزین شد.' : 'Image replaced.');
+      clearPendingReplace();
+      onNotify(
+        locale === 'fa'
+          ? `فایل جایگزین شد و ${res.replacedCount} ارجاع در وب‌سایت به‌روزرسانی گردید.`
+          : `File replaced and ${res.replacedCount} reference(s) updated.`
+      );
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Replace failed', true);
+      const msg = err instanceof Error ? err.message : 'Replace failed';
+      setReplaceError(msg);
+      onNotify(msg, true);
+    } finally {
+      setReplacing(false);
     }
   };
 
@@ -101,8 +134,19 @@ export function MediaLibraryModule({
     try {
       const res = await api.deleteMedia(id);
       onPayload(res);
-      if (editingId === id) setEditingId(null);
-      onNotify(locale === 'fa' ? 'تصویر حذف شد.' : 'Image deleted.');
+      if (editingId === id) {
+        setEditingId(null);
+        clearPendingReplace();
+      }
+      onNotify(
+        res.keptFileForLiveSite
+          ? locale === 'fa'
+            ? 'از کتابخانه حذف شد؛ اما چون هنوز در سایت زنده ارجاع دارد، فایل روی سرور نگه داشته شد.'
+            : 'Removed from library. File kept on disk because it is still referenced on the live site.'
+          : locale === 'fa'
+            ? 'فایل با موفقیت حذف شد.'
+            : 'Asset deleted.'
+      );
     } catch (err) {
       onNotify(err instanceof Error ? err.message : 'Delete failed', true);
     }
@@ -116,28 +160,38 @@ export function MediaLibraryModule({
     });
   };
 
+  const stripQ = (u?: string) => (u ? u.split('?')[0] : '');
   const getMediaUsages = (url: string): string[] => {
-    if (!url) return [];
+    const base = stripQ(url);
+    if (!base) return [];
+    const eq = (v?: string) => Boolean(v && stripQ(v) === base);
     const uses: string[] = [];
-    if (draft.settings.logoUrl === url) uses.push(locale === 'fa' ? 'تنظیمات: لوگوی هدر' : 'Settings: Header Logo');
-    if (draft.footer.logoUrl === url) uses.push(locale === 'fa' ? 'فوتر: لوگوی فوتر' : 'Footer: Logo');
-    if (draft.seo.ogImage === url) uses.push('SEO: OG Image');
-    if (draft.seo.faviconUrl === url) uses.push('SEO: Favicon');
+    if (eq(draft.settings.logoUrl)) uses.push(locale === 'fa' ? 'برند: لوگوی اصلی هدر' : 'Brand: Primary Logo');
+    if (eq(draft.settings.altLogoUrl)) uses.push(locale === 'fa' ? 'برند: لوگوی دوم' : 'Brand: Alternate Logo');
+    if (eq(draft.footer.logoUrl)) uses.push(locale === 'fa' ? 'فوتر: لوگوی اصلی' : 'Footer: Logo');
+    if (eq(draft.footer.secondaryLogoUrl)) uses.push(locale === 'fa' ? 'فوتر: لوگوی دوم' : 'Footer: Secondary Logo');
+    if (eq(draft.footer.bgImage)) uses.push(locale === 'fa' ? 'فوتر: تصویر پس‌زمینه' : 'Footer: Background');
+    if (eq(draft.seo.ogImage)) uses.push('SEO: OG Image');
+    if (eq(draft.seo.faviconUrl)) uses.push('SEO: Favicon');
     for (const sec of draft.homeSections) {
-      if (sec.bgImage === url) uses.push(`${locale === 'fa' ? 'بخش' : 'Section'}: ${t(sec.title, locale)} (bg)`);
-      if (sec.foregroundImage === url) uses.push(`${locale === 'fa' ? 'بخش' : 'Section'}: ${t(sec.title, locale)} (image)`);
+      if (eq(sec.bgImage)) uses.push(`${locale === 'fa' ? 'بخش' : 'Section'}: ${t(sec.title, locale)} (bg)`);
+      if (eq(sec.foregroundImage)) uses.push(`${locale === 'fa' ? 'بخش' : 'Section'}: ${t(sec.title, locale)} (image)`);
+      if (eq(sec.heroLogoUrl)) uses.push(`${locale === 'fa' ? 'بخش هیرو: لوگو' : 'Hero Logo'}`);
+      if (sec.items?.some((it) => eq(it.imageUrl))) {
+        uses.push(`${locale === 'fa' ? 'کارت بخش' : 'Section Card'}: ${t(sec.title, locale)}`);
+      }
     }
     for (const p of draft.pages) {
-      if (p.heroImage === url) uses.push(`${locale === 'fa' ? 'صفحه' : 'Page'}: ${p.slug}`);
-      if (p.blocks.some((b) => b.imageUrl === url)) uses.push(`${locale === 'fa' ? 'محتوای صفحه' : 'Page Block'}: ${p.slug}`);
+      if (eq(p.heroImage)) uses.push(`${locale === 'fa' ? 'صفحه' : 'Page'}: /${p.slug}`);
+      if (p.blocks.some((b) => eq(b.imageUrl))) uses.push(`${locale === 'fa' ? 'محتوای صفحه' : 'Page Block'}: /${p.slug}`);
     }
     for (const n of draft.news) {
-      if (n.featuredImage === url || n.blocks.some((b) => b.imageUrl === url)) {
+      if (eq(n.featuredImage) || n.blocks.some((b) => eq(b.imageUrl))) {
         uses.push(`${locale === 'fa' ? 'خبر' : 'News'}: ${t(n.title, locale)}`);
       }
     }
     for (const v of draft.videos) {
-      if (v.thumbnailUrl === url) uses.push(`${locale === 'fa' ? 'کاور ویدیو' : 'Video Cover'}: ${t(v.title, locale)}`);
+      if (eq(v.thumbnailUrl)) uses.push(`${locale === 'fa' ? 'کاور ویدیو' : 'Video Cover'}: ${t(v.title, locale)}`);
     }
     return uses;
   };
@@ -172,7 +226,7 @@ export function MediaLibraryModule({
             <option value="audio">audio</option>
             <option value="documents">documents</option>
           </select>
-          <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-[#B88E38] text-[#0B172A] cursor-pointer">
+          <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-[#7138F5] hover:bg-[#963BFF] text-white cursor-pointer transition-colors">
             <Plus className="w-4 h-4" />
             <span>{uploading ? (locale === 'fa' ? 'در حال آپلود...' : 'Uploading...') : locale === 'fa' ? 'آپلود فایل' : 'Upload Media'}</span>
             <input
@@ -286,20 +340,31 @@ export function MediaLibraryModule({
       </div>
 
       {editing && (
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
-            <h3 className="text-sm font-semibold truncate">{editing.originalName}</h3>
+        <div className="p-6 mok-admin-card space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-[#BCA4FF]/15 pb-3">
+            <div>
+              <h3 className="text-sm font-semibold truncate">{editing.originalName}</h3>
+              <p className="text-[11px] text-slate-500 tabular-nums">
+                {editing.folder} · {formatBytes(editing.size)} · v{editing.version || 1}
+              </p>
+            </div>
             <div className="flex items-center gap-2">
-              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#7138F5] hover:bg-[#963BFF] text-white text-xs font-semibold cursor-pointer transition-colors">
                 <RefreshCw className="w-3.5 h-3.5" />
-                <span>{locale === 'fa' ? 'جایگزینی' : 'Replace'}</span>
+                <span>{locale === 'fa' ? 'جایگزینی فایل' : 'Replace File'}</span>
                 <input
                   type="file"
                   accept=".jpg,.jpeg,.png,.webp,.svg,.mp3,.wav,.ogg,.pdf"
                   className="hidden"
                   onChange={(e) => {
                     const f = e.target.files?.[0];
-                    if (f) handleReplace(editing.id, f);
+                    if (f) {
+                      clearPendingReplace();
+                      setReplaceFile(f);
+                      if (f.type.startsWith('image/')) {
+                        setReplacePreviewUrl(URL.createObjectURL(f));
+                      }
+                    }
                     e.target.value = '';
                   }}
                 />
@@ -307,13 +372,78 @@ export function MediaLibraryModule({
               <button
                 type="button"
                 onClick={() => handleDelete(editing.id)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-red-600 border border-red-200 dark:border-red-900 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-rose-500 border border-rose-300/60 dark:border-rose-500/35 hover:bg-rose-500/10 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>{locale === 'fa' ? 'حذف' : 'Delete'}</span>
               </button>
             </div>
           </div>
+
+          {replaceFile && (
+            <div className="rounded-xl border border-[#7138F5]/45 bg-[#7138F5]/10 p-4 space-y-3">
+              <div className="flex flex-wrap items-center gap-3">
+                {replacePreviewUrl && (
+                  <img
+                    src={replacePreviewUrl}
+                    alt="Replacement preview"
+                    className="w-24 h-16 object-cover rounded-lg border border-[#BCA4FF]/30 bg-[#05091B]"
+                  />
+                )}
+                <div className="flex-1 min-w-[180px] space-y-1">
+                  <p className="text-xs font-semibold">
+                    {locale === 'fa'
+                      ? 'پیش‌نمایش جایگزینی — پس از تایید، تمام ارجاعات سایت به‌روزرسانی می‌شوند.'
+                      : 'Replacement preview — confirming updates every reference across the site.'}
+                  </p>
+                  <p dir="ltr" className="text-[11px] opacity-75 truncate">
+                    {replaceFile.name} ({formatBytes(replaceFile.size)})
+                  </p>
+                  <label className="inline-flex items-center gap-1.5 text-[11px] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={replaceSyncLive}
+                      onChange={(e) => setReplaceSyncLive(e.target.checked)}
+                    />
+                    <span>{locale === 'fa' ? 'انتشار فوری در سایت زنده' : 'Publish replacement live immediately'}</span>
+                  </label>
+                </div>
+              </div>
+              {replaceError && (
+                <div role="alert" className="flex items-center gap-2 text-xs text-rose-600 dark:text-rose-200">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{replaceError}</span>
+                </div>
+              )}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={replacing}
+                  onClick={() => handleConfirmReplace(editing.id)}
+                  className="inline-flex items-center gap-1.5 h-8 px-4 rounded-lg text-xs font-semibold bg-[#7138F5] text-white hover:bg-[#963BFF] cursor-pointer disabled:opacity-60"
+                >
+                  {replacing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                  <span>
+                    {replacing
+                      ? locale === 'fa' ? 'در حال جایگزینی...' : 'Replacing...'
+                      : replaceError
+                        ? locale === 'fa' ? 'تلاش مجدد' : 'Retry'
+                        : locale === 'fa' ? 'تایید جایگزینی' : 'Confirm Replace'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  disabled={replacing}
+                  onClick={clearPendingReplace}
+                  className="inline-flex items-center gap-1 h-8 px-3 rounded-lg text-xs border border-slate-300 dark:border-[#BCA4FF]/25 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>{locale === 'fa' ? 'انصراف' : 'Cancel'}</span>
+                </button>
+              </div>
+            </div>
+          )}
+
           <p className="text-[11px] font-mono-tabular text-slate-500 break-all">URL: {editing.url}</p>
           {editing.fileType === 'audio' && (
             <audio controls src={editing.url} className="w-full" />
@@ -323,7 +453,7 @@ export function MediaLibraryModule({
               href={editing.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-[#B88E38] underline"
+              className="inline-flex items-center gap-1.5 text-xs text-[#7138F5] dark:text-[#BCA4FF] underline"
             >
               <Download className="w-3.5 h-3.5" />
               <span>{locale === 'fa' ? 'دریافت سند PDF' : 'Download PDF Document'}</span>
@@ -335,12 +465,47 @@ export function MediaLibraryModule({
             onChange={(next) => updateMediaMeta(editing.id, { alt: next })}
           />
           <LocalizedField
+            label={locale === 'fa' ? 'کپشن (Caption)' : 'Caption'}
+            value={editing.caption || { fa: '', en: '' }}
+            onChange={(next) => updateMediaMeta(editing.id, { caption: next })}
+          />
+          <LocalizedField
             label={locale === 'fa' ? 'توضیحات' : 'Description'}
             value={editing.description}
             multiline
             rows={2}
             onChange={(next) => updateMediaMeta(editing.id, { description: next })}
           />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="text-xs space-y-1 block">
+              <span className="text-slate-500">{locale === 'fa' ? 'نسبت تصویر پیش‌فرض' : 'Default Aspect Ratio'}</span>
+              <select
+                value={editing.aspectRatio || 'auto'}
+                onChange={(e) => updateMediaMeta(editing.id, { aspectRatio: e.target.value })}
+                className="mok-admin-input"
+              >
+                <option value="auto">Auto</option>
+                <option value="16/9">16:9 (Widescreen)</option>
+                <option value="4/3">4:3 (Standard)</option>
+                <option value="1/1">1:1 (Square)</option>
+                <option value="3/4">3:4 (Portrait)</option>
+              </select>
+            </label>
+            <label className="text-xs space-y-1 block">
+              <span className="text-slate-500">{locale === 'fa' ? 'موقعیت کادر (Object Position)' : 'Crop Position'}</span>
+              <select
+                value={editing.objectPosition || 'center'}
+                onChange={(e) => updateMediaMeta(editing.id, { objectPosition: e.target.value })}
+                className="mok-admin-input"
+              >
+                <option value="center">Center</option>
+                <option value="top">Top</option>
+                <option value="bottom">Bottom</option>
+                <option value="left">Left</option>
+                <option value="right">Right</option>
+              </select>
+            </label>
+          </div>
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
             <h4 className="text-xs font-semibold">
               {locale === 'fa' ? 'ردیاب محل استفاده در سایت' : 'Media Usage Tracker'} ({editingUsages.length})
@@ -455,7 +620,7 @@ export function VideoManagerModule({
         <button
           type="button"
           onClick={addVideo}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-[#B88E38] text-[#0B172A] cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-[#7138F5] text-white hover:bg-[#963BFF] cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>{locale === 'fa' ? 'افزودن ویدیو' : 'Add Video'}</span>
@@ -468,8 +633,8 @@ export function VideoManagerModule({
             <div
               key={v.id}
               onClick={() => setSelectedId(v.id)}
-              className={`p-3 rounded-xl border bg-white dark:bg-slate-900 flex items-center gap-3 cursor-pointer ${
-                selectedId === v.id ? 'border-[#B88E38]' : 'border-slate-200 dark:border-slate-800'
+              className={`p-3 rounded-xl border bg-white dark:bg-[#0B1230] flex items-center gap-3 cursor-pointer ${
+                selectedId === v.id ? 'border-[#7138F5]' : 'border-slate-200 dark:border-[#BCA4FF]/15'
               }`}
             >
               <SafeImage src={v.thumbnailUrl} alt={t(v.title, locale)} className="w-20 h-14 object-cover rounded-lg shrink-0" />
@@ -479,7 +644,7 @@ export function VideoManagerModule({
                   <span>
                     {v.status === 'published' ? (locale === 'fa' ? 'منتشرشده' : 'Published') : locale === 'fa' ? 'پیش‌نویس' : 'Draft'} · {v.duration}
                   </span>
-                  {v.featured && <Star className="w-3 h-3 text-[#B88E38] fill-current" />}
+                  {v.featured && <Star className="w-3 h-3 text-[#7138F5] dark:text-[#BCA4FF] fill-current" />}
                   <span className="inline-flex items-center gap-0.5 font-mono-tabular">
                     · <Eye className="w-3 h-3" /> {formatNumber(v.viewCount || 0, locale)}
                   </span>
@@ -497,7 +662,7 @@ export function VideoManagerModule({
           ))}
         </div>
 
-        <div className="lg:col-span-7 p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+        <div className="lg:col-span-7 p-6 mok-admin-card space-y-4">
           {!selected ? (
             <p className="text-sm text-slate-500 text-center py-10">
               {locale === 'fa' ? 'یک ویدیو را انتخاب کنید.' : 'Select a video to edit.'}
@@ -660,7 +825,7 @@ export function VideoManagerModule({
                         ? 'فایل MP4 یا WebM را بارگذاری کنید (حداکثر ۲۵۰ مگابایت).'
                         : 'Upload an MP4 or WebM video file (max 250 MB).'}
                   </p>
-                  <label className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#0B172A] text-white cursor-pointer">
+                  <label className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#7138F5] hover:bg-[#963BFF] text-white cursor-pointer">
                     <Upload className="w-3.5 h-3.5" />
                     <span>{uploadingVideo ? (locale === 'fa' ? 'در حال آپلود...' : 'Uploading...') : locale === 'fa' ? 'انتخاب فایل ویدیو' : 'Upload Video File'}</span>
                     <input
@@ -857,7 +1022,7 @@ export function ApkManagerModule({
         <button
           type="button"
           onClick={() => setShowUploadForm((v) => !v)}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-[#B88E38] text-[#0B172A] cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-[#7138F5] text-white hover:bg-[#963BFF] cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>{locale === 'fa' ? 'آپلود نسخه جدید APK' : 'Upload APK'}</span>
@@ -867,7 +1032,7 @@ export function ApkManagerModule({
       {showUploadForm && (
         <form
           onSubmit={handleUploadSubmit}
-          className="p-6 rounded-xl border border-[#B88E38]/50 bg-white dark:bg-slate-900 space-y-4"
+          className="p-6 rounded-xl border border-[#7138F5]/45 bg-white dark:bg-[#0B1230] space-y-4"
         >
           <h3 className="text-sm font-semibold">
             {locale === 'fa' ? 'بارگذاری فایل رسمی اندروید (.apk)' : 'Upload Official Android Package (.apk)'}
@@ -959,7 +1124,7 @@ export function ApkManagerModule({
             <button
               type="submit"
               disabled={uploading}
-              className="px-5 py-2.5 rounded-lg text-xs font-semibold bg-[#0B172A] text-white cursor-pointer disabled:opacity-60"
+              className="px-5 py-2.5 rounded-lg text-xs font-semibold bg-[#7138F5] hover:bg-[#963BFF] text-white cursor-pointer disabled:opacity-60"
             >
               {uploading ? (locale === 'fa' ? 'در حال بارگذاری...' : 'Uploading...') : locale === 'fa' ? 'ثبت و بارگذاری APK' : 'Save & Upload APK'}
             </button>
@@ -978,7 +1143,7 @@ export function ApkManagerModule({
         {draft.apks.map((apk) => (
           <div
             key={apk.id}
-            className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3"
+            className="p-5 mok-admin-card space-y-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1">
@@ -988,7 +1153,7 @@ export function ApkManagerModule({
                   <span className="text-xs text-slate-500">· {apk.minAndroid}</span>
                   <span className="text-xs text-slate-500">· {apk.fileSize}</span>
                   {apk.isRecommended && (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#9A7225]">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#7138F5] dark:text-[#BCA4FF]">
                       <Star className="w-3.5 h-3.5 fill-current" />
                       {locale === 'fa' ? 'پیشنهادی' : 'Recommended'}
                     </span>
@@ -1044,7 +1209,7 @@ export function ApkManagerModule({
                     </button>
                     <a
                       href={`/api/apk/${encodeURIComponent(apk.id)}/download`}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0B172A] text-white"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#7138F5] hover:bg-[#963BFF] text-white"
                     >
                       <Download className="w-3 h-3" />
                       <span>{locale === 'fa' ? 'تست دانلود' : 'Download'}</span>

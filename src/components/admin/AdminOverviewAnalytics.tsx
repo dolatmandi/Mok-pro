@@ -91,14 +91,14 @@ export function AdminOverview({
           </h2>
           <p className="text-xs text-slate-500 mt-1">
             {locale === 'fa'
-              ? 'خلاصه آمار وب‌سایت رسمی MOK، نسخه فعال اندروید و آخرین فعالیت‌ها.'
-              : 'Live summary of MOK website traffic, active Android release, and editorial updates.'}
+              ? 'خلاصه آمار وب‌سایت رسمی MOKPRO، نسخه فعال اندروید و آخرین فعالیت‌ها.'
+              : 'Live summary of MOKPRO website traffic, active Android release, and editorial updates.'}
           </p>
         </div>
         <button
           type="button"
           onClick={() => onNavigateTab('builder')}
-          className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0B172A] text-white hover:bg-[#192C4A] cursor-pointer"
+          className="h-9 px-4 rounded-lg text-xs font-semibold bg-[#7138F5] text-white hover:bg-[#963BFF] transition-colors cursor-pointer whitespace-nowrap"
         >
           {locale === 'fa' ? 'ویرایش بصری صفحه اصلی' : 'Open Visual Builder'}
         </button>
@@ -112,20 +112,20 @@ export function AdminOverview({
               key={s.label}
               type="button"
               onClick={() => onNavigateTab(s.tab)}
-              className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-start hover:border-[#B88E38] transition-colors cursor-pointer"
+              className="mok-admin-card p-5 text-start hover:border-[#7138F5] hover:-translate-y-0.5 transition-all cursor-pointer"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-slate-500">{s.label}</span>
-                <Icon className="w-4 h-4 text-[#B88E38]" />
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-slate-500 dark:text-[#AAAAC4]">{s.label}</span>
+                <Icon className="w-4 h-4 text-[#7138F5] dark:text-[#BCA4FF] shrink-0" />
               </div>
-              <p className="text-2xl font-bold mt-2 font-mono-tabular">{s.value}</p>
+              <p className="text-2xl font-bold mt-2.5 font-mono-tabular">{s.value}</p>
             </button>
           );
         })}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+        <div className="mok-admin-card lg:col-span-7 p-5 space-y-4">
           <h3 className="text-sm font-semibold">
             {locale === 'fa' ? 'بازدید و دانلود ۱۴ روز اخیر' : 'Visits & Downloads (Last 14 Days)'}
           </h3>
@@ -136,14 +136,14 @@ export function AdminOverview({
                 <XAxis dataKey="date" tick={{ fontSize: 11 }} tickFormatter={(v) => String(v).slice(5)} />
                 <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
                 <Tooltip />
-                <Area type="monotone" dataKey="visits" stroke="#0B172A" fill="#0B172A" fillOpacity={0.14} name="Visits" />
-                <Area type="monotone" dataKey="downloads" stroke="#B88E38" fill="#B88E38" fillOpacity={0.25} name="Downloads" />
+                <Area type="monotone" dataKey="visits" stroke="#BCA4FF" fill="#BCA4FF" fillOpacity={0.14} name="Visits" />
+                <Area type="monotone" dataKey="downloads" stroke="#7138F5" fill="#7138F5" fillOpacity={0.28} name="Downloads" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="lg:col-span-5 p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+        <div className="mok-admin-card lg:col-span-5 p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold">
               {locale === 'fa' ? 'آخرین فعالیت‌های مدیریتی' : 'Recent Admin Activity'}
@@ -151,7 +151,7 @@ export function AdminOverview({
             <button
               type="button"
               onClick={() => onNavigateTab('logs')}
-              className="text-xs text-[#B88E38] cursor-pointer"
+              className="text-xs text-[#7138F5] dark:text-[#BCA4FF] cursor-pointer"
             >
               {locale === 'fa' ? 'مشاهده همه' : 'View all'}
             </button>
@@ -178,7 +178,7 @@ export function AdminOverview({
         </div>
       </div>
 
-      <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+      <div className="mok-admin-card p-5 space-y-4">
         <h3 className="text-sm font-semibold">
           {locale === 'fa' ? 'سلامت سیستم و کارهای در انتظار' : 'System Health & Pending Tasks'}
         </h3>
@@ -186,7 +186,7 @@ export function AdminOverview({
           <button
             type="button"
             onClick={() => onNavigateTab('builder')}
-            className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-2.5 text-start cursor-pointer hover:border-[#B88E38]"
+            className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-2.5 text-start cursor-pointer hover:border-[#7138F5] transition-colors"
           >
             {payload.hasUnpublishedChanges ? (
               <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
@@ -207,7 +207,7 @@ export function AdminOverview({
           <button
             type="button"
             onClick={() => onNavigateTab('settings')}
-            className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-2.5 text-start cursor-pointer hover:border-[#B88E38]"
+            className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-2.5 text-start cursor-pointer hover:border-[#7138F5] transition-colors"
           >
             {unreadContactsCount > 0 ? (
               <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
@@ -222,7 +222,7 @@ export function AdminOverview({
           <button
             type="button"
             onClick={() => onNavigateTab('media')}
-            className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-2.5 text-start cursor-pointer hover:border-[#B88E38]"
+            className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-2.5 text-start cursor-pointer hover:border-[#7138F5] transition-colors"
           >
             {missingAltCount > 0 ? (
               <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
@@ -237,7 +237,7 @@ export function AdminOverview({
           <button
             type="button"
             onClick={() => onNavigateTab('apks')}
-            className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-2.5 text-start cursor-pointer hover:border-[#B88E38]"
+            className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-2.5 text-start cursor-pointer hover:border-[#7138F5] transition-colors"
           >
             {hasRealApk ? (
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -258,9 +258,9 @@ export function AdminOverview({
           <button
             type="button"
             onClick={() => onNavigateTab('marketing')}
-            className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-2.5 text-start cursor-pointer hover:border-[#B88E38]"
+            className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-2.5 text-start cursor-pointer hover:border-[#7138F5] transition-colors"
           >
-            <CheckCircle2 className="w-4 h-4 text-[#B88E38] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#7138F5] dark:text-[#BCA4FF] shrink-0" />
             <span className="font-mono-tabular">
               {formatNumber(subscriberCount, locale)} {locale === 'fa' ? 'مشترک خبرنامه' : 'newsletter subscriber(s)'}
             </span>
@@ -269,7 +269,7 @@ export function AdminOverview({
           <button
             type="button"
             onClick={() => onNavigateTab('ai')}
-            className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-2.5 text-start cursor-pointer hover:border-[#B88E38]"
+            className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-2.5 text-start cursor-pointer hover:border-[#7138F5] transition-colors"
           >
             {payload.aiConfigured ? (
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -289,7 +289,7 @@ export function AdminOverview({
         </div>
       </div>
 
-      <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
+      <div className="mok-admin-card p-5 space-y-3">
         <h3 className="text-sm font-semibold">
           {locale === 'fa' ? 'تفکیک فضای ذخیره‌سازی سرور' : 'Server Storage Breakdown'}
         </h3>
@@ -347,7 +347,7 @@ export function AdminAnalytics({
         </p>
       </div>
 
-      <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+      <div className="mok-admin-card p-5 space-y-4">
         <h3 className="text-sm font-semibold">
           {locale === 'fa' ? 'روند روزانه بازدید و دانلود' : 'Daily Visits & Downloads'}
         </h3>
@@ -358,15 +358,15 @@ export function AdminAnalytics({
               <XAxis dataKey="date" tick={{ fontSize: 11 }} tickFormatter={(v) => String(v).slice(5)} />
               <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
               <Tooltip />
-              <Bar dataKey="visits" fill="#0B172A" radius={[4, 4, 0, 0]} name="Visits" />
-              <Bar dataKey="downloads" fill="#B88E38" radius={[4, 4, 0, 0]} name="Downloads" />
+              <Bar dataKey="visits" fill="#BCA4FF" radius={[4, 4, 0, 0]} name="Visits" />
+              <Bar dataKey="downloads" fill="#7138F5" radius={[4, 4, 0, 0]} name="Downloads" />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
+        <div className="mok-admin-card p-5 space-y-3">
           <h3 className="text-sm font-semibold">
             {locale === 'fa' ? 'بازدید به تفکیک صفحه' : 'Views by Page'}
           </h3>
@@ -386,7 +386,7 @@ export function AdminAnalytics({
           )}
         </div>
 
-        <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
+        <div className="mok-admin-card p-5 space-y-3">
           <h3 className="text-sm font-semibold">
             {locale === 'fa' ? 'آمار دانلود بر اساس نسخه APK' : 'Downloads by APK Version'}
           </h3>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   BarChart3,
+  Building2,
   DatabaseBackup,
   ExternalLink,
   Eye,
@@ -20,6 +21,7 @@ import {
   Newspaper,
   Palette,
   PanelBottom,
+  Phone,
   Redo2,
   Rocket,
   Save,
@@ -54,17 +56,22 @@ import {
 import {
   ActivityLogsModule,
   BackupRestoreModule,
+  BrandIdentityModule,
+  ContactSettingsModule,
   SeoSettingsModule,
   UsersManagerModule,
   WebsiteSettingsModule,
 } from './AdminSystemModules';
 import { AdminAiAssistant } from './AdminAiAssistant';
 import { AdminMarketingRedirects } from './AdminMarketingRedirects';
+import type { DirectImageReplaceResult } from './ImageReplaceControl';
 
 type PreviewDevice = 'desktop' | 'tablet' | 'mobile';
 
 type AdminTab =
   | 'overview'
+  | 'brand'
+  | 'contact'
   | 'builder'
   | 'theme'
   | 'media'
@@ -235,10 +242,30 @@ export function AdminDashboard({
     }
   };
 
+  const swapUrlRefsInValue = (node: unknown, oldBase: string, newUrl: string): unknown => {
+    if (typeof node === 'string') {
+      const stripped = node.split('?')[0].split('#')[0];
+      return stripped === oldBase ? newUrl : node;
+    }
+    if (Array.isArray(node)) {
+      return node.map((item) => swapUrlRefsInValue(item, oldBase, newUrl));
+    }
+    if (node && typeof node === 'object') {
+      const out: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(node)) {
+        out[k] = swapUrlRefsInValue(v, oldBase, newUrl);
+      }
+      return out;
+    }
+    return node;
+  };
+
+  // CRITICAL: Preserve unsaved localDraft edits when uploading media files!
   const handleUploadMedia = async (files: File[], folder: string) => {
     try {
       const data = await api.uploadMedia(files, folder);
-      applyServerPayload(data);
+      setPayload(data);
+      setLocalDraft((prev) => (prev ? { ...prev, media: data.draft.media } : data.draft));
       if (data.duplicates && data.duplicates.length > 0) {
         const names = data.duplicates.map((d) => d.originalName).join(', ');
         notify(
@@ -248,12 +275,43 @@ export function AdminDashboard({
           true
         );
       } else {
-        notify(locale === 'fa' ? 'فایل‌ها آپلود شدند.' : 'Media uploaded.');
+        notify(locale === 'fa' ? 'فایل‌ها با موفقیت آپلود شدند.' : 'Media uploaded.');
       }
     } catch (err) {
       notify(err instanceof Error ? err.message : 'Upload failed', true);
     }
   };
+
+  // Merge server-confirmed direct image replacement into payload + localDraft without wiping unsaved edits
+  const handleServerMediaUploaded = useCallback(
+    (res: DirectImageReplaceResult) => {
+      setPayload(res);
+      setLocalDraft((prev) => {
+        if (!prev) return res.draft;
+        let next: CmsState = { ...prev, media: res.draft.media };
+        if (res.oldUrl && res.replacedCount > 0) {
+          const oldBase = res.oldUrl.split('?')[0].split('#')[0];
+          if (oldBase && oldBase !== res.url.split('?')[0].split('#')[0]) {
+            next = swapUrlRefsInValue(next, oldBase, res.url) as CmsState;
+          }
+        }
+        return next;
+      });
+      if (res.syncedPublished) {
+        onPublishedChange();
+      }
+      notify(
+        locale === 'fa'
+          ? res.syncedPublished
+            ? 'تصویر جایگزین و در سایت زنده همگام‌سازی شد.'
+            : 'تصویر در پیش‌نویس جایگزین شد.'
+          : res.syncedPublished
+            ? 'Image replaced and synced to the live site.'
+            : 'Image replaced in draft.'
+      );
+    },
+    [locale, notify, onPublishedChange]
+  );
 
   const handleLogout = async () => {
     await api.logout().catch(() => undefined);
@@ -261,80 +319,138 @@ export function AdminDashboard({
     onLoggedOut();
   };
 
-  const navItems: { id: AdminTab; fa: string; en: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: 'overview', fa: 'نمای کلی', en: 'Overview', icon: LayoutDashboard },
-    { id: 'builder', fa: 'سازنده بصری', en: 'Visual Builder', icon: Layers },
-    { id: 'theme', fa: 'مدیریت قالب', en: 'Theme Manager', icon: Palette },
-    { id: 'media', fa: 'کتابخانه رسانه', en: 'Media Library', icon: ImageIcon },
-    { id: 'videos', fa: 'مدیریت ویدیو', en: 'Video Manager', icon: Film },
-    { id: 'apks', fa: 'مدیریت APK', en: 'APK Manager', icon: Smartphone },
-    { id: 'pages', fa: 'متن و صفحات', en: 'Page Manager', icon: FileText },
-    { id: 'news', fa: 'اخبار و اطلاعیه‌ها', en: 'News Manager', icon: Newspaper },
-    { id: 'faq', fa: 'پرسش‌های متداول', en: 'FAQ Manager', icon: HelpCircle },
-    { id: 'navigation', fa: 'منو و ناوبری', en: 'Navigation', icon: MenuSquare },
-    { id: 'footer', fa: 'مدیریت فوتر', en: 'Footer Manager', icon: PanelBottom },
-    { id: 'marketing', fa: 'بازاریابی و ریدایرکت', en: 'Marketing & Redirects', icon: Megaphone },
-    { id: 'ai', fa: 'دستیار هوشمند (AI)', en: 'AI Assistant', icon: Sparkles },
-    { id: 'seo', fa: 'تنظیمات سئو', en: 'SEO Settings', icon: Search },
-    { id: 'analytics', fa: 'آمار و گزارش', en: 'Analytics', icon: BarChart3 },
-    { id: 'users', fa: 'کاربران و مدیران', en: 'Users & Roles', icon: Users },
-    { id: 'settings', fa: 'تنظیمات و پیام‌ها', en: 'Settings & Inbox', icon: Settings },
-    { id: 'backups', fa: 'پشتیبان و بازیابی', en: 'Backup & Restore', icon: DatabaseBackup },
-    { id: 'logs', fa: 'گزارش فعالیت‌ها', en: 'Activity Logs', icon: ListChecks },
+  const navGroups: {
+    labelFa: string;
+    labelEn: string;
+    items: { id: AdminTab; fa: string; en: string; icon: React.ComponentType<{ className?: string }> }[];
+  }[] = [
+    {
+      labelFa: 'طراحی و برند',
+      labelEn: 'Workspace & Brand',
+      items: [
+        { id: 'overview', fa: 'نمای کلی', en: 'Overview', icon: LayoutDashboard },
+        { id: 'brand', fa: 'هویت برند و لوگو', en: 'Brand Identity', icon: Building2 },
+        { id: 'contact', fa: 'اطلاعات تماس', en: 'Contact Info', icon: Phone },
+        { id: 'builder', fa: 'سازنده بصری', en: 'Visual Builder', icon: Layers },
+        { id: 'theme', fa: 'مدیریت قالب', en: 'Theme Manager', icon: Palette },
+      ],
+    },
+    {
+      labelFa: 'محتوا و رسانه',
+      labelEn: 'Content & Media',
+      items: [
+        { id: 'media', fa: 'کتابخانه رسانه', en: 'Media Library', icon: ImageIcon },
+        { id: 'videos', fa: 'مدیریت ویدیو', en: 'Video Manager', icon: Film },
+        { id: 'apks', fa: 'مدیریت APK', en: 'APK Manager', icon: Smartphone },
+        { id: 'pages', fa: 'متن و صفحات', en: 'Page Manager', icon: FileText },
+        { id: 'news', fa: 'اخبار و اطلاعیه‌ها', en: 'News Manager', icon: Newspaper },
+        { id: 'faq', fa: 'پرسش‌های متداول', en: 'FAQ Manager', icon: HelpCircle },
+        { id: 'navigation', fa: 'منو و ناوبری', en: 'Navigation', icon: MenuSquare },
+        { id: 'footer', fa: 'مدیریت فوتر', en: 'Footer Manager', icon: PanelBottom },
+      ],
+    },
+    {
+      labelFa: 'رشد و ابزارها',
+      labelEn: 'Growth & Tools',
+      items: [
+        { id: 'marketing', fa: 'بازاریابی و ریدایرکت', en: 'Marketing & Redirects', icon: Megaphone },
+        { id: 'ai', fa: 'دستیار هوشمند (AI)', en: 'AI Assistant', icon: Sparkles },
+        { id: 'seo', fa: 'تنظیمات سئو', en: 'SEO Settings', icon: Search },
+        { id: 'analytics', fa: 'آمار و گزارش', en: 'Analytics', icon: BarChart3 },
+      ],
+    },
+    {
+      labelFa: 'سیستم و امنیت',
+      labelEn: 'System',
+      items: [
+        { id: 'users', fa: 'کاربران و مدیران', en: 'Users & Roles', icon: Users },
+        { id: 'settings', fa: 'تنظیمات و پیام‌ها', en: 'Settings & Inbox', icon: Settings },
+        { id: 'backups', fa: 'پشتیبان و بازیابی', en: 'Backup & Restore', icon: DatabaseBackup },
+        { id: 'logs', fa: 'گزارش فعالیت‌ها', en: 'Activity Logs', icon: ListChecks },
+      ],
+    },
   ];
+
+  const navItems = navGroups.flatMap((g) => g.items);
 
   const isSuperAdmin = user.role === 'super_admin';
   const canEdit = user.role === 'super_admin' || user.role === 'editor';
 
   if (loading || !payload || !localDraft) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 text-sm">
-        {locale === 'fa' ? 'در حال بارگذاری پنل مدیریت...' : 'Loading MOK CMS...'}
+      <div className="min-h-screen flex bg-[#05091B]" aria-busy="true">
+        <div className="hidden lg:block w-64 bg-[#040716] border-e border-[#BCA4FF]/12 p-4 space-y-3">
+          <div className="h-9 rounded-lg bg-white/10 animate-pulse" />
+          <div className="space-y-2 pt-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="h-8 rounded-lg bg-white/5 animate-pulse" />
+            ))}
+          </div>
+        </div>
+        <div className="flex-1 p-6 space-y-6">
+          <div className="h-10 w-56 rounded-lg bg-[#0B1230] animate-pulse" />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="h-24 rounded-xl bg-[#0B1230] animate-pulse" />
+            <div className="h-24 rounded-xl bg-[#0B1230] animate-pulse" />
+            <div className="h-24 rounded-xl bg-[#0B1230] animate-pulse" />
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen flex bg-slate-50 dark:bg-[#05091B] text-slate-900 dark:text-[#F8F7FF]">
       {/* Sidebar Desktop + Mobile Drawer */}
       <aside
-        className={`fixed inset-y-0 start-0 z-40 w-64 bg-[#0B172A] text-slate-200 border-e border-white/10 flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 start-0 z-40 w-64 bg-[#040716] text-[#E2E0F5] border-e border-[#BCA4FF]/14 flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : locale === 'fa' ? 'translate-x-full' : '-translate-x-full'
         }`}
       >
-        <div className="h-16 px-5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+        <div className="h-16 px-5 border-b border-[#BCA4FF]/14 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5">
-            <MokBrandMark size={26} />
-            <span className="font-bold tracking-tight text-white">MOK CMS</span>
+            <MokBrandMark size={30} logoUrl={localDraft.settings.logoUrl} className="rounded-lg" />
+            <span className="font-bold tracking-tight text-[#F8F7FF]">MOKPRO CMS</span>
           </div>
-          <button type="button" onClick={() => setSidebarOpen(false)} className="lg:hidden text-slate-400 cursor-pointer">
+          <button type="button" onClick={() => setSidebarOpen(false)} className="lg:hidden text-[#AAAAC4] cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto p-3 space-y-0.5">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setActiveTab(item.id);
-                  setSidebarOpen(false);
-                }}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#C9A24B] text-[#0B172A] font-semibold'
-                    : 'text-slate-300 hover:bg-white/10 hover:text-white'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{locale === 'fa' ? item.fa : item.en}</span>
-              </button>
-            );
-          })}
+        <nav
+          aria-label={locale === 'fa' ? 'منوی مدیریت' : 'Admin navigation'}
+          className="flex-1 overflow-y-auto px-3 py-4 space-y-5"
+        >
+          {navGroups.map((group) => (
+            <div key={group.labelEn} className="space-y-1">
+              <p className="px-3 text-[11px] font-semibold text-[#AAAAC4]/75 mb-1.5">
+                {locale === 'fa' ? group.labelFa : group.labelEn}
+              </p>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      setSidebarOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-3 min-h-[38px] rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#7138F5] text-white font-semibold shadow-sm'
+                        : 'text-[#AAAAC4] hover:bg-white/8 hover:text-[#F8F7FF]'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{locale === 'fa' ? item.fa : item.en}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="p-3 border-t border-white/10 space-y-2 text-xs shrink-0">
@@ -362,12 +478,13 @@ export function AdminDashboard({
 
       {/* Main Workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-20 h-16 px-4 sm:px-6 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-20 h-16 px-4 sm:px-6 bg-white/95 dark:bg-[#0B1230]/92 backdrop-blur-sm border-b border-slate-200 dark:border-[#BCA4FF]/14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
+              aria-label={locale === 'fa' ? 'باز کردن منو' : 'Open sidebar'}
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
+              className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -391,13 +508,14 @@ export function AdminDashboard({
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {canEdit && (
-              <div className="hidden md:inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
+              <div className="hidden md:inline-flex items-center h-9 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
                 <button
                   type="button"
                   disabled={past.length === 0}
                   onClick={handleUndo}
+                  aria-label={locale === 'fa' ? 'بازگردانی' : 'Undo'}
                   title={locale === 'fa' ? 'بازگردانی (Ctrl+Z)' : 'Undo (Ctrl+Z)'}
-                  className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 cursor-pointer"
+                  className="w-9 h-full inline-flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-30 cursor-pointer"
                 >
                   <Undo2 className="w-3.5 h-3.5" />
                 </button>
@@ -405,8 +523,9 @@ export function AdminDashboard({
                   type="button"
                   disabled={future.length === 0}
                   onClick={handleRedo}
+                  aria-label={locale === 'fa' ? 'انجام دوباره' : 'Redo'}
                   title={locale === 'fa' ? 'انجام دوباره (Ctrl+Shift+Z)' : 'Redo (Ctrl+Shift+Z)'}
-                  className="p-2 border-s border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 cursor-pointer"
+                  className="w-9 h-full inline-flex items-center justify-center border-s border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-30 cursor-pointer"
                 >
                   <Redo2 className="w-3.5 h-3.5" />
                 </button>
@@ -415,33 +534,37 @@ export function AdminDashboard({
             <button
               type="button"
               onClick={() => onToggleLocale(locale === 'fa' ? 'en' : 'fa')}
-              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
+              aria-label={locale === 'fa' ? 'Switch to English' : 'تغییر زبان به فارسی'}
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-2.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               <Globe className="w-3.5 h-3.5" />
               <span>{locale === 'fa' ? 'EN' : 'فا'}</span>
             </button>
-            <div className="hidden xl:inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div className="hidden xl:inline-flex items-center h-9 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
               <button
                 type="button"
                 onClick={() => onPreviewDraft(localDraft, 'desktop')}
+                aria-label={locale === 'fa' ? 'پیش‌نمایش دسکتاپ' : 'Preview Desktop'}
                 title={locale === 'fa' ? 'پیش‌نمایش دسکتاپ' : 'Preview Desktop'}
-                className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="w-9 h-full inline-flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 <Monitor className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
                 onClick={() => onPreviewDraft(localDraft, 'tablet')}
+                aria-label={locale === 'fa' ? 'پیش‌نمایش تبلت' : 'Preview Tablet'}
                 title={locale === 'fa' ? 'پیش‌نمایش تبلت' : 'Preview Tablet'}
-                className="p-2 border-s border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="w-9 h-full inline-flex items-center justify-center border-s border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 <Tablet className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
                 onClick={() => onPreviewDraft(localDraft, 'mobile')}
+                aria-label={locale === 'fa' ? 'پیش‌نمایش موبایل' : 'Preview Mobile'}
                 title={locale === 'fa' ? 'پیش‌نمایش موبایل' : 'Preview Mobile'}
-                className="p-2 border-s border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="w-9 h-full inline-flex items-center justify-center border-s border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 <Smartphone className="w-3.5 h-3.5" />
               </button>
@@ -449,7 +572,7 @@ export function AdminDashboard({
             <button
               type="button"
               onClick={() => onPreviewDraft(localDraft, 'desktop')}
-              className="xl:hidden inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:border-[#B88E38] cursor-pointer whitespace-nowrap"
+              className="xl:hidden inline-flex items-center gap-1.5 h-9 px-3 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#BCA4FF]/25 hover:border-[#7138F5] transition-colors cursor-pointer whitespace-nowrap"
             >
               <Eye className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{locale === 'fa' ? 'پیش‌نمایش' : 'Preview'}</span>
@@ -460,7 +583,7 @@ export function AdminDashboard({
                   type="button"
                   disabled={saving}
                   onClick={handleSaveDraft}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#BCA4FF]/25 hover:bg-white/8 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">{saving ? '...' : locale === 'fa' ? 'ذخیره پیش‌نویس' : 'Save Draft'}</span>
@@ -469,7 +592,7 @@ export function AdminDashboard({
                   type="button"
                   disabled={publishing}
                   onClick={handlePublish}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-[#B88E38] text-[#0B172A] hover:bg-[#C9A24B] cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold rounded-lg bg-[#7138F5] text-white hover:bg-[#963BFF] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
                 >
                   <Rocket className="w-3.5 h-3.5" />
                   <span>{publishing ? '...' : locale === 'fa' ? 'انتشار' : 'Publish'}</span>
@@ -479,8 +602,9 @@ export function AdminDashboard({
             <button
               type="button"
               onClick={onExitToPublic}
+              aria-label={locale === 'fa' ? 'مشاهده سایت عمومی' : 'Open Public Site'}
               title={locale === 'fa' ? 'مشاهده سایت عمومی' : 'Open Public Site'}
-              className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
+              className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               <ExternalLink className="w-3.5 h-3.5" />
             </button>
@@ -491,8 +615,14 @@ export function AdminDashboard({
           {activeTab === 'overview' && (
             <AdminOverview payload={payload} locale={locale} onNavigateTab={(t) => setActiveTab(t as AdminTab)} />
           )}
+          {activeTab === 'brand' && (
+            <BrandIdentityModule draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onUploadMedia={handleUploadMedia} onServerMediaUploaded={handleServerMediaUploaded} />
+          )}
+          {activeTab === 'contact' && (
+            <ContactSettingsModule draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} />
+          )}
           {activeTab === 'builder' && (
-            <VisualBuilderModule draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onUploadMedia={handleUploadMedia} />
+            <VisualBuilderModule draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onUploadMedia={handleUploadMedia} onServerMediaUploaded={handleServerMediaUploaded} />
           )}
           {activeTab === 'theme' && (
             <ThemeManagerModule draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} />
@@ -507,10 +637,10 @@ export function AdminDashboard({
             <ApkManagerModule draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onPayload={applyServerPayload} onNotify={notify} canDelete={isSuperAdmin} />
           )}
           {activeTab === 'pages' && (
-            <PageManagerModule draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onUploadMedia={handleUploadMedia} />
+            <PageManagerModule draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onUploadMedia={handleUploadMedia} onServerMediaUploaded={handleServerMediaUploaded} />
           )}
           {activeTab === 'news' && (
-            <NewsManagerModule draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onUploadMedia={handleUploadMedia} />
+            <NewsManagerModule draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onUploadMedia={handleUploadMedia} onServerMediaUploaded={handleServerMediaUploaded} />
           )}
           {activeTab === 'faq' && (
             <FaqManagerModule draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} />
@@ -519,7 +649,7 @@ export function AdminDashboard({
             <NavigationManagerModule draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} />
           )}
           {activeTab === 'footer' && (
-            <FooterManagerModule draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onUploadMedia={handleUploadMedia} />
+            <FooterManagerModule draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onUploadMedia={handleUploadMedia} onServerMediaUploaded={handleServerMediaUploaded} />
           )}
           {activeTab === 'marketing' && (
             <AdminMarketingRedirects payload={payload} draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onPayload={applyServerPayload} onNotify={notify} />
@@ -528,7 +658,7 @@ export function AdminDashboard({
             <AdminAiAssistant payload={payload} draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onNotify={notify} />
           )}
           {activeTab === 'seo' && (
-            <SeoSettingsModule draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onUploadMedia={handleUploadMedia} />
+            <SeoSettingsModule draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onUploadMedia={handleUploadMedia} onServerMediaUploaded={handleServerMediaUploaded} />
           )}
           {activeTab === 'analytics' && (
             <AdminAnalytics payload={payload} locale={locale} />
@@ -537,7 +667,7 @@ export function AdminDashboard({
             <UsersManagerModule payload={payload} locale={locale} onPayload={applyServerPayload} onNotify={notify} isSuperAdmin={isSuperAdmin} currentUserId={user.id} />
           )}
           {activeTab === 'settings' && (
-            <WebsiteSettingsModule payload={payload} draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onUploadMedia={handleUploadMedia} onPayload={applyServerPayload} />
+            <WebsiteSettingsModule payload={payload} draft={localDraft} locale={locale} onUpdateDraft={handleUpdateDraft} onUploadMedia={handleUploadMedia} onServerMediaUploaded={handleServerMediaUploaded} onPayload={applyServerPayload} />
           )}
           {activeTab === 'backups' && (
             <BackupRestoreModule payload={payload} locale={locale} onPayload={applyServerPayload} onNotify={notify} isSuperAdmin={isSuperAdmin} />
@@ -550,10 +680,11 @@ export function AdminDashboard({
 
       {toast && (
         <div
-          className={`fixed bottom-5 end-5 z-50 px-4 py-3 rounded-lg shadow-xl text-xs font-medium border ${
+          role={toast.isError ? 'alert' : 'status'}
+          className={`mok-toast-enter fixed bottom-5 end-5 z-[70] px-4 py-3 rounded-xl text-xs font-medium border max-w-sm ${
             toast.isError
               ? 'bg-red-950 text-red-100 border-red-700'
-              : 'bg-[#0B172A] text-white border-[#C9A24B]/50'
+              : 'bg-[#0B1230] text-[#F8F7FF] border-[#7138F5]/60'
           }`}
         >
           {toast.msg}

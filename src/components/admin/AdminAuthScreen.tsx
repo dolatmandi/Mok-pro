@@ -82,20 +82,20 @@ export function AdminAuthScreen({
   const BackIcon = locale === 'fa' ? ArrowRight : ArrowLeft;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#070E1A] text-slate-100">
-      <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
+    <div className="min-h-screen flex flex-col bg-[#05091B] text-[#F8F7FF]">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-[#BCA4FF]/15">
         <button
           type="button"
           onClick={onBackHome}
-          className="inline-flex items-center gap-2 text-xs text-slate-300 hover:text-white cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs text-[#AAAAC4] hover:text-[#F8F7FF] cursor-pointer"
         >
           <BackIcon className="w-4 h-4" />
-          <span>{locale === 'fa' ? 'بازگشت به وب‌سایت MOK' : 'Back to MOK Website'}</span>
+          <span>{locale === 'fa' ? 'بازگشت به وب‌سایت MOKPRO' : 'Back to MOKPRO Website'}</span>
         </button>
         <button
           type="button"
           onClick={() => onToggleLocale(locale === 'fa' ? 'en' : 'fa')}
-          className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-white cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs text-[#AAAAC4] hover:text-[#F8F7FF] cursor-pointer"
         >
           <Globe className="w-3.5 h-3.5" />
           <span>{locale === 'fa' ? 'English' : 'فارسی'}</span>
@@ -103,17 +103,20 @@ export function AdminAuthScreen({
       </div>
 
       <div className="flex-1 flex items-center justify-center p-6">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0F1A2E] p-8 shadow-2xl space-y-6">
+        <div
+          className="mok-modal-panel w-full max-w-md rounded-2xl border border-[#BCA4FF]/18 bg-[#0B1230] p-7 sm:p-8 space-y-6"
+          style={{ boxShadow: '0 24px 64px rgba(2, 4, 16, 0.65)' }}
+        >
           <div className="space-y-2 text-center">
-            <MokBrandMark size={44} className="mx-auto mb-3" />
-            <h1 className="text-2xl font-bold tracking-tight">
+            <MokBrandMark size={58} className="mx-auto mb-3 rounded-xl" />
+            <h1 className="text-2xl font-bold tracking-tight mok-headline">
               {setupRequired
                 ? locale === 'fa'
                   ? 'راه‌اندازی اولیه مدیر ارشد'
                   : 'Initial Administrator Setup'
                 : locale === 'fa'
-                  ? 'ورود به پنل مدیریت MOK'
-                  : 'Sign In to MOK CMS'}
+                  ? 'ورود به پنل مدیریت MOKPRO'
+                  : 'Sign In to MOKPRO CMS'}
             </h1>
             <p className="text-xs text-slate-400 leading-6">
               {setupRequired
@@ -145,7 +148,7 @@ export function AdminAuthScreen({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={locale === 'fa' ? 'مثلاً سهیل' : 'Owner Name'}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#070E1A] border border-white/15 text-sm text-white focus:outline-none focus:border-[#C9A24B]"
+                    className="w-full h-11 px-3.5 rounded-lg bg-[#070E1A] border border-white/15 text-sm text-white transition-colors hover:border-white/25 focus-visible:outline-none focus-visible:border-[#C9A24B]"
                   />
                 </label>
               )}
@@ -159,7 +162,7 @@ export function AdminAuthScreen({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@mokplus.ir"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#070E1A] border border-white/15 text-sm text-white focus:outline-none focus:border-[#C9A24B]"
+                  className="w-full h-11 px-3.5 rounded-lg bg-[#070E1A] border border-white/15 text-sm text-white transition-colors hover:border-white/25 focus-visible:outline-none focus-visible:border-[#C9A24B]"
                 />
               </label>
 
@@ -172,7 +175,7 @@ export function AdminAuthScreen({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#070E1A] border border-white/15 text-sm text-white focus:outline-none focus:border-[#C9A24B]"
+                  className="w-full h-11 px-3.5 rounded-lg bg-[#070E1A] border border-white/15 text-sm text-white transition-colors hover:border-white/25 focus-visible:outline-none focus-visible:border-[#C9A24B]"
                 />
               </label>
 
@@ -186,7 +189,7 @@ export function AdminAuthScreen({
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#070E1A] border border-white/15 text-sm text-white focus:outline-none focus:border-[#C9A24B]"
+                    className="w-full h-11 px-3.5 rounded-lg bg-[#070E1A] border border-white/15 text-sm text-white transition-colors hover:border-white/25 focus-visible:outline-none focus-visible:border-[#C9A24B]"
                   />
                 </label>
               )}
@@ -204,13 +207,16 @@ export function AdminAuthScreen({
                     value={totpCode}
                     onChange={(e) => setTotpCode(e.target.value)}
                     placeholder="123456"
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#070E1A] border border-[#C9A24B]/60 text-sm text-white font-mono-tabular tracking-widest focus:outline-none focus:border-[#C9A24B]"
+                    className="w-full h-11 px-3.5 rounded-lg bg-[#070E1A] border border-[#C9A24B]/60 text-sm text-white font-mono-tabular tracking-widest focus-visible:outline-none focus-visible:border-[#C9A24B]"
                   />
                 </label>
               )}
 
               {error && (
-                <div className="p-3 rounded-lg bg-red-500/15 border border-red-400/30 text-xs text-red-200">
+                <div
+                  role="alert"
+                  className="p-3 rounded-lg bg-red-500/15 border border-red-400/30 text-xs text-red-200 leading-relaxed"
+                >
                   {error}
                 </div>
               )}
@@ -218,7 +224,7 @@ export function AdminAuthScreen({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-lg text-sm font-semibold bg-[#C9A24B] text-[#070E1A] hover:bg-[#DBB763] transition-colors cursor-pointer disabled:opacity-60"
+                className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-lg text-sm font-semibold bg-[#7138F5] text-white hover:bg-[#963BFF] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
               >
                 {setupRequired ? <ShieldCheck className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
                 <span>

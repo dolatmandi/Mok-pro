@@ -22,11 +22,14 @@ import {
   formatBytes,
   getDb,
   getStorageSummary,
+  isMediaUrlReferenced,
   recordDownload,
   recordVideoView,
   recordVisit,
+  replaceMediaUrlReferences,
   safeResolveWithin,
   saveDb,
+  stripUrlQuery,
 } from './server/store.ts';
 import {
   checkLoginLockout,
@@ -142,9 +145,34 @@ function isAllowedEmbedUrl(value: string): boolean {
 
 function validateCmsUrls(state: CmsState): string | null {
   if (!sanitizeSafeUrl(state.settings.logoUrl)) return 'Invalid logo URL scheme';
+  if (state.settings.altLogoUrl && !sanitizeSafeUrl(state.settings.altLogoUrl)) {
+    return 'Invalid alternate logo URL scheme';
+  }
+  if (state.settings.contactInfo) {
+    const ci = state.settings.contactInfo;
+    if (ci.googleMapsUrl && !sanitizeSafeUrl(ci.googleMapsUrl)) return 'Invalid Google Maps URL';
+    if (ci.telegramUrl && !sanitizeSafeUrl(ci.telegramUrl)) return 'Invalid Telegram URL';
+    if (ci.instagramUrl && !sanitizeSafeUrl(ci.instagramUrl)) return 'Invalid Instagram URL';
+    if (ci.youtubeUrl && !sanitizeSafeUrl(ci.youtubeUrl)) return 'Invalid YouTube URL';
+    if (ci.whatsappNumber && /^(javascript|data|vbscript):/i.test(ci.whatsappNumber.trim())) {
+      return 'Invalid WhatsApp link';
+    }
+  }
   if (!sanitizeSafeUrl(state.seo.ogImage)) return 'Invalid OG image URL scheme';
   if (!sanitizeSafeUrl(state.seo.faviconUrl)) return 'Invalid favicon URL scheme';
   if (!sanitizeSafeUrl(state.seo.canonicalUrl)) return 'Invalid canonical URL';
+  if (state.footer.logoUrl && !sanitizeSafeUrl(state.footer.logoUrl)) return 'Invalid footer logo URL';
+  if (state.footer.secondaryLogoUrl && !sanitizeSafeUrl(state.footer.secondaryLogoUrl)) {
+    return 'Invalid footer secondary logo URL';
+  }
+  if (state.footer.bgImage && !sanitizeSafeUrl(state.footer.bgImage)) {
+    return 'Invalid footer background image URL';
+  }
+  for (const grp of state.footer.linkGroups || []) {
+    for (const lnk of grp.links || []) {
+      if (!sanitizeSafeUrl(lnk.href)) return 'Invalid footer group link URL';
+    }
+  }
   for (const n of state.navigation) {
     if (!sanitizeSafeUrl(n.href)) return 'Invalid navigation link URL';
     for (const c of n.children || []) {
@@ -153,6 +181,38 @@ function validateCmsUrls(state: CmsState): string | null {
   }
   for (const s of state.footer.socialLinks) {
     if (!sanitizeSafeUrl(s.url)) return 'Invalid social link URL';
+  }
+  for (const sec of state.homeSections) {
+    if (sec.bgImage && !sanitizeSafeUrl(sec.bgImage)) return 'Invalid section background image URL';
+    if (sec.foregroundImage && !sanitizeSafeUrl(sec.foregroundImage)) {
+      return 'Invalid section foreground image URL';
+    }
+    if (sec.heroLogoUrl && !sanitizeSafeUrl(sec.heroLogoUrl)) return 'Invalid hero logo URL';
+    if (sec.ctaUrl && !sanitizeSafeUrl(sec.ctaUrl)) return 'Invalid section CTA URL';
+    if (sec.secondaryCtaUrl && !sanitizeSafeUrl(sec.secondaryCtaUrl)) {
+      return 'Invalid section secondary CTA URL';
+    }
+    for (const q of sec.quickAccessItems || []) {
+      if (!sanitizeSafeUrl(q.href)) return 'Invalid quick-access shortcut URL';
+    }
+    for (const it of sec.items || []) {
+      if (it.href && !sanitizeSafeUrl(it.href)) return 'Invalid feature card link URL';
+      if (it.imageUrl && !sanitizeSafeUrl(it.imageUrl)) return 'Invalid feature card image URL';
+    }
+  }
+  for (const p of state.pages || []) {
+    if (p.heroImage && !sanitizeSafeUrl(p.heroImage)) return 'Invalid page hero image URL';
+    for (const b of p.blocks || []) {
+      if (b.imageUrl && !sanitizeSafeUrl(b.imageUrl)) return 'Invalid page block image URL';
+      if (b.linkUrl && !sanitizeSafeUrl(b.linkUrl)) return 'Invalid page block link URL';
+    }
+  }
+  for (const n of state.news || []) {
+    if (n.featuredImage && !sanitizeSafeUrl(n.featuredImage)) return 'Invalid news featured image URL';
+    for (const b of n.blocks || []) {
+      if (b.imageUrl && !sanitizeSafeUrl(b.imageUrl)) return 'Invalid news block image URL';
+      if (b.linkUrl && !sanitizeSafeUrl(b.linkUrl)) return 'Invalid news block link URL';
+    }
   }
   for (const v of state.videos) {
     if (!isAllowedEmbedUrl(v.embedUrl)) return 'Embed URL must be HTTPS from YouTube, Aparat, or Vimeo';
@@ -320,6 +380,9 @@ app.get('/api/public/site', (_req, res) => {
   );
   publicState.faqs = publicState.faqs.filter((f) => f.status === 'published');
   publicState.apks = publicState.apks.filter((a) => a.status === 'published');
+  publicState.pages = publicState.pages
+    .filter((p) => p.published !== false)
+    .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
   publicState.homeSections = publicState.homeSections
     .filter((s) => !s.hidden)
     .sort((a, b) => a.order - b.order);
@@ -327,6 +390,7 @@ app.get('/api/public/site', (_req, res) => {
     .filter((n) => !n.hidden)
     .sort((a, b) => a.order - b.order);
 
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
   res.json({
     state: publicState,
     lastPublishedAt: db.lastPublishedAt,
@@ -480,7 +544,7 @@ app.get('/api/media/file/:folder/:filename', (req, res) => {
     fs.createReadStream(resolved).pipe(res);
     return;
   }
-  res.setHeader('Cache-Control', 'public, max-age=604800');
+  res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
   res.sendFile(resolved);
 });
 
@@ -532,11 +596,15 @@ app.get('/sitemap.xml', (_req, res) => {
   }
   const base = (db.published.seo.canonicalUrl || 'https://mokplus.ir').replace(/\/$/, '');
   const staticPaths = ['', '/download', '/about', '/videos', '/faq', '/news', '/contact', '/terms', '/privacy'];
+  const staticSet = new Set(staticPaths);
+  const customPagePaths = (db.published.pages || [])
+    .filter((p) => p.published !== false && p.slug && p.slug !== 'home' && !staticSet.has(`/${p.slug}`))
+    .map((p) => `/${encodeURIComponent(p.slug)}`);
   const nowMs = Date.now();
   const newsPaths = db.published.news
     .filter((n) => n.status === 'published' && (!n.scheduledAt || Date.parse(n.scheduledAt) <= nowMs))
     .map((n) => `/news/${encodeURIComponent(n.slug)}`);
-  const urls = [...staticPaths, ...newsPaths]
+  const urls = [...staticPaths, ...customPagePaths, ...newsPaths]
     .map((p) => `  <url><loc>${base}${p}</loc></url>`)
     .join('\n');
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
@@ -735,7 +803,7 @@ app.post('/api/auth/totp/setup', requireAuth, (req: AuthedRequest, res) => {
   user.totpSecret = secret;
   user.totpEnabled = false;
   saveDb();
-  res.json({ secret, otpAuthUri: buildOtpAuthUri(secret, user.email, 'MOK CMS') });
+  res.json({ secret, otpAuthUri: buildOtpAuthUri(secret, user.email, 'MOKPRO CMS') });
 });
 
 app.post('/api/auth/totp/enable', requireAuth, (req: AuthedRequest, res) => {
@@ -954,6 +1022,7 @@ app.post(
           : info.fileType === 'document'
             ? 'documents'
             : requestedFolder;
+      const nowIso = new Date().toISOString();
       const item: MediaItem = {
         id: `media-${crypto.randomUUID().slice(0, 10)}`,
         filename: f.filename,
@@ -963,10 +1032,13 @@ app.post(
         size: f.size,
         sha256,
         folder,
-        url: `/api/media/file/${info.urlFolder}/${f.filename}`,
+        url: `/api/media/file/${info.urlFolder}/${f.filename}?v=${Date.now()}`,
         alt: { fa: path.parse(f.originalname).name, en: path.parse(f.originalname).name },
         description: { fa: '', en: '' },
-        createdAt: new Date().toISOString(),
+        caption: { fa: '', en: '' },
+        version: 1,
+        updatedAt: nowIso,
+        createdAt: nowIso,
       };
       db.draft.media.unshift(item);
       added.push(item);
@@ -983,6 +1055,105 @@ app.post(
   }
 );
 
+// Direct single-image upload & optional global URL replacement (used by ImageReplaceControl)
+app.post(
+  '/api/admin/media/direct-upload-replace',
+  requireAuth,
+  requireRole(['super_admin', 'editor']),
+  uploadMedia.single('file'),
+  async (req: AuthedRequest, res) => {
+    const file = req.file;
+    if (!file) {
+      res.status(400).json({ error: 'No image file received' });
+      return;
+    }
+    const ext = path.extname(file.filename).toLowerCase();
+    try {
+      if (!ALLOWED_IMAGE_EXT.has(ext)) {
+        throw new Error('Only JPG, JPEG, PNG, WebP, and SVG image files are allowed');
+      }
+      if (!detectMagicBytes(file.path, ext) || (ext === '.svg' && scanSvgForDanger(file.path))) {
+        throw new Error('Uploaded image failed content signature or safety validation');
+      }
+      const allowedFolders = ['general', 'hero', 'app', 'videos', 'news', 'branding', 'documents', 'audio'];
+      const requestedFolder = allowedFolders.includes(String(req.body?.folder || ''))
+        ? (String(req.body.folder) as MediaItem['folder'])
+        : 'general';
+      const oldUrl = typeof req.body?.oldUrl === 'string' ? req.body.oldUrl.trim() : '';
+      const syncPublished = String(req.body?.syncPublished ?? 'true') !== 'false';
+      const altFa = typeof req.body?.altFa === 'string' ? req.body.altFa.trim().slice(0, 180) : '';
+      const altEn = typeof req.body?.altEn === 'string' ? req.body.altEn.trim().slice(0, 180) : '';
+
+      const sha256 = await computeFileSha256(file.path);
+      const info = getMediaDirAndType(ext);
+      const versionStamp = Date.now();
+      const nowIso = new Date().toISOString();
+      const newUrl = `/api/media/file/${info.urlFolder}/${file.filename}?v=${versionStamp}`;
+      const baseName = path.parse(file.originalname).name;
+
+      const db = getDb();
+      const item: MediaItem = {
+        id: `media-${crypto.randomUUID().slice(0, 10)}`,
+        filename: file.filename,
+        originalName: path.basename(file.originalname).slice(0, 120),
+        mimeType: file.mimetype,
+        fileType: 'image',
+        size: file.size,
+        sha256,
+        folder: requestedFolder,
+        url: newUrl,
+        alt: { fa: altFa || baseName, en: altEn || baseName },
+        description: { fa: '', en: '' },
+        caption: { fa: '', en: '' },
+        version: 1,
+        updatedAt: nowIso,
+        createdAt: nowIso,
+      };
+      db.draft.media.unshift(item);
+
+      let replacedCount = 0;
+      if (oldUrl && req.body?.replaceAllRefs === 'true') {
+        replacedCount += replaceMediaUrlReferences(db.draft, oldUrl, newUrl);
+        if (syncPublished) {
+          replacedCount += replaceMediaUrlReferences(db.published, oldUrl, newUrl);
+        }
+      }
+      if (syncPublished) {
+        db.published.media.unshift(structuredClone(item));
+      }
+
+      db.lastDraftSavedAt = nowIso;
+      if (!syncPublished) db.hasUnpublishedChanges = true;
+      addAuditLog(
+        req.adminUser!.email,
+        'IMAGE_DIRECT_UPLOAD',
+        'media',
+        `Uploaded image "${item.originalName}" (${formatBytes(item.size)})${syncPublished ? ' [synced live]' : ''}`
+      );
+      saveDb();
+
+      res.json({
+        item,
+        url: newUrl,
+        oldUrl,
+        replacedCount,
+        syncedPublished: syncPublished,
+        ...makeAdminPayload(),
+      });
+    } catch (err) {
+      if (fs.existsSync(file.path)) {
+        try {
+          fs.unlinkSync(file.path);
+        } catch {
+          // ignore
+        }
+      }
+      const message = err instanceof Error ? err.message : 'Failed to process uploaded image';
+      res.status(400).json({ error: message });
+    }
+  }
+);
+
 app.post(
   '/api/admin/media/:id/replace',
   requireAuth,
@@ -995,43 +1166,103 @@ app.post(
       return;
     }
     const ext = path.extname(file.filename).toLowerCase();
-    if (!detectMagicBytes(file.path, ext) || (ext === '.svg' && scanSvgForDanger(file.path))) {
-      fs.unlinkSync(file.path);
-      res.status(400).json({ error: 'Replacement file failed content signature or safety validation' });
-      return;
-    }
-    const db = getDb();
-    const target = db.draft.media.find((m) => m.id === req.params.id);
-    if (!target) {
-      fs.unlinkSync(file.path);
-      res.status(404).json({ error: 'Media item not found' });
-      return;
-    }
-    if (!target.isBuiltIn && target.filename) {
-      const oldExt = path.extname(target.filename).toLowerCase();
-      const oldPath = safeResolveWithin(getMediaDirAndType(oldExt).dir, target.filename);
-      if (oldPath && fs.existsSync(oldPath)) {
+    try {
+      if (!detectMagicBytes(file.path, ext) || (ext === '.svg' && scanSvgForDanger(file.path))) {
+        throw new Error('Replacement file failed content signature or safety validation');
+      }
+      const db = getDb();
+      const target = db.draft.media.find((m) => m.id === req.params.id);
+      if (!target) {
+        if (fs.existsSync(file.path)) fs.unlinkSync(file.path);
+        res.status(404).json({ error: 'Media item not found' });
+        return;
+      }
+
+      const syncPublished = String(req.body?.syncPublished ?? 'true') !== 'false';
+      const oldUrl = target.url;
+      const oldFilename = target.filename;
+      const targetWasBuiltIn = Boolean(target.isBuiltIn);
+      const sha256 = await computeFileSha256(file.path);
+      const info = getMediaDirAndType(ext);
+      const versionStamp = Date.now();
+      const nowIso = new Date().toISOString();
+      const newUrl = `/api/media/file/${info.urlFolder}/${file.filename}?v=${versionStamp}`;
+
+      // Update draft media metadata first (do NOT delete old file before saveDb commits)
+      target.filename = file.filename;
+      target.originalName = path.basename(file.originalname).slice(0, 120);
+      target.mimeType = file.mimetype;
+      target.fileType = info.fileType;
+      target.size = file.size;
+      target.sha256 = sha256;
+      target.url = newUrl;
+      target.isBuiltIn = false;
+      target.version = (target.version || 1) + 1;
+      target.updatedAt = nowIso;
+
+      // Update EVERY reference to the old URL across draft (and optionally published)
+      let replacedCount = replaceMediaUrlReferences(db.draft, oldUrl, newUrl);
+      if (syncPublished) {
+        replacedCount += replaceMediaUrlReferences(db.published, oldUrl, newUrl);
+        const pubTargetIdx = db.published.media.findIndex((m) => m.id === target.id);
+        if (pubTargetIdx >= 0) {
+          db.published.media[pubTargetIdx] = structuredClone(target);
+        } else {
+          db.published.media.unshift(structuredClone(target));
+        }
+      }
+
+      if (!syncPublished) db.hasUnpublishedChanges = true;
+      db.lastDraftSavedAt = nowIso;
+      addAuditLog(
+        req.adminUser!.email,
+        'MEDIA_REPLACE',
+        'media',
+        `Replaced "${target.originalName}" (v${target.version}, ${replacedCount} reference(s) updated${syncPublished ? ', synced live' : ''})`
+      );
+
+      // Commit database atomically BEFORE cleaning up the old file on disk
+      saveDb();
+
+      // Safe cleanup: unlink old file ONLY if not built-in and no longer referenced anywhere
+      if (
+        !targetWasBuiltIn &&
+        oldFilename &&
+        oldFilename !== file.filename &&
+        stripUrlQuery(oldUrl).startsWith('/api/media/file/') &&
+        !isMediaUrlReferenced(db.draft, oldUrl) &&
+        !isMediaUrlReferenced(db.published, oldUrl)
+      ) {
+        const oldExt = path.extname(oldFilename).toLowerCase();
+        const oldPath = safeResolveWithin(getMediaDirAndType(oldExt).dir, oldFilename);
+        if (oldPath && fs.existsSync(oldPath)) {
+          try {
+            fs.unlinkSync(oldPath);
+          } catch {
+            // ignore cleanup failures after DB commit
+          }
+        }
+      }
+
+      res.json({
+        replaced: target,
+        oldUrl,
+        newUrl,
+        replacedCount,
+        syncedPublished: syncPublished,
+        ...makeAdminPayload(),
+      });
+    } catch (err) {
+      if (fs.existsSync(file.path)) {
         try {
-          fs.unlinkSync(oldPath);
+          fs.unlinkSync(file.path);
         } catch {
           // ignore
         }
       }
+      const message = err instanceof Error ? err.message : 'Failed to replace media file';
+      res.status(400).json({ error: message });
     }
-    const info = getMediaDirAndType(ext);
-    target.filename = file.filename;
-    target.originalName = path.basename(file.originalname).slice(0, 120);
-    target.mimeType = file.mimetype;
-    target.fileType = info.fileType;
-    target.size = file.size;
-    target.sha256 = await computeFileSha256(file.path);
-    target.url = `/api/media/file/${info.urlFolder}/${file.filename}`;
-    target.isBuiltIn = false;
-    db.hasUnpublishedChanges = true;
-    db.lastDraftSavedAt = new Date().toISOString();
-    addAuditLog(req.adminUser!.email, 'MEDIA_REPLACE', 'media', `Replaced asset "${target.originalName}"`);
-    saveDb();
-    res.json(makeAdminPayload());
   }
 );
 
@@ -1043,21 +1274,34 @@ app.delete('/api/admin/media/:id', requireAuth, requireRole(['super_admin', 'edi
     return;
   }
   const [removed] = db.draft.media.splice(idx, 1);
+  const stillReferencedLive = isMediaUrlReferenced(db.published, removed.url);
+  const stillReferencedInDraft = isMediaUrlReferenced(db.draft, removed.url);
+  let keptFileForLiveSite = false;
+
   if (!removed.isBuiltIn && removed.filename) {
-    const ext = path.extname(removed.filename).toLowerCase();
-    const filePath = safeResolveWithin(getMediaDirAndType(ext).dir, removed.filename);
-    if (filePath && fs.existsSync(filePath)) {
-      try {
-        fs.unlinkSync(filePath);
-      } catch {
-        // ignore
+    if (stillReferencedLive || stillReferencedInDraft) {
+      keptFileForLiveSite = true;
+    } else {
+      const ext = path.extname(removed.filename).toLowerCase();
+      const filePath = safeResolveWithin(getMediaDirAndType(ext).dir, removed.filename);
+      if (filePath && fs.existsSync(filePath)) {
+        try {
+          fs.unlinkSync(filePath);
+        } catch {
+          // ignore
+        }
       }
     }
   }
   db.hasUnpublishedChanges = true;
-  addAuditLog(req.adminUser!.email, 'MEDIA_DELETE', 'media', `Deleted "${removed.originalName}"`);
+  addAuditLog(
+    req.adminUser!.email,
+    'MEDIA_DELETE',
+    'media',
+    `Deleted "${removed.originalName}"${keptFileForLiveSite ? ' (file retained until live references are removed/published)' : ''}`
+  );
   saveDb();
-  res.json(makeAdminPayload());
+  res.json({ keptFileForLiveSite, ...makeAdminPayload() });
 });
 
 // Video Upload (streamed to disk)

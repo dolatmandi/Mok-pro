@@ -215,7 +215,7 @@ export function AdminMarketingRedirects({
       </div>
 
       {/* Announcement Banner + Newsletter Toggle */}
-      <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-5">
+      <div className="p-6 mok-admin-card space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-sm font-semibold flex items-center gap-2">
             <Megaphone className="w-4 h-4 text-[#B88E38]" />
@@ -292,7 +292,7 @@ export function AdminMarketingRedirects({
       </div>
 
       {/* Newsletter Subscribers */}
-      <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+      <div className="p-6 mok-admin-card space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-sm font-semibold">
             {locale === 'fa' ? 'مشترکین خبرنامه' : 'Newsletter Subscribers'} ({subscribers.length})
@@ -349,7 +349,7 @@ export function AdminMarketingRedirects({
       </div>
 
       {/* 301/302 Redirect Manager */}
-      <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+      <div className="p-6 mok-admin-card space-y-4">
         <h3 className="text-sm font-semibold flex items-center gap-2">
           <ArrowRightLeft className="w-4 h-4 text-[#B88E38]" />
           <span>{locale === 'fa' ? 'مدیریت ریدایرکت‌های ۳۰۱ / ۳۰۲' : '301 / 302 Redirect Manager'}</span>
@@ -471,7 +471,7 @@ export function AdminMarketingRedirects({
       </div>
 
       {/* Live SEO Health Audit */}
-      <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+      <div className="p-6 mok-admin-card space-y-4">
         <h3 className="text-sm font-semibold flex items-center gap-2">
           <SearchCheck className="w-4 h-4 text-[#B88E38]" />
           <span>{locale === 'fa' ? 'ممیزی زنده سلامت سئو' : 'Live SEO Health Audit'}</span>

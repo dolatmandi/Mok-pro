@@ -1,37 +1,123 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ==========================================================================
+   MOK / MOKPRO Centralized Design Tokens
+   Applied across public pages, overlays, and the CMS administration suite.
+   Brand colors, fonts, radii, and spacing remain dynamically driven by ThemeConfig.
+   ========================================================================== */
+
 :root {
-  --mok-primary: #0b172a;
-  --mok-secondary: #162844;
-  --mok-accent: #b88e38;
-  --mok-bg: #f7f8fa;
-  --mok-surface: #ffffff;
-  --mok-card-bg: #ffffff;
-  --mok-text: #0f172a;
-  --mok-muted: #526074;
-  --mok-border: #e2e6ec;
-  --mok-btn-bg: #0b172a;
-  --mok-btn-text: #ffffff;
-  --mok-btn-hover: #192c4a;
-  --mok-nav-bg: rgba(255, 255, 255, 0.92);
-  --mok-nav-text: #0f172a;
-  --mok-footer-bg: #091221;
-  --mok-footer-text: #e2e8f0;
-  --mok-grad-start: #0b172a;
-  --mok-grad-end: #1e3354;
+  /* Core MOKPRO brand palette (overridden dynamically by active ThemeConfig) */
+  --mok-primary: #7138f5;
+  --mok-secondary: #963bff;
+  --mok-accent: #bca4ff;
+  --mok-accent-hover: #963bff;
+  --mok-accent-soft: rgba(113, 56, 245, 0.18);
+  --mok-bg: #05091b;
+  --mok-surface: #0b1230;
+  --mok-surface-subtle: rgba(188, 164, 255, 0.07);
+  --mok-surface-raised: #0e173b;
+  --mok-surface-overlay: rgba(5, 9, 27, 0.94);
+  --mok-card-bg: #0e173b;
+  --mok-text: #f8f7ff;
+  --mok-muted: #aaaac4;
+  --mok-border: rgba(188, 164, 255, 0.16);
+  --mok-border-strong: rgba(188, 164, 255, 0.34);
+  --mok-btn-bg: #7138f5;
+  --mok-btn-text: #f8f7ff;
+  --mok-btn-hover: #963bff;
+  --mok-nav-bg: rgba(5, 9, 27, 0.86);
+  --mok-nav-text: #f8f7ff;
+  --mok-footer-bg: #040716;
+  --mok-footer-text: #e2e0f5;
+  --mok-grad-start: #05091b;
+  --mok-grad-end: #1c1045;
+
+  /* Semantic feedback colors */
+  --mok-success: #047857;
+  --mok-success-soft: rgba(4, 120, 87, 0.1);
+  --mok-warning: #b45309;
+  --mok-warning-soft: rgba(180, 83, 9, 0.1);
+  --mok-danger: #be123c;
+  --mok-danger-soft: rgba(190, 18, 60, 0.1);
+
+  /* Typography */
   --mok-font-fa: "Vazirmatn", system-ui, sans-serif;
   --mok-font-en: "Plus Jakarta Sans", "Manrope", system-ui, sans-serif;
   --mok-font-active: "Vazirmatn", "Plus Jakarta Sans", system-ui, sans-serif;
   --mok-font-mono: "JetBrains Mono", ui-monospace, monospace;
   --mok-base-size: 16px;
   --mok-heading-scale: 1;
+  --mok-leading-body: 1.72;
+  --mok-leading-heading: 1.24;
+
+  /* Spacing scale (4px base rhythm) */
+  --mok-space-1: 0.25rem;
+  --mok-space-2: 0.5rem;
+  --mok-space-3: 0.75rem;
+  --mok-space-4: 1rem;
+  --mok-space-5: 1.25rem;
+  --mok-space-6: 1.5rem;
+  --mok-space-8: 2rem;
+  --mok-space-10: 2.5rem;
+  --mok-space-12: 3rem;
+  --mok-space-16: 4rem;
+  --mok-section-space: 88px;
+  --mok-container-max: 80rem;
+
+  /* Radii */
   --mok-radius-sm: 6px;
   --mok-radius-md: 10px;
   --mok-radius-lg: 16px;
   --mok-btn-radius: 8px;
-  --mok-section-space: 88px;
+
+  /* Soft elevation & layer depth */
+  --mok-shadow-xs: 0 1px 2px rgba(11, 23, 42, 0.04);
+  --mok-shadow-sm: 0 2px 6px rgba(11, 23, 42, 0.05), 0 1px 2px rgba(11, 23, 42, 0.04);
+  --mok-shadow-md: 0 8px 24px rgba(11, 23, 42, 0.06), 0 2px 6px rgba(11, 23, 42, 0.03);
+  --mok-shadow-lg: 0 16px 40px rgba(11, 23, 42, 0.1), 0 4px 12px rgba(11, 23, 42, 0.05);
+  --mok-shadow-modal: 0 24px 64px rgba(9, 18, 33, 0.28), 0 4px 16px rgba(9, 18, 33, 0.14);
   --mok-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+
+  /* Control heights (touch-friendly consistency) */
+  --mok-control-h-sm: 2.25rem;
+  --mok-control-h-md: 2.5rem;
+  --mok-control-h-lg: 2.875rem;
+
+  /* Focus ring */
+  --mok-focus-ring: 0 0 0 2px var(--mok-surface), 0 0 0 4px rgba(150, 59, 255, 0.78);
+  --mok-focus-color: rgba(150, 59, 255, 0.78);
+
+  /* Motion (compositor-only, fast micro-interactions) */
+  --mok-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --mok-duration-fast: 140ms;
+  --mok-duration-base: 180ms;
+  --mok-duration-slow: 220ms;
+
+  /* Layer scale */
+  --mok-z-header: 40;
+  --mok-z-drawer: 50;
+  --mok-z-modal: 60;
+  --mok-z-toast: 70;
+}
+
+.dark {
+  --mok-surface-subtle: rgba(188, 164, 255, 0.08);
+  --mok-surface-raised: rgba(255, 255, 255, 0.035);
+  --mok-surface-overlay: rgba(5, 9, 27, 0.95);
+  --mok-border-strong: rgba(188, 164, 255, 0.34);
+  --mok-accent-soft: rgba(113, 56, 245, 0.22);
+  --mok-success: #34d399;
+  --mok-success-soft: rgba(52, 211, 153, 0.14);
+  --mok-warning: #fbbf24;
+  --mok-warning-soft: rgba(251, 191, 36, 0.14);
+  --mok-danger: #fb7185;
+  --mok-danger-soft: rgba(251, 113, 133, 0.14);
+  --mok-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --mok-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.38);
+  --mok-shadow-md: 0 10px 30px rgba(2, 4, 16, 0.5);
+  --mok-shadow-lg: 0 20px 52px rgba(2, 4, 16, 0.62);
 }
 
 html {
@@ -41,13 +127,32 @@ html {
   color: var(--mok-text);
 }
 
+/* RTL optical typography tuning for Persian script legibility */
+html[dir="rtl"] {
+  --mok-leading-body: 1.84;
+  --mok-leading-heading: 1.38;
+}
+
+html[dir="rtl"] .tracking-tight,
+html[dir="rtl"] .tracking-tighter {
+  letter-spacing: 0;
+}
+
 body {
   font-family: var(--mok-font-active);
   background-color: var(--mok-bg);
   color: var(--mok-text);
+  line-height: var(--mok-leading-body);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Consistent accessible keyboard focus treatment across all interactive elements */
+:where(button, a, input, select, textarea, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--mok-accent);
+  outline-offset: 2px;
 }
 
 .font-mono-tabular {
@@ -59,17 +164,168 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.mok-headline {
+  text-wrap: balance;
+  line-height: var(--mok-leading-heading);
+}
+
+.mok-body {
+  line-height: var(--mok-leading-body);
+}
+
+.mok-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--mok-accent);
+}
+
+html[dir="rtl"] .mok-eyebrow {
+  letter-spacing: 0;
+}
+
+/* Layout containers */
+.mok-container {
+  width: 100%;
+  max-width: var(--mok-container-max);
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+  .mok-container {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mok-container {
+    padding-inline: 2rem;
+  }
+}
+
+/* Shared button system */
+.mok-btn-primary,
+.mok-btn-secondary,
+.mok-btn-accent,
+.mok-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--mok-btn-radius);
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background-color var(--mok-duration-base) var(--mok-ease-out),
+    border-color var(--mok-duration-base) var(--mok-ease-out),
+    color var(--mok-duration-base) var(--mok-ease-out),
+    box-shadow var(--mok-duration-base) var(--mok-ease-out),
+    transform var(--mok-duration-fast) var(--mok-ease-out),
+    opacity var(--mok-duration-fast) var(--mok-ease-out);
+}
+
+.mok-btn-primary:active:not(:disabled),
+.mok-btn-secondary:active:not(:disabled),
+.mok-btn-accent:active:not(:disabled),
+.mok-btn-ghost:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.mok-btn-primary:disabled,
+.mok-btn-secondary:disabled,
+.mok-btn-accent:disabled,
+.mok-btn-ghost:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .mok-btn-primary {
   background-color: var(--mok-btn-bg);
   color: var(--mok-btn-text);
-  border-radius: var(--mok-btn-radius);
-  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: var(--mok-shadow-xs);
 }
 
-.mok-btn-primary:hover {
+.mok-btn-primary:hover:not(:disabled) {
   background-color: var(--mok-btn-hover);
+  box-shadow: var(--mok-shadow-sm);
 }
 
+.mok-btn-secondary {
+  background-color: var(--mok-surface);
+  color: var(--mok-text);
+  border: 1px solid var(--mok-border);
+}
+
+.mok-btn-secondary:hover:not(:disabled) {
+  border-color: var(--mok-border-strong);
+  background-color: var(--mok-surface-subtle);
+}
+
+.mok-btn-accent {
+  background-color: var(--mok-primary);
+  color: #f8f7ff;
+  box-shadow: 0 4px 18px rgba(113, 56, 245, 0.28);
+}
+
+.mok-btn-accent:hover:not(:disabled) {
+  background-color: var(--mok-secondary);
+  box-shadow: 0 6px 22px rgba(150, 59, 255, 0.38);
+}
+
+.mok-btn-ghost {
+  background-color: transparent;
+  color: var(--mok-text);
+}
+
+.mok-btn-ghost:hover:not(:disabled) {
+  background-color: var(--mok-surface-subtle);
+}
+
+/* Form controls */
+.mok-input,
+.mok-select,
+.mok-textarea {
+  width: 100%;
+  background-color: var(--mok-surface);
+  color: var(--mok-text);
+  border: 1px solid var(--mok-border);
+  border-radius: var(--mok-radius-sm);
+  font-size: 0.875rem;
+  transition:
+    border-color var(--mok-duration-fast) var(--mok-ease-out),
+    background-color var(--mok-duration-fast) var(--mok-ease-out),
+    box-shadow var(--mok-duration-fast) var(--mok-ease-out);
+}
+
+.mok-input,
+.mok-select {
+  min-height: var(--mok-control-h-md);
+  padding-inline: 0.875rem;
+}
+
+.mok-textarea {
+  padding: 0.75rem 0.875rem;
+  line-height: var(--mok-leading-body);
+}
+
+.mok-input:hover,
+.mok-select:hover,
+.mok-textarea:hover {
+  border-color: var(--mok-border-strong);
+}
+
+.mok-input:focus-visible,
+.mok-select:focus-visible,
+.mok-textarea:focus-visible {
+  outline: none;
+  border-color: var(--mok-accent);
+  box-shadow: 0 0 0 3px var(--mok-accent-soft);
+}
+
+/* Surface / card hierarchy */
 .mok-card {
   background-color: var(--mok-card-bg);
   border: 1px solid var(--mok-border);
@@ -77,8 +333,192 @@ body {
   box-shadow: var(--mok-card-shadow);
 }
 
-.mok-headline {
-  text-wrap: balance;
+.mok-card-interactive {
+  background-color: var(--mok-card-bg);
+  border: 1px solid var(--mok-border);
+  border-radius: var(--mok-radius-lg);
+  box-shadow: var(--mok-card-shadow);
+  transition:
+    transform var(--mok-duration-base) var(--mok-ease-out),
+    border-color var(--mok-duration-base) var(--mok-ease-out),
+    box-shadow var(--mok-duration-base) var(--mok-ease-out);
+}
+
+.mok-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--mok-border-strong);
+  box-shadow: var(--mok-shadow-md);
+}
+
+.mok-surface-subtle {
+  background-color: var(--mok-surface-subtle);
+  border: 1px solid var(--mok-border);
+  border-radius: var(--mok-radius-md);
+}
+
+/* Segmented control tabs (shared across Videos, News, FAQ) */
+.mok-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--mok-radius-md);
+  background-color: var(--mok-surface-subtle);
+  border: 1px solid var(--mok-border);
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.mok-segmented-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.125rem;
+  padding-inline: 0.875rem;
+  border-radius: calc(var(--mok-radius-md) - 3px);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  color: var(--mok-muted);
+  transition:
+    background-color var(--mok-duration-fast) var(--mok-ease-out),
+    color var(--mok-duration-fast) var(--mok-ease-out),
+    box-shadow var(--mok-duration-fast) var(--mok-ease-out);
+}
+
+.mok-segmented-btn:hover {
+  color: var(--mok-text);
+}
+
+.mok-segmented-btn[data-active="true"] {
+  background-color: var(--mok-primary);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: var(--mok-shadow-xs);
+}
+
+.dark .mok-segmented-btn[data-active="true"] {
+  background-color: var(--mok-primary);
+  color: #f8f7ff;
+}
+
+/* Consistent Admin CMS utility surfaces & controls */
+.mok-admin-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.dark .mok-admin-card {
+  background-color: #0b1230;
+  border-color: rgba(188, 164, 255, 0.14);
+  box-shadow: 0 8px 24px rgba(2, 4, 16, 0.24);
+}
+
+.mok-admin-input {
+  width: 100%;
+  min-height: 2.375rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-size: 0.8125rem;
+  transition:
+    border-color var(--mok-duration-fast) var(--mok-ease-out),
+    box-shadow var(--mok-duration-fast) var(--mok-ease-out);
+}
+
+.dark .mok-admin-input {
+  border-color: rgba(188, 164, 255, 0.2);
+  background-color: #05091b;
+  color: #f8f7ff;
+}
+
+.mok-admin-input:focus-visible {
+  outline: none;
+  border-color: #7138f5;
+  box-shadow: 0 0 0 3px rgba(113, 56, 245, 0.22);
+}
+
+/* Overlay / Modal depth & subtle transitions */
+@keyframes mokFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mokPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mokSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mok-modal-backdrop {
+  animation: mokFadeIn var(--mok-duration-fast) var(--mok-ease-out) both;
+}
+
+.mok-modal-panel {
+  box-shadow: var(--mok-shadow-modal);
+  animation: mokPopIn var(--mok-duration-base) var(--mok-ease-out) both;
+}
+
+.mok-dropdown-panel {
+  box-shadow: var(--mok-shadow-lg);
+  animation: mokSlideDown var(--mok-duration-fast) var(--mok-ease-out) both;
+}
+
+.mok-toast-enter {
+  box-shadow: var(--mok-shadow-lg);
+  animation: mokPopIn var(--mok-duration-base) var(--mok-ease-out) both;
+}
+
+/* Clean table styling */
+.mok-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.mok-table th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--mok-muted);
+  border-bottom: 1px solid var(--mok-border);
+  padding: 0.75rem 1rem;
+  white-space: nowrap;
+}
+
+.mok-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--mok-border);
+  vertical-align: middle;
+}
+
+.mok-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

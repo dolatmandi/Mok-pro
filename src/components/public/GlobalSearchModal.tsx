@@ -103,11 +103,14 @@ export function GlobalSearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-start justify-center pt-[10vh] px-4"
+      className="mok-modal-backdrop fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs flex items-start justify-center pt-[10vh] px-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-xl border shadow-2xl overflow-hidden flex flex-col max-h-[76vh]"
+        role="dialog"
+        aria-modal="true"
+        aria-label={locale === 'fa' ? 'جستجو در وب‌سایت' : 'Site search'}
+        className="mok-modal-panel w-full max-w-2xl rounded-2xl border overflow-hidden flex flex-col max-h-[76vh]"
         style={{
           backgroundColor: 'var(--mok-card-bg)',
           borderColor: 'var(--mok-border)',
@@ -116,13 +119,14 @@ export function GlobalSearchModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div
-          className="flex items-center gap-3 px-4 py-3 border-b"
+          className="flex items-center gap-3 px-4 py-3.5 border-b"
           style={{ borderColor: 'var(--mok-border)' }}
         >
           <Search className="w-4 h-4 opacity-55 shrink-0" />
           <input
             ref={inputRef}
-            type="text"
+            type="search"
+            aria-label={locale === 'fa' ? 'عبارت جستجو' : 'Search query'}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -135,25 +139,31 @@ export function GlobalSearchModal({
             }
             className="flex-1 bg-transparent text-sm focus:outline-none"
           />
+          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono-tabular opacity-50 border rounded" style={{ borderColor: 'var(--mok-border)' }}>
+            Esc
+          </kbd>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-md opacity-60 hover:opacity-100 cursor-pointer"
-            aria-label="Close search"
+            className="mok-btn-ghost w-8 h-8 p-0 opacity-70 hover:opacity-100"
+            aria-label={locale === 'fa' ? 'بستن جستجو' : 'Close search'}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div
-          className="flex items-center gap-4 px-4 py-2 border-b text-xs font-medium"
-          style={{ borderColor: 'var(--mok-border)', backgroundColor: 'var(--mok-surface)' }}
+          role="tablist"
+          className="flex items-center gap-5 px-4 pt-2.5 border-b text-xs font-medium"
+          style={{ borderColor: 'var(--mok-border)', backgroundColor: 'var(--mok-surface-subtle)' }}
         >
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === 'search'}
             onClick={() => setTab('search')}
-            className={`pb-1 border-b-2 cursor-pointer transition-colors ${
-              tab === 'search' ? 'opacity-100' : 'opacity-55 border-transparent'
+            className={`pb-2.5 border-b-2 cursor-pointer transition-colors ${
+              tab === 'search' ? 'opacity-100 font-semibold' : 'opacity-60 hover:opacity-90 border-transparent'
             }`}
             style={{ borderColor: tab === 'search' ? 'var(--mok-accent)' : 'transparent' }}
           >
@@ -161,9 +171,11 @@ export function GlobalSearchModal({
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === 'saved'}
             onClick={() => setTab('saved')}
-            className={`pb-1 border-b-2 inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-              tab === 'saved' ? 'opacity-100' : 'opacity-55 border-transparent'
+            className={`pb-2.5 border-b-2 inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+              tab === 'saved' ? 'opacity-100 font-semibold' : 'opacity-60 hover:opacity-90 border-transparent'
             }`}
             style={{ borderColor: tab === 'saved' ? 'var(--mok-accent)' : 'transparent' }}
           >
@@ -197,7 +209,7 @@ export function GlobalSearchModal({
                           onPlayVideo(v);
                           onClose();
                         }}
-                        className="w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-start hover:bg-black/5 cursor-pointer"
+                        className="w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--mok-surface-subtle)] transition-colors cursor-pointer"
                       >
                         <Play className="w-4 h-4 shrink-0" style={{ color: 'var(--mok-accent)' }} />
                         <div className="min-w-0">
@@ -218,7 +230,7 @@ export function GlobalSearchModal({
                         key={n.id}
                         type="button"
                         onClick={() => go(`/news/${n.slug}`)}
-                        className="w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-start hover:bg-black/5 cursor-pointer"
+                        className="w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--mok-surface-subtle)] transition-colors cursor-pointer"
                       >
                         <Newspaper className="w-4 h-4 shrink-0" style={{ color: 'var(--mok-accent)' }} />
                         <div className="min-w-0">
@@ -243,7 +255,7 @@ export function GlobalSearchModal({
                       key={a.id}
                       type="button"
                       onClick={() => go('/download')}
-                      className="w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-start hover:bg-black/5 cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--mok-surface-subtle)] transition-colors cursor-pointer"
                     >
                       <Download className="w-4 h-4 shrink-0" style={{ color: 'var(--mok-accent)' }} />
                       <div className="min-w-0">
@@ -272,7 +284,7 @@ export function GlobalSearchModal({
                         onPlayVideo(v);
                         onClose();
                       }}
-                      className="w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-start hover:bg-black/5 cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--mok-surface-subtle)] transition-colors cursor-pointer"
                     >
                       <Play className="w-4 h-4 shrink-0" style={{ color: 'var(--mok-accent)' }} />
                       <div className="min-w-0">
@@ -296,7 +308,7 @@ export function GlobalSearchModal({
                       key={n.id}
                       type="button"
                       onClick={() => go(`/news/${n.slug}`)}
-                      className="w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-start hover:bg-black/5 cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--mok-surface-subtle)] transition-colors cursor-pointer"
                     >
                       <Newspaper className="w-4 h-4 shrink-0" style={{ color: 'var(--mok-accent)' }} />
                       <div className="min-w-0">
@@ -318,7 +330,7 @@ export function GlobalSearchModal({
                       key={f.id}
                       type="button"
                       onClick={() => go('/faq')}
-                      className="w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-start hover:bg-black/5 cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--mok-surface-subtle)] transition-colors cursor-pointer"
                     >
                       <HelpCircle className="w-4 h-4 shrink-0 opacity-70" />
                       <div className="min-w-0">
@@ -339,7 +351,7 @@ export function GlobalSearchModal({
                       key={p.slug}
                       type="button"
                       onClick={() => go(p.slug === 'home' ? '/' : `/${p.slug}`)}
-                      className="w-full px-3 py-2 rounded-lg flex items-center gap-3 text-start hover:bg-black/5 cursor-pointer"
+                      className="w-full px-3 py-2 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--mok-surface-subtle)] transition-colors cursor-pointer"
                     >
                       <FileText className="w-4 h-4 shrink-0 opacity-60" />
                       <span className="text-sm font-medium">{t(p.title, locale)}</span>

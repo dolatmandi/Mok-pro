@@ -7,7 +7,6 @@ import {
   Eye,
   EyeOff,
   GripVertical,
-  Image as ImageIcon,
   Plus,
   Trash2,
 } from 'lucide-react';
@@ -15,13 +14,28 @@ import type {
   CmsState,
   Locale,
   PageSection,
+  QuickAccessIconName,
+  QuickAccessItem,
   SectionTemplate,
   SectionType,
   ThemeConfig,
 } from '../../types/cms';
 import { makeId, t } from '../../lib/utils';
-import { LocalizedField, MediaPickerModal } from './AdminShared';
-import { SafeImage } from '../shared/MokBrandMark';
+import { LocalizedField } from './AdminShared';
+import { ImageReplaceControl, type DirectImageReplaceResult } from './ImageReplaceControl';
+
+const QUICK_ACCESS_ICONS: { value: QuickAccessIconName; labelFa: string; labelEn: string }[] = [
+  { value: 'users', labelFa: 'تشکل‌ها / گروه‌ها', labelEn: 'Users / Organizations' },
+  { value: 'calendar', labelFa: 'تقویم / رویدادها', labelEn: 'Calendar / Events' },
+  { value: 'graduation', labelFa: 'آموزش / پژوهش', labelEn: 'Education' },
+  { value: 'video', labelFa: 'ویدیو / رسانه', labelEn: 'Video / Media' },
+  { value: 'award', labelFa: 'هنرمندان / افتخارات', labelEn: 'Award / Artists' },
+  { value: 'music', labelFa: 'موسیقی', labelEn: 'Music' },
+  { value: 'book', labelFa: 'کتاب / منابع', labelEn: 'Book / Library' },
+  { value: 'download', labelFa: 'دانلود', labelEn: 'Download' },
+  { value: 'sparkles', labelFa: 'ویژه', labelEn: 'Sparkles' },
+  { value: 'compass', labelFa: 'کاوش', labelEn: 'Compass' },
+];
 
 const SECTION_CATALOG: { type: SectionType; labelFa: string; labelEn: string }[] = [
   { type: 'hero', labelFa: 'بخش هدر اصلی (Hero)', labelEn: 'Hero Banner' },
@@ -39,18 +53,19 @@ export function VisualBuilderModule({
   locale,
   onUpdateDraft,
   onUploadMedia,
+  onServerMediaUploaded,
 }: {
   draft: CmsState;
   locale: Locale;
   onUpdateDraft: (next: CmsState) => void;
   onUploadMedia: (files: File[], folder: string) => Promise<void>;
+  onServerMediaUploaded?: (res: DirectImageReplaceResult) => void;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(
     draft.homeSections[0]?.id || null
   );
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const [pickerTarget, setPickerTarget] = useState<'bgImage' | 'foregroundImage' | null>(null);
 
   const sections = [...draft.homeSections].sort((a, b) => a.order - b.order);
   const selected = sections.find((s) => s.id === selectedId) || null;
@@ -77,8 +92,8 @@ export function VisualBuilderModule({
       ctaUrl: '/download',
       layout: type === 'features' ? 'bento' : type === 'hero' || type === 'showcase' ? 'split' : 'centered',
       align: type === 'download_cta' ? 'center' : 'start',
-      bgColor: type === 'hero' || type === 'download_cta' ? '#0B172A' : '',
-      textColor: type === 'hero' || type === 'download_cta' ? '#F8FAFC' : '',
+      bgColor: type === 'hero' || type === 'download_cta' ? '#05091B' : '',
+      textColor: type === 'hero' || type === 'download_cta' ? '#F8F7FF' : '',
       paddingY: 80,
       hidden: false,
       order: sections.length,
@@ -187,7 +202,7 @@ export function VisualBuilderModule({
           <button
             type="button"
             onClick={() => setAddMenuOpen((v) => !v)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#B88E38] text-[#0B172A] hover:bg-[#C9A24B] cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#7138F5] text-white hover:bg-[#963BFF] transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>{locale === 'fa' ? 'افزودن بخش جدید' : 'Add Section'}</span>
@@ -254,10 +269,10 @@ export function VisualBuilderModule({
                   setDragIndex(null);
                 }}
                 onClick={() => setSelectedId(sec.id)}
-                className={`p-3.5 rounded-xl border transition-colors cursor-pointer bg-white dark:bg-slate-900 ${
+                className={`p-3.5 rounded-xl border transition-colors cursor-pointer bg-white dark:bg-[#0B1230] ${
                   isSelected
-                    ? 'border-[#B88E38] ring-1 ring-[#B88E38]/40'
-                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
+                    ? 'border-[#7138F5] ring-1 ring-[#7138F5]/45'
+                    : 'border-slate-200 dark:border-[#BCA4FF]/15 hover:border-[#BCA4FF]/40'
                 } ${sec.hidden ? 'opacity-60' : ''}`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -323,7 +338,7 @@ export function VisualBuilderModule({
         </div>
 
         {/* Section Inspector */}
-        <div className="lg:col-span-7 p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-5">
+        <div className="lg:col-span-7 p-6 mok-admin-card space-y-5">
           {!selected ? (
             <p className="text-sm text-slate-500 text-center py-12">
               {locale === 'fa' ? 'یک بخش را برای ویرایش انتخاب کنید.' : 'Select a section to edit its properties.'}
@@ -338,9 +353,9 @@ export function VisualBuilderModule({
                   <button
                     type="button"
                     onClick={() => saveAsTemplate(selected)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-medium hover:border-[#B88E38] cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#BCA4FF]/20 text-[11px] font-medium hover:border-[#7138F5] cursor-pointer"
                   >
-                    <BookmarkPlus className="w-3.5 h-3.5 text-[#B88E38]" />
+                    <BookmarkPlus className="w-3.5 h-3.5 text-[#7138F5] dark:text-[#BCA4FF]" />
                     <span>{locale === 'fa' ? 'ذخیره به عنوان قالب' : 'Save as Template'}</span>
                   </button>
                   <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
@@ -349,7 +364,7 @@ export function VisualBuilderModule({
                       checked={selected.decorativeAccent}
                       onChange={(e) => updateSelected({ decorativeAccent: e.target.checked })}
                     />
-                    <span>{locale === 'fa' ? 'جزئیات طلایی' : 'Gold Accent Frame'}</span>
+                    <span>{locale === 'fa' ? 'جزئیات بنفش/نئونی' : 'Violet Accent Frame'}</span>
                   </label>
                 </div>
               </div>
@@ -472,90 +487,271 @@ export function VisualBuilderModule({
                   step={4}
                   value={selected.paddingY}
                   onChange={(e) => updateSelected({ paddingY: Number(e.target.value) })}
-                  className="w-full accent-[#B88E38]"
+                  className="w-full accent-[#7138F5]"
                 />
               </label>
 
-              {/* Images */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <div className="space-y-2">
-                  <p className="text-xs font-medium text-slate-500">
-                    {locale === 'fa' ? 'تصویر پس‌زمینه' : 'Background Image'}
-                  </p>
-                  {selected.bgImage && (
-                    <SafeImage src={selected.bgImage} alt="bg" className="w-full h-24 object-cover rounded-lg border border-slate-200" />
-                  )}
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setPickerTarget('bgImage')}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
-                    >
-                      <ImageIcon className="w-3.5 h-3.5" />
-                      <span>{locale === 'fa' ? 'انتخاب' : 'Choose'}</span>
-                    </button>
-                    {selected.bgImage && (
-                      <button
-                        type="button"
-                        onClick={() => updateSelected({ bgImage: '' })}
-                        className="text-xs text-red-500 cursor-pointer"
-                      >
-                        {locale === 'fa' ? 'حذف' : 'Clear'}
-                      </button>
-                    )}
-                  </div>
+              {/* Images via reusable ImageReplaceControl */}
+              <div className="space-y-4 pt-3 border-t border-slate-100 dark:border-[#BCA4FF]/15">
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                  <ImageReplaceControl
+                    label={locale === 'fa' ? 'تصویر پس‌زمینه بخش' : 'Background Image'}
+                    value={selected.bgImage}
+                    folder={selected.type === 'hero' ? 'hero' : 'general'}
+                    locale={locale}
+                    media={draft.media}
+                    objectPosition={selected.imagePosition}
+                    onChange={(url) => updateSelected({ bgImage: url })}
+                    onServerMediaUploaded={onServerMediaUploaded}
+                    onUploadLibraryFiles={onUploadMedia}
+                  />
+                  <ImageReplaceControl
+                    label={locale === 'fa' ? 'تصویر اصلی بخش' : 'Feature Image'}
+                    value={selected.foregroundImage}
+                    folder={selected.type === 'showcase' ? 'app' : 'general'}
+                    locale={locale}
+                    media={draft.media}
+                    objectPosition={selected.imagePosition}
+                    onChange={(url) => updateSelected({ foregroundImage: url })}
+                    onServerMediaUploaded={onServerMediaUploaded}
+                    onUploadLibraryFiles={onUploadMedia}
+                  />
                 </div>
 
-                <div className="space-y-2">
-                  <p className="text-xs font-medium text-slate-500">
-                    {locale === 'fa' ? 'تصویر اصلی بخش' : 'Feature Image'}
-                  </p>
-                  {selected.foregroundImage && (
-                    <SafeImage src={selected.foregroundImage} alt="fg" className="w-full h-24 object-cover rounded-lg border border-slate-200" />
-                  )}
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setPickerTarget('foregroundImage')}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
-                    >
-                      <ImageIcon className="w-3.5 h-3.5" />
-                      <span>{locale === 'fa' ? 'انتخاب' : 'Choose'}</span>
-                    </button>
-                    {selected.foregroundImage && (
-                      <button
-                        type="button"
-                        onClick={() => updateSelected({ foregroundImage: '' })}
-                        className="text-xs text-red-500 cursor-pointer"
-                      >
-                        {locale === 'fa' ? 'حذف' : 'Clear'}
-                      </button>
-                    )}
-                  </div>
-                </div>
+                <label className="block space-y-1 text-xs max-w-xs">
+                  <span className="text-slate-500">{locale === 'fa' ? 'موقعیت کادر تصویر (Object Position)' : 'Image Focal Position'}</span>
+                  <select
+                    value={selected.imagePosition || 'center'}
+                    onChange={(e) => updateSelected({ imagePosition: e.target.value })}
+                    className="mok-admin-input"
+                  >
+                    <option value="center">Center</option>
+                    <option value="top">Top</option>
+                    <option value="bottom">Bottom</option>
+                    <option value="left">Left</option>
+                    <option value="right">Right</option>
+                  </select>
+                </label>
               </div>
 
               {selected.type === 'hero' && (
-                <label className="block space-y-1 text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
-                  <span className="text-slate-500">
-                    {locale === 'fa'
-                      ? 'آدرس ویدیوی پس‌زمینه هدر (اختیاری — MP4/WebM)'
-                      : 'Hero Background Video URL (optional — MP4/WebM)'}
-                  </span>
-                  <input
-                    type="text"
-                    dir="ltr"
-                    value={selected.bgVideoUrl || ''}
-                    onChange={(e) => updateSelected({ bgVideoUrl: e.target.value })}
-                    placeholder="https://... or /api/videos/stream/..."
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-mono-tabular"
+                <div className="space-y-5 pt-4 border-t border-slate-100 dark:border-[#BCA4FF]/15">
+                  <h4 className="text-xs font-semibold text-[#7138F5] dark:text-[#BCA4FF]">
+                    {locale === 'fa' ? 'تنظیمات اختصاصی هدر سینمایی MOKPRO' : 'MOKPRO Cinematic Hero Settings'}
+                  </h4>
+
+                  <ImageReplaceControl
+                    label={locale === 'fa' ? 'لوگوی مرکزی هدر (اختیاری)' : 'Hero Brand Logo (optional)'}
+                    hint={locale === 'fa' ? 'بدون برش و بدون کشیدگی نمایش داده می‌شود' : 'Displayed with aspect ratio preserved'}
+                    value={selected.heroLogoUrl}
+                    folder="branding"
+                    locale={locale}
+                    media={draft.media}
+                    objectContain
+                    onChange={(url) => updateSelected({ heroLogoUrl: url })}
+                    onServerMediaUploaded={onServerMediaUploaded}
+                    onUploadLibraryFiles={onUploadMedia}
                   />
-                </label>
+
+                  <label className="block space-y-1 text-xs">
+                    <span className="text-slate-500">
+                      {locale === 'fa' ? 'زیرعنوان انگلیسی برند (در هدر)' : 'Hero English Subtitle'}
+                    </span>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      value={selected.heroEnglishSubtitle || ''}
+                      onChange={(e) => updateSelected({ heroEnglishSubtitle: e.target.value })}
+                      placeholder="MUSIC ORGANIZATIONS OF KERMANSHAH"
+                      className="mok-admin-input"
+                    />
+                  </label>
+
+                  <LocalizedField
+                    label={locale === 'fa' ? 'شعار مرکزی هدر' : 'Hero Slogan'}
+                    value={selected.heroSlogan || { fa: '', en: '' }}
+                    onChange={(next) => updateSelected({ heroSlogan: next })}
+                  />
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <LocalizedField
+                      label={locale === 'fa' ? 'متن دکمه دوم' : 'Secondary Button Label'}
+                      value={selected.secondaryCtaLabel || { fa: '', en: '' }}
+                      onChange={(next) => updateSelected({ secondaryCtaLabel: next })}
+                    />
+                    <label className="space-y-1.5 block text-xs">
+                      <span className="font-medium text-slate-600 dark:text-slate-300">
+                        {locale === 'fa' ? 'لینک دکمه دوم' : 'Secondary Button URL'}
+                      </span>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        value={selected.secondaryCtaUrl || ''}
+                        onChange={(e) => updateSelected({ secondaryCtaUrl: e.target.value })}
+                        className="mok-admin-input"
+                      />
+                    </label>
+                  </div>
+
+                  <label className="block space-y-1 text-xs">
+                    <span className="text-slate-500">
+                      {locale === 'fa'
+                        ? 'آدرس ویدیوی پس‌زمینه هدر (اختیاری — MP4/WebM)'
+                        : 'Hero Background Video URL (optional — MP4/WebM)'}
+                    </span>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      value={selected.bgVideoUrl || ''}
+                      onChange={(e) => updateSelected({ bgVideoUrl: e.target.value })}
+                      placeholder="https://... or /api/videos/stream/..."
+                      className="mok-admin-input font-mono-tabular text-xs"
+                    />
+                  </label>
+
+                  {/* Quick-Access Shortcuts Editor */}
+                  <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-[#BCA4FF]/15">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <h5 className="text-xs font-semibold">
+                          {locale === 'fa' ? 'میانبرهای دسترسی سریع هدر' : 'Hero Quick-Access Shortcuts'}
+                        </h5>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          {locale === 'fa'
+                            ? '۵ میانبر اصلی پایین هدر که به صفحات پلتفرم متصل می‌شوند.'
+                            : 'Shortcuts shown in the hero strip linking to key platform sections.'}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextItem: QuickAccessItem = {
+                            id: makeId('qa'),
+                            label: { fa: 'میانبر جدید', en: 'New Shortcut' },
+                            href: '/organizations',
+                            icon: 'sparkles',
+                            hidden: false,
+                          };
+                          updateSelected({
+                            quickAccessItems: [...(selected.quickAccessItems || []), nextItem],
+                          });
+                        }}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#7138F5] dark:text-[#BCA4FF] cursor-pointer shrink-0"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>{locale === 'fa' ? 'افزودن میانبر' : 'Add Shortcut'}</span>
+                      </button>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      {(selected.quickAccessItems || []).map((qa, qIdx, arr) => {
+                        const moveQa = (delta: number) => {
+                          const target = qIdx + delta;
+                          if (target < 0 || target >= arr.length) return;
+                          const copy = [...arr];
+                          const [item] = copy.splice(qIdx, 1);
+                          copy.splice(target, 0, item);
+                          updateSelected({ quickAccessItems: copy });
+                        };
+                        const updateQa = (patch: Partial<QuickAccessItem>) => {
+                          updateSelected({
+                            quickAccessItems: arr.map((it) => (it.id === qa.id ? { ...it, ...patch } : it)),
+                          });
+                        };
+                        return (
+                          <div
+                            key={qa.id}
+                            className={`p-3 rounded-lg border border-slate-200 dark:border-[#BCA4FF]/15 bg-slate-50/70 dark:bg-[#05091B]/65 space-y-2.5 ${
+                              qa.hidden ? 'opacity-60' : ''
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-semibold text-slate-500">
+                                #{qIdx + 1} · {t(qa.label, locale)}
+                              </span>
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => moveQa(-1)}
+                                  disabled={qIdx === 0}
+                                  className="p-1 text-slate-400 hover:text-white disabled:opacity-30 cursor-pointer"
+                                  title="Move up"
+                                >
+                                  <ArrowUp className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => moveQa(1)}
+                                  disabled={qIdx === arr.length - 1}
+                                  className="p-1 text-slate-400 hover:text-white disabled:opacity-30 cursor-pointer"
+                                  title="Move down"
+                                >
+                                  <ArrowDown className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => updateQa({ hidden: !qa.hidden })}
+                                  className="p-1 text-slate-400 hover:text-white cursor-pointer"
+                                  title="Toggle visibility"
+                                >
+                                  {qa.hidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateSelected({
+                                      quickAccessItems: arr.filter((it) => it.id !== qa.id),
+                                    })
+                                  }
+                                  className="p-1 text-rose-500 hover:bg-rose-500/10 rounded cursor-pointer"
+                                  title="Remove"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                            <LocalizedField
+                              label={locale === 'fa' ? 'عنوان میانبر' : 'Label'}
+                              value={qa.label}
+                              onChange={(next) => updateQa({ label: next })}
+                            />
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <label className="block text-[11px] space-y-1">
+                                <span className="text-slate-500">{locale === 'fa' ? 'آیکون' : 'Icon'}</span>
+                                <select
+                                  value={qa.icon}
+                                  onChange={(e) => updateQa({ icon: e.target.value as QuickAccessIconName })}
+                                  className="mok-admin-input text-xs py-1.5"
+                                >
+                                  {QUICK_ACCESS_ICONS.map((ic) => (
+                                    <option key={ic.value} value={ic.value}>
+                                      {locale === 'fa' ? ic.labelFa : ic.labelEn}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                              <label className="block text-[11px] space-y-1">
+                                <span className="text-slate-500">{locale === 'fa' ? 'مسیر / لینک' : 'Route URL'}</span>
+                                <input
+                                  type="text"
+                                  dir="ltr"
+                                  value={qa.href}
+                                  onChange={(e) => updateQa({ href: e.target.value })}
+                                  className="mok-admin-input text-xs py-1.5 font-mono-tabular"
+                                />
+                              </label>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
               )}
 
               {/* Feature cards list editing */}
               {selected.type === 'features' && (
-                <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-[#BCA4FF]/15">
                   <div className="flex items-center justify-between">
                     <h4 className="text-xs font-semibold">{locale === 'fa' ? 'کارت‌های ویژگی' : 'Feature Cards'}</h4>
                     <button
@@ -569,18 +765,20 @@ export function VisualBuilderModule({
                               title: { fa: 'ویژگی جدید', en: 'New Capability' },
                               description: { fa: '', en: '' },
                               meta: { fa: '', en: '' },
+                              href: '',
+                              imageUrl: '',
                             },
                           ],
                         })
                       }
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#B88E38] cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#7138F5] dark:text-[#BCA4FF] cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>{locale === 'fa' ? 'افزودن کارت' : 'Add Card'}</span>
                     </button>
                   </div>
                   {(selected.items || []).map((card) => (
-                    <div key={card.id} className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 space-y-2.5">
+                    <div key={card.id} className="p-3.5 rounded-lg border border-slate-200 dark:border-[#BCA4FF]/15 bg-slate-50 dark:bg-[#05091B]/65 space-y-3">
                       <LocalizedField
                         label={locale === 'fa' ? 'عنوان کارت' : 'Card Title'}
                         value={card.title}
@@ -603,12 +801,45 @@ export function VisualBuilderModule({
                           })
                         }
                       />
+                      <label className="block text-[11px] space-y-1">
+                        <span className="text-slate-500">{locale === 'fa' ? 'لینک کارت (اختیاری)' : 'Card Link URL (optional)'}</span>
+                        <input
+                          type="text"
+                          dir="ltr"
+                          value={card.href || ''}
+                          placeholder="/organizations"
+                          onChange={(e) =>
+                            updateSelected({
+                              items: (selected.items || []).map((c) =>
+                                c.id === card.id ? { ...c, href: e.target.value } : c
+                              ),
+                            })
+                          }
+                          className="mok-admin-input text-xs py-1.5 font-mono-tabular"
+                        />
+                      </label>
+                      <ImageReplaceControl
+                        label={locale === 'fa' ? 'تصویر کارت (اختیاری)' : 'Card Image (optional)'}
+                        value={card.imageUrl}
+                        folder="general"
+                        locale={locale}
+                        media={draft.media}
+                        onChange={(url) =>
+                          updateSelected({
+                            items: (selected.items || []).map((c) =>
+                              c.id === card.id ? { ...c, imageUrl: url } : c
+                            ),
+                          })
+                        }
+                        onServerMediaUploaded={onServerMediaUploaded}
+                        onUploadLibraryFiles={onUploadMedia}
+                      />
                       <button
                         type="button"
                         onClick={() =>
                           updateSelected({ items: (selected.items || []).filter((c) => c.id !== card.id) })
                         }
-                        className="text-xs text-red-500 cursor-pointer"
+                        className="text-xs text-rose-500 cursor-pointer"
                       >
                         {locale === 'fa' ? 'حذف کارت' : 'Remove Card'}
                       </button>
@@ -620,17 +851,6 @@ export function VisualBuilderModule({
           )}
         </div>
       </div>
-
-      <MediaPickerModal
-        open={Boolean(pickerTarget)}
-        media={draft.media}
-        locale={locale}
-        onClose={() => setPickerTarget(null)}
-        onUploadFiles={onUploadMedia}
-        onSelect={(item) => {
-          if (pickerTarget) updateSelected({ [pickerTarget]: item.url });
-        }}
-      />
     </div>
   );
 }
@@ -638,7 +858,7 @@ export function VisualBuilderModule({
 const COLOR_FIELDS: { key: keyof ThemeConfig['colors']; labelFa: string; labelEn: string }[] = [
   { key: 'primary', labelFa: 'رنگ اصلی برند', labelEn: 'Primary Brand' },
   { key: 'secondary', labelFa: 'رنگ ثانویه', labelEn: 'Secondary Brand' },
-  { key: 'accent', labelFa: 'رنگ تاکیدی (طلایی)', labelEn: 'Accent Color' },
+  { key: 'accent', labelFa: 'رنگ تاکیدی (بنفش)', labelEn: 'Accent Color' },
   { key: 'background', labelFa: 'پس‌زمینه صفحه', labelEn: 'Page Background' },
   { key: 'surface', labelFa: 'سطح بخش‌ها', labelEn: 'Section Surface' },
   { key: 'cardBg', labelFa: 'پس‌زمینه کارت‌ها', labelEn: 'Card Background' },
@@ -690,7 +910,7 @@ export function ThemeManagerModule({
     });
   };
 
-  const safeHex = (val: string) => (/^#[0-9a-fA-F]{6}$/.test(val) ? val : '#0B172A');
+  const safeHex = (val: string) => (/^#[0-9a-fA-F]{6}$/.test(val) ? val : '#05091B');
 
   return (
     <div className="space-y-6">
@@ -708,7 +928,7 @@ export function ThemeManagerModule({
         <button
           type="button"
           onClick={createCustomTheme}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#B88E38] text-[#0B172A] cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#7138F5] text-white hover:bg-[#963BFF] cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>{locale === 'fa' ? 'ایجاد قالب سفارشی جدید' : 'Create Custom Theme'}</span>
@@ -724,8 +944,8 @@ export function ThemeManagerModule({
               key={th.id}
               type="button"
               onClick={() => onUpdateDraft({ ...draft, activeThemeId: th.id })}
-              className={`p-4 rounded-xl border text-start transition-colors cursor-pointer bg-white dark:bg-slate-900 ${
-                isActive ? 'border-[#B88E38] ring-1 ring-[#B88E38]' : 'border-slate-200 dark:border-slate-800'
+              className={`p-4 rounded-xl border text-start transition-colors cursor-pointer bg-white dark:bg-[#0B1230] ${
+                isActive ? 'border-[#7138F5] ring-1 ring-[#7138F5]' : 'border-slate-200 dark:border-[#BCA4FF]/15'
               }`}
             >
               <div className="flex items-center gap-1.5 mb-3">
@@ -744,7 +964,7 @@ export function ThemeManagerModule({
       </div>
 
       {/* Colors */}
-      <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-5">
+      <div className="p-6 mok-admin-card space-y-5">
         <LocalizedField
           label={locale === 'fa' ? 'نام قالب فعال' : 'Active Theme Name'}
           value={activeTheme.name}
@@ -790,7 +1010,7 @@ export function ThemeManagerModule({
 
       {/* Typography & Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+        <div className="p-6 mok-admin-card space-y-4">
           <h3 className="text-sm font-semibold">{locale === 'fa' ? 'تایپوگرافی و فونت' : 'Typography'}</h3>
           <label className="block space-y-1 text-xs">
             <span className="text-slate-500">{locale === 'fa' ? 'فونت فارسی' : 'Persian Font'}</span>
@@ -830,12 +1050,12 @@ export function ThemeManagerModule({
               onChange={(e) =>
                 updateActiveTheme((th) => ({ ...th, typography: { ...th.typography, baseSize: Number(e.target.value) } }))
               }
-              className="w-full accent-[#B88E38]"
+              className="w-full accent-[#7138F5]"
             />
           </label>
         </div>
 
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+        <div className="p-6 mok-admin-card space-y-4">
           <h3 className="text-sm font-semibold">{locale === 'fa' ? 'شکل دکمه‌ها، انحنا و فاصله‌ها' : 'Shapes, Radius & Spacing'}</h3>
           <div className="grid grid-cols-2 gap-3">
             <label className="block space-y-1 text-xs">
@@ -885,7 +1105,7 @@ export function ThemeManagerModule({
               onChange={(e) =>
                 updateActiveTheme((th) => ({ ...th, layout: { ...th.layout, radiusLg: Number(e.target.value) } }))
               }
-              className="w-full accent-[#B88E38]"
+              className="w-full accent-[#7138F5]"
             />
           </label>
           <label className="block space-y-1 text-xs">
@@ -901,7 +1121,7 @@ export function ThemeManagerModule({
               onChange={(e) =>
                 updateActiveTheme((th) => ({ ...th, layout: { ...th.layout, sectionSpacing: Number(e.target.value) } }))
               }
-              className="w-full accent-[#B88E38]"
+              className="w-full accent-[#7138F5]"
             />
           </label>
         </div>

@@ -56,7 +56,7 @@ export function SafeRichText({ blocks, locale }: SafeRichTextProps) {
               <p
                 key={block.id}
                 style={textStyle}
-                className={`leading-7 opacity-90 ${spaceClass} ${alignClass} ${emphasisClass}`}
+                className={`mok-body opacity-90 ${spaceClass} ${alignClass} ${emphasisClass}`}
               >
                 {t(block.text, locale)}
                 {block.linkUrl && (
@@ -66,7 +66,7 @@ export function SafeRichText({ blocks, locale }: SafeRichTextProps) {
                       href={safeUrl(block.linkUrl)}
                       target={block.linkUrl.startsWith('http') ? '_blank' : undefined}
                       rel={block.linkUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-                      className="underline underline-offset-4 font-medium"
+                      className="underline underline-offset-4 font-medium hover:opacity-80 transition-opacity rounded-xs"
                       style={{ color: 'var(--mok-accent)' }}
                     >
                       {t(block.linkLabel, locale, block.linkUrl)}
@@ -80,7 +80,7 @@ export function SafeRichText({ blocks, locale }: SafeRichTextProps) {
               <ul
                 key={block.id}
                 style={textStyle}
-                className={`list-disc list-inside space-y-2 leading-7 opacity-90 ${spaceClass} ${alignClass}`}
+                className={`list-disc list-outside ps-6 space-y-2 mok-body opacity-90 ${spaceClass} ${alignClass}`}
               >
                 {(block.items || []).map((item, idx) => (
                   <li key={`${block.id}-${idx}`}>{t(item, locale)}</li>
@@ -92,7 +92,7 @@ export function SafeRichText({ blocks, locale }: SafeRichTextProps) {
               <ol
                 key={block.id}
                 style={textStyle}
-                className={`list-decimal list-inside space-y-2 leading-7 opacity-90 ${spaceClass} ${alignClass}`}
+                className={`list-decimal list-outside ps-6 space-y-2 mok-body opacity-90 ${spaceClass} ${alignClass}`}
               >
                 {(block.items || []).map((item, idx) => (
                   <li key={`${block.id}-${idx}`}>{t(item, locale)}</li>
@@ -103,8 +103,8 @@ export function SafeRichText({ blocks, locale }: SafeRichTextProps) {
             return (
               <blockquote
                 key={block.id}
-                style={{ borderColor: 'var(--mok-border)', color: block.color }}
-                className={`my-6 p-5 rounded-xl border bg-[var(--mok-surface)] leading-7 italic ${alignClass}`}
+                style={{ borderColor: 'var(--mok-border)', color: block.color, backgroundColor: 'var(--mok-surface-subtle)' }}
+                className={`my-6 p-5 sm:p-6 rounded-xl border mok-body italic ${alignClass}`}
               >
                 {t(block.text, locale)}
               </blockquote>
@@ -118,7 +118,7 @@ export function SafeRichText({ blocks, locale }: SafeRichTextProps) {
                   className="w-full max-h-[460px] object-cover rounded-xl border border-[var(--mok-border)]"
                 />
                 {t(block.imageAlt, locale) && (
-                  <figcaption className="mt-2 text-xs opacity-65 text-center">
+                  <figcaption className="mt-2.5 text-xs opacity-65 text-center">
                     {t(block.imageAlt, locale)}
                   </figcaption>
                 )}

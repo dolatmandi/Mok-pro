@@ -102,11 +102,14 @@ export function PWAInstallButton({ locale }: { locale: Locale }) {
 
       {showIosGuide && (
         <div
-          className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+          className="mok-modal-backdrop fixed inset-0 z-[60] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={() => setShowIosGuide(false)}
         >
           <div
-            className="w-full max-w-sm rounded-xl p-6 space-y-4 border shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label={locale === 'fa' ? 'افزودن به صفحه اصلی (iOS)' : 'Install on iPhone / iPad'}
+            className="mok-modal-panel w-full max-w-sm rounded-2xl p-6 space-y-4 border"
             style={{ backgroundColor: '#0B172A', borderColor: 'rgba(255,255,255,0.14)', color: '#F8FAFC' }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -117,7 +120,7 @@ export function PWAInstallButton({ locale }: { locale: Locale }) {
               <button
                 type="button"
                 onClick={() => setShowIosGuide(false)}
-                className="p-1 rounded hover:bg-white/10 cursor-pointer"
+                className="p-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
@@ -128,7 +131,7 @@ export function PWAInstallButton({ locale }: { locale: Locale }) {
                 ? 'در مرورگر Safari دکمه اشتراک‌گذاری (Share) را لمس کنید و گزینه «Add to Home Screen» را انتخاب نمایید.'
                 : 'Tap the Share button in Safari, then choose "Add to Home Screen" to install MOK.'}
             </p>
-            <div className="flex items-center gap-2 text-xs opacity-70">
+            <div className="flex items-center gap-2 text-xs opacity-75">
               <Share className="w-4 h-4" />
               <span>Share → Add to Home Screen</span>
             </div>
