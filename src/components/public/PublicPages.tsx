@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
 import QRCode from 'qrcode';
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   Bookmark,
@@ -24,8 +26,20 @@ import {
 import type { CmsState, Locale, StaticPage, VideoItem } from '../../types/cms';
 import { api } from '../../lib/api';
 import { formatNumber, safeUrl, t } from '../../lib/utils';
+import { MOK_SPRINGS, fadeUpVariants } from '../../lib/motion';
+import {
+  AnimatedCollapse,
+  MorphIndicator,
+  SpringButton,
+  SpringLink,
+  StaggerGroup,
+  StaggerItem,
+  TiltCard,
+  TiltLayer,
+} from '../motion/MokMotion';
 import { MokBrandMark, SafeImage } from '../shared/MokBrandMark';
 import { SafeRichText } from '../shared/SafeRichText';
+import { FeedbackNotice, Toast } from '../shared/UiPrimitives';
 
 interface CommonPageProps {
   state: CmsState;
@@ -35,6 +49,7 @@ interface CommonPageProps {
 
 export function DownloadPage({ state, locale }: CommonPageProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState('');
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [showQr, setShowQr] = useState(false);
   const [showVerifyHelp, setShowVerifyHelp] = useState(false);
@@ -56,46 +71,51 @@ export function DownloadPage({ state, locale }: CommonPageProps) {
     QRCode.toDataURL(apkDirectUrl, {
       width: 200,
       margin: 2,
-      color: { dark: '#0B172A', light: '#FFFFFF' },
+      color: { dark: '#05091B', light: '#FFFFFF' },
     })
       .then(setQrDataUrl)
       .catch(() => setQrDataUrl(''));
   }, [showQr, apkDirectUrl]);
 
-  const copyHash = async (id: string, value: string) => {
+  const copyHash = async (id: string, value: string, label?: string) => {
     try {
       await navigator.clipboard.writeText(value);
       setCopiedId(id);
+      setToastMsg(
+        label ||
+          (locale === 'fa' ? 'در حافظه کپی شد.' : 'Copied to clipboard.')
+      );
       setTimeout(() => setCopiedId(null), 1800);
+      setTimeout(() => setToastMsg(''), 2600);
     } catch {
       // ignore clipboard restrictions
     }
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 space-y-12 sm:space-y-14">
+    <div className="mok-container mok-section space-y-12">
       <div className="space-y-3 max-w-2xl">
         <p className="mok-eyebrow">
-          {state.settings.appPackageName || 'ir.mokplus.android'}
+          {state.settings.appPackageName || 'ir.mokpro.android'}
         </p>
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mok-headline">
+        <h1 className="mok-display mok-headline">
           {t(page?.title, locale, locale === 'fa' ? 'دانلود اپلیکیشن اندروید MOKPRO' : 'Download MOKPRO for Android')}
         </h1>
-        <p className="text-base opacity-75 mok-body">
+        <p className="text-base mok-muted mok-body">
           {t(page?.subtitle, locale)}
         </p>
       </div>
 
       {latest ? (
-        <div className="mok-card p-6 sm:p-10 space-y-8">
+        <div className="mok-card p-6 lg:p-8 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="flex items-center gap-4">
-              <MokBrandMark logoUrl={state.settings.logoUrl} size={56} />
+              <MokBrandMark logoUrl={state.settings.logoUrl} size={56} className="rounded-xl" />
               <div className="space-y-1">
-                <h2 className="text-2xl font-bold tracking-tight mok-headline">
+                <h2 className="mok-h3 mok-headline">
                   {state.settings.siteName} Android
                 </h2>
-                <p className="text-sm opacity-70 tabular-nums">
+                <p className="text-sm mok-muted tabular-nums">
                   {locale === 'fa' ? `نسخه ${latest.version}` : `Version ${latest.version}`} ·{' '}
                   {locale === 'fa' ? `کد ${latest.versionCode}` : `Build ${latest.versionCode}`} ·{' '}
                   {latest.minAndroid}
@@ -104,71 +124,78 @@ export function DownloadPage({ state, locale }: CommonPageProps) {
             </div>
 
             {latest.hasFile ? (
-              <a
+              <SpringLink
+                data-motion-spring="true"
                 href={`/api/apk/${encodeURIComponent(latest.id)}/download`}
-                className="mok-btn-accent h-12 px-7 text-sm"
+                className="mok-btn-primary px-6 text-sm"
               >
-                <Download className="w-4 h-4" />
+                <Download className="w-4 h-4" strokeWidth={1.75} />
                 <span>{locale === 'fa' ? `دانلود مستقیم (${latest.fileSize})` : `Download APK (${latest.fileSize})`}</span>
-              </a>
+              </SpringLink>
             ) : (
-              <div className="mok-surface-subtle px-5 py-3 text-xs leading-6 text-center max-w-xs opacity-80">
+              <FeedbackNotice tone="warning" className="max-w-xs text-xs">
                 {locale === 'fa'
                   ? 'فایل APK این نسخه هنوز در پنل مدیریت بارگذاری نشده است.'
                   : 'APK binary awaiting upload in Admin APK Manager.'}
-              </div>
+              </FeedbackNotice>
             )}
           </div>
 
           <div
-            className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-6 border-t"
-            style={{ borderColor: 'var(--mok-border)' }}
+            className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-6 border-t"
+            style={{ borderColor: 'var(--color-border)' }}
           >
             <div>
-              <p className="text-xs opacity-60">{locale === 'fa' ? 'آخرین نسخه' : 'Latest Version'}</p>
-              <p className="text-lg font-semibold mt-1 font-mono-tabular">{latest.version}</p>
+              <p className="text-xs mok-muted">{locale === 'fa' ? 'آخرین نسخه' : 'Latest Version'}</p>
+              <p className="text-lg font-bold mt-1 font-mono-tabular">{latest.version}</p>
             </div>
             <div>
-              <p className="text-xs opacity-60">{locale === 'fa' ? 'حجم فایل' : 'File Size'}</p>
-              <p className="text-lg font-semibold mt-1 font-mono-tabular">{latest.fileSize}</p>
+              <p className="text-xs mok-muted">{locale === 'fa' ? 'حجم فایل' : 'File Size'}</p>
+              <p className="text-lg font-bold mt-1 font-mono-tabular">{latest.fileSize}</p>
             </div>
             <div>
-              <p className="text-xs opacity-60">{locale === 'fa' ? 'تاریخ انتشار' : 'Release Date'}</p>
-              <p className="text-lg font-semibold mt-1 font-mono-tabular">{latest.releaseDate}</p>
+              <p className="text-xs mok-muted">{locale === 'fa' ? 'تاریخ انتشار' : 'Release Date'}</p>
+              <p className="text-lg font-bold mt-1 font-mono-tabular">{latest.releaseDate}</p>
             </div>
             <div>
-              <p className="text-xs opacity-60">{locale === 'fa' ? 'تعداد دانلود' : 'Downloads'}</p>
-              <p className="text-lg font-semibold mt-1 font-mono-tabular">{formatNumber(latest.downloadCount, locale)}</p>
+              <p className="text-xs mok-muted">{locale === 'fa' ? 'تعداد دانلود' : 'Downloads'}</p>
+              <p className="text-lg font-bold mt-1 font-mono-tabular">{formatNumber(latest.downloadCount, locale)}</p>
             </div>
           </div>
 
           {latest.sha256 && (
-            <div className="mok-surface-subtle p-4 sm:p-5 space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="mok-surface-subtle p-4 lg:p-6 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-xs font-medium opacity-75 flex items-center gap-1.5 mb-1">
-                    <ShieldCheck className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--mok-accent)' }} />
+                  <p className="text-xs font-medium mok-muted flex items-center gap-2 mb-1">
+                    <ShieldCheck className="w-4 h-4 shrink-0" strokeWidth={1.75} style={{ color: 'var(--color-accent)' }} />
                     <span>SHA-256 Checksum</span>
                   </p>
-                  <p dir="ltr" className="text-xs font-mono-tabular break-all opacity-85 text-start">
+                  <p dir="ltr" className="text-xs font-mono-tabular break-all text-[var(--color-text)] text-start">
                     {latest.sha256}
                   </p>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <SpringButton
+                    data-motion-spring="true"
                     aria-expanded={showVerifyHelp}
                     onClick={() => setShowVerifyHelp((v) => !v)}
-                    className="mok-btn-secondary h-9 px-3 text-xs font-medium"
+                    className="mok-btn-secondary px-4 text-xs"
                   >
                     {locale === 'fa' ? 'راهنمای بررسی' : 'How to verify'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => copyHash(latest.id, latest.sha256)}
-                    className="mok-btn-secondary h-9 px-3 text-xs font-medium"
+                  </SpringButton>
+                  <SpringButton
+                    data-motion-spring="true"
+                    onClick={() =>
+                      copyHash(
+                        latest.id,
+                        latest.sha256,
+                        locale === 'fa' ? 'کد SHA-256 کپی شد.' : 'SHA-256 checksum copied.'
+                      )
+                    }
+                    className="mok-btn-secondary px-4 text-xs"
                   >
-                    <Copy className="w-3.5 h-3.5" />
+                    <Copy className="w-4 h-4" strokeWidth={1.75} />
                     <span>
                       {copiedId === latest.id
                         ? locale === 'fa'
@@ -178,35 +205,39 @@ export function DownloadPage({ state, locale }: CommonPageProps) {
                           ? 'کپی'
                           : 'Copy'}
                     </span>
-                  </button>
+                  </SpringButton>
                 </div>
               </div>
-              {showVerifyHelp && (
+              <AnimatedCollapse open={showVerifyHelp}>
                 <div
-                  className="pt-3 border-t text-xs space-y-2 opacity-80"
-                  style={{ borderColor: 'var(--mok-border)' }}
+                  className="pt-4 border-t text-xs space-y-2 mok-muted"
+                  style={{ borderColor: 'var(--color-border)' }}
                 >
                   <p>
                     {locale === 'fa'
                       ? 'برای اطمینان از اصالت فایل، خروجی دستورات زیر را با مقدار بالا مقایسه کنید:'
                       : 'Verify file integrity by comparing the output of these commands against the hash above:'}
                   </p>
-                  <pre dir="ltr" className="p-3 rounded-lg bg-black/5 dark:bg-white/5 overflow-x-auto font-mono-tabular text-[11px] leading-relaxed">
+                  <pre
+                    dir="ltr"
+                    className="p-4 rounded-lg overflow-x-auto font-mono-tabular text-xs leading-relaxed text-[var(--color-text)] border"
+                    style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
+                  >
 {`Linux/macOS: sha256sum MOK-v${latest.version}.apk
 Windows PS:  Get-FileHash MOK-v${latest.version}.apk -Algorithm SHA256`}
                   </pre>
                 </div>
-              )}
+              </AnimatedCollapse>
             </div>
           )}
 
           {/* Device hint, QR Code & Share controls */}
           <div
-            className="pt-5 border-t flex flex-wrap items-center justify-between gap-4 text-xs"
-            style={{ borderColor: 'var(--mok-border)' }}
+            className="pt-6 border-t flex flex-wrap items-center justify-between gap-4 text-xs"
+            style={{ borderColor: 'var(--color-border)' }}
           >
-            <div className="flex items-center gap-2 opacity-75">
-              <Smartphone className="w-4 h-4 shrink-0" style={{ color: 'var(--mok-accent)' }} />
+            <div className="flex items-center gap-2 mok-muted">
+              <Smartphone className="w-4 h-4 shrink-0" strokeWidth={1.75} style={{ color: 'var(--color-accent)' }} />
               <span>
                 {isAndroidDevice
                   ? locale === 'fa'
@@ -219,28 +250,34 @@ Windows PS:  Get-FileHash MOK-v${latest.version}.apk -Algorithm SHA256`}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
+              <SpringButton
+                data-motion-spring="true"
                 aria-expanded={showQr}
                 onClick={() => setShowQr((v) => !v)}
-                className="mok-btn-secondary h-9 px-3 text-xs font-medium"
+                className="mok-btn-secondary px-4 text-xs"
               >
-                <QrCode className="w-3.5 h-3.5" />
+                <QrCode className="w-4 h-4" strokeWidth={1.75} />
                 <span>{showQr ? (locale === 'fa' ? 'بستن QR' : 'Hide QR') : locale === 'fa' ? 'کد QR' : 'QR Code'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => copyHash('share', shareUrl)}
-                className="mok-btn-secondary h-9 px-3 text-xs font-medium"
+              </SpringButton>
+              <SpringButton
+                data-motion-spring="true"
+                onClick={() =>
+                  copyHash(
+                    'share',
+                    shareUrl,
+                    locale === 'fa' ? 'لینک صفحه دانلود کپی شد.' : 'Download link copied.'
+                  )
+                }
+                className="mok-btn-secondary px-4 text-xs"
               >
-                <Share2 className="w-3.5 h-3.5" />
+                <Share2 className="w-4 h-4" strokeWidth={1.75} />
                 <span>{copiedId === 'share' ? (locale === 'fa' ? 'لینک کپی شد' : 'Link copied') : locale === 'fa' ? 'کپی لینک' : 'Copy link'}</span>
-              </button>
+              </SpringButton>
               <a
                 href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(`MOK Android v${latest.version}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mok-btn-secondary h-9 px-3 text-xs font-medium"
+                className="mok-btn-ghost px-3 text-xs"
               >
                 Telegram
               </a>
@@ -248,38 +285,40 @@ Windows PS:  Get-FileHash MOK-v${latest.version}.apk -Algorithm SHA256`}
                 href={`https://wa.me/?text=${encodeURIComponent(`MOK Android v${latest.version} — ${shareUrl}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mok-btn-secondary h-9 px-3 text-xs font-medium"
+                className="mok-btn-ghost px-3 text-xs"
               >
                 WhatsApp
               </a>
             </div>
           </div>
 
-          {showQr && qrDataUrl && (
-            <div className="mok-dropdown-panel flex flex-col items-center gap-2.5 pt-2">
+          <AnimatedCollapse open={showQr && Boolean(qrDataUrl)}>
+            <div className="flex flex-col items-center gap-3 pt-2">
               <img
                 src={qrDataUrl}
                 alt="APK download QR code"
-                className="w-44 h-44 rounded-xl border bg-white p-2.5"
-                style={{ borderColor: 'var(--mok-border)', boxShadow: 'var(--mok-shadow-sm)' }}
+                width={176}
+                height={176}
+                className="w-44 h-44 rounded-xl border bg-white p-2"
+                style={{ borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-sm)' }}
               />
-              <p className="text-xs opacity-65">
+              <p className="text-xs mok-muted">
                 {locale === 'fa' ? 'اسکن با دوربین گوشی اندروید' : 'Scan with your Android camera'}
               </p>
             </div>
-          )}
+          </AnimatedCollapse>
 
           <div className="space-y-2 pt-2">
-            <h3 className="text-base font-semibold">
+            <h3 className="text-base font-bold">
               {locale === 'fa' ? 'یادداشت انتشار و تغییرات' : 'Release Notes'}
             </h3>
-            <p className="text-sm mok-body opacity-80 whitespace-pre-line">
+            <p className="text-sm mok-body mok-muted whitespace-pre-line">
               {t(latest.releaseNotes, locale)}
             </p>
           </div>
         </div>
       ) : (
-        <div className="mok-card p-10 text-center text-sm opacity-75">
+        <div className="mok-card p-8 text-center text-sm mok-muted">
           {locale === 'fa' ? 'در حال حاضر نسخه منتشرشده‌ای وجود ندارد.' : 'No APK release is currently published.'}
         </div>
       )}
@@ -292,7 +331,7 @@ Windows PS:  Get-FileHash MOK-v${latest.version}.apk -Algorithm SHA256`}
 
       {state.settings.allowPreviousApks && previous.length > 0 && (
         <div className="space-y-4">
-          <h2 className="text-xl font-bold tracking-tight">
+          <h2 className="mok-h3 mok-headline">
             {locale === 'fa' ? 'آرشیو نسخه‌های قبلی' : 'Previous Versions'}
           </h2>
           <div className="mok-card overflow-x-auto">
@@ -308,22 +347,22 @@ Windows PS:  Get-FileHash MOK-v${latest.version}.apk -Algorithm SHA256`}
               </thead>
               <tbody>
                 {previous.map((apk) => (
-                  <tr key={apk.id} className="transition-colors hover:bg-[var(--mok-surface-subtle)]">
+                  <tr key={apk.id} className="transition-colors hover:bg-[var(--color-surface-subtle)]">
                     <td className="font-mono-tabular font-medium">v{apk.version}</td>
-                    <td className="font-mono-tabular opacity-75">{apk.releaseDate}</td>
-                    <td className="font-mono-tabular opacity-75">{apk.fileSize}</td>
-                    <td className="opacity-75">{apk.minAndroid}</td>
+                    <td className="font-mono-tabular mok-muted">{apk.releaseDate}</td>
+                    <td className="font-mono-tabular mok-muted">{apk.fileSize}</td>
+                    <td className="mok-muted">{apk.minAndroid}</td>
                     <td className="text-end">
                       {apk.hasFile ? (
                         <a
                           href={`/api/apk/${encodeURIComponent(apk.id)}/download`}
-                          className="text-xs font-semibold underline underline-offset-4 hover:opacity-80 transition-opacity rounded-xs"
-                          style={{ color: 'var(--mok-accent)' }}
+                          className="text-xs font-medium underline underline-offset-4 hover:opacity-80 transition-opacity rounded"
+                          style={{ color: 'var(--color-accent)' }}
                         >
                           {locale === 'fa' ? 'دانلود' : 'Download'}
                         </a>
                       ) : (
-                        <span className="text-xs opacity-50">—</span>
+                        <span className="text-xs mok-muted">—</span>
                       )}
                     </td>
                   </tr>
@@ -333,6 +372,12 @@ Windows PS:  Get-FileHash MOK-v${latest.version}.apk -Algorithm SHA256`}
           </div>
         </div>
       )}
+
+      <AnimatePresence>
+        {toastMsg && (
+          <Toast key="download-toast" message={toastMsg} tone="success" onClose={() => setToastMsg('')} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -340,21 +385,21 @@ Windows PS:  Get-FileHash MOK-v${latest.version}.apk -Algorithm SHA256`}
 export function AboutPage({ state, locale }: CommonPageProps) {
   const page = state.pages.find((p) => p.slug === 'about');
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-10">
+    <div className="mok-container mok-section space-y-8">
       <div className="space-y-3 max-w-3xl">
         <p className="mok-eyebrow">MOKPRO · Music Organizations of Kermanshah</p>
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mok-headline">
+        <h1 className="mok-display mok-headline">
           {t(page?.title, locale, locale === 'fa' ? 'درباره MOKPRO' : 'About MOKPRO')}
         </h1>
-        <p className="text-base opacity-75 leading-7">{t(page?.subtitle, locale)}</p>
+        <p className="text-base mok-muted mok-body">{t(page?.subtitle, locale)}</p>
       </div>
       {page?.heroImage && (
         <div
           className="overflow-hidden border"
           style={{
-            borderRadius: 'var(--mok-radius-lg)',
-            borderColor: 'var(--mok-border)',
-            boxShadow: 'var(--mok-shadow-md)',
+            borderRadius: 'var(--radius-card)',
+            borderColor: 'var(--color-border)',
+            boxShadow: 'var(--shadow-md)',
           }}
         >
           <SafeImage
@@ -377,35 +422,31 @@ export function CustomPageView({
   onNavigate,
 }: CommonPageProps & { page: StaticPage }) {
   const layout = page.layout || 'default';
-  const containerClass =
-    layout === 'wide'
-      ? 'mok-container'
-      : 'max-w-5xl mx-auto px-4 sm:px-6 lg:px-8';
 
   if (layout === 'split') {
     return (
-      <div className="mok-container py-14 sm:py-16 space-y-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div className="mok-container mok-section space-y-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-6 space-y-4">
             <p className="mok-eyebrow">{state.settings.siteName || 'MOKPRO'}</p>
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mok-headline">
+            <h1 className="mok-display mok-headline">
               {t(page.title, locale)}
             </h1>
             {t(page.subtitle, locale) && (
-              <p className="text-base opacity-80 mok-body">{t(page.subtitle, locale)}</p>
+              <p className="text-base mok-muted mok-body">{t(page.subtitle, locale)}</p>
             )}
             <div className="flex flex-wrap gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => onNavigate('/contact')}
-                className="mok-btn-accent h-11 px-5 text-sm"
+                className="mok-btn-primary px-6 text-sm"
               >
                 {locale === 'fa' ? 'ارتباط با دبیرخانه' : 'Contact Us'}
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('/')}
-                className="mok-btn-secondary h-11 px-5 text-sm"
+                className="mok-btn-secondary px-6 text-sm"
               >
                 {locale === 'fa' ? 'بازگشت به خانه' : 'Back Home'}
               </button>
@@ -415,9 +456,9 @@ export function CustomPageView({
             <div
               className="lg:col-span-6 overflow-hidden border"
               style={{
-                borderRadius: 'var(--mok-radius-lg)',
-                borderColor: 'var(--mok-border)',
-                boxShadow: 'var(--mok-shadow-md)',
+                borderRadius: 'var(--radius-card)',
+                borderColor: 'var(--color-border)',
+                boxShadow: 'var(--shadow-md)',
               }}
             >
               <SafeImage
@@ -435,23 +476,23 @@ export function CustomPageView({
   }
 
   return (
-    <div className={`${containerClass} py-14 sm:py-16 space-y-10`}>
+    <div className="mok-container mok-section space-y-8">
       <div className="space-y-3 max-w-3xl">
         <p className="mok-eyebrow">{state.settings.siteName || 'MOKPRO'}</p>
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mok-headline">
+        <h1 className="mok-display mok-headline">
           {t(page.title, locale)}
         </h1>
         {t(page.subtitle, locale) && (
-          <p className="text-base opacity-80 mok-body">{t(page.subtitle, locale)}</p>
+          <p className="text-base mok-muted mok-body">{t(page.subtitle, locale)}</p>
         )}
       </div>
       {page.heroImage && (
         <div
           className="overflow-hidden border"
           style={{
-            borderRadius: 'var(--mok-radius-lg)',
-            borderColor: 'var(--mok-border)',
-            boxShadow: 'var(--mok-shadow-md)',
+            borderRadius: 'var(--radius-card)',
+            borderColor: 'var(--color-border)',
+            boxShadow: 'var(--shadow-md)',
           }}
         >
           <SafeImage
@@ -498,13 +539,13 @@ export function VideosPage({
   });
 
   return (
-    <div className="mok-container py-14 sm:py-16 space-y-10">
+    <div className="mok-container mok-section space-y-8">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mok-headline">
+          <h1 className="mok-display mok-headline">
             {locale === 'fa' ? 'گالری ویدیوها' : 'Video Gallery'}
           </h1>
-          <p className="text-base opacity-75 mok-body">
+          <p className="text-base mok-muted mok-body">
             {locale === 'fa'
               ? 'مجموعه ویدیوهای معرفی، آموزش موسیقی و راهنمای استفاده از اپلیکیشن MOK.'
               : 'Educational sessions, platform walkthroughs, and curated music videos.'}
@@ -512,15 +553,18 @@ export function VideosPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 sm:flex-none min-w-[210px]">
-            <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 opacity-50 pointer-events-none" />
+          <div className="relative flex-1 sm:flex-none min-w-[220px]">
+            <Search
+              strokeWidth={1.75}
+              className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 mok-muted pointer-events-none"
+            />
             <input
               type="search"
               aria-label={locale === 'fa' ? 'جستجو در ویدیوها' : 'Search videos'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={locale === 'fa' ? 'جستجو در ویدیوها...' : 'Search videos...'}
-              className="mok-input ps-9 pe-3"
+              className="mok-input ps-10 pe-3"
             />
           </div>
           {collections.length > 1 && (
@@ -546,36 +590,40 @@ export function VideosPage({
           <button
             type="button"
             onClick={() => onPlayVideo(featuredVideos[0])}
-            className="lg:col-span-7 relative aspect-video lg:aspect-auto min-h-[280px] bg-slate-900 group cursor-pointer overflow-hidden"
+            className="lg:col-span-7 relative aspect-video lg:aspect-auto min-h-[280px] group cursor-pointer overflow-hidden"
+            style={{ backgroundColor: 'var(--color-media-base)' }}
           >
             <SafeImage
               src={featuredVideos[0].thumbnailUrl}
               alt={t(featuredVideos[0].title, locale)}
               className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-[#05091B]/45 flex items-center justify-center">
-              <span className="w-14 h-14 rounded-full bg-[#7138F5] text-white flex items-center justify-center shadow-lg transition-transform duration-200 ease-out group-hover:scale-110 group-hover:bg-[#963BFF]">
-                <Play className="w-6 h-6 fill-current ms-0.5" />
+            <div className="absolute inset-0 bg-[#05091B]/42 flex items-center justify-center">
+              <span
+                className="w-14 h-14 rounded-full text-white flex items-center justify-center transition-transform duration-200 ease-out group-hover:scale-105"
+                style={{ backgroundColor: 'var(--color-primary)', boxShadow: 'var(--shadow-md)' }}
+              >
+                <Play className="w-6 h-6 fill-current ms-0.5" strokeWidth={1.75} />
               </span>
             </div>
           </button>
-          <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-center space-y-4">
+          <div className="lg:col-span-5 p-6 lg:p-8 flex flex-col justify-center space-y-4">
             <p className="mok-eyebrow">
               {locale === 'fa' ? 'ویدیوی برگزیده' : 'Featured Video'}
             </p>
-            <h2 className="text-2xl font-bold leading-snug mok-headline">{t(featuredVideos[0].title, locale)}</h2>
-            <p className="text-sm opacity-75 mok-body">{t(featuredVideos[0].description, locale)}</p>
-            <div className="text-xs opacity-60 tabular-nums">
+            <h2 className="mok-h3 mok-headline">{t(featuredVideos[0].title, locale)}</h2>
+            <p className="text-sm mok-muted mok-body">{t(featuredVideos[0].description, locale)}</p>
+            <div className="text-xs mok-muted tabular-nums">
               {t(featuredVideos[0].category, locale)} · {featuredVideos[0].duration}
             </div>
-            <button
-              type="button"
+            <SpringButton
+              data-motion-spring="true"
               onClick={() => onPlayVideo(featuredVideos[0])}
-              className="mok-btn-primary w-fit h-10 px-5 text-xs"
+              className="mok-btn-primary w-fit px-6 text-sm"
             >
-              <Play className="w-3.5 h-3.5 fill-current" />
+              <Play className="w-4 h-4 fill-current" strokeWidth={1.75} />
               <span>{locale === 'fa' ? 'پخش ویدیو' : 'Watch Now'}</span>
-            </button>
+            </SpringButton>
           </div>
         </div>
       )}
@@ -586,11 +634,16 @@ export function VideosPage({
             type="button"
             role="tab"
             aria-selected={selectedCategory === 'all'}
-            data-active={selectedCategory === 'all'}
             onClick={() => setSelectedCategory('all')}
-            className="mok-segmented-btn"
+            className={`mok-segmented-btn relative ${selectedCategory === 'all' ? 'text-[var(--color-primary-text)] font-bold' : ''}`}
           >
-            {locale === 'fa' ? 'همه' : 'All'}
+            {selectedCategory === 'all' && (
+              <MorphIndicator
+                layoutId="videos-cat-pill"
+                className="absolute inset-0 rounded-[6px] bg-[var(--color-primary)] -z-0"
+              />
+            )}
+            <span className="relative z-10">{locale === 'fa' ? 'همه' : 'All'}</span>
           </button>
           {categories.map((cat) => (
             <button
@@ -598,58 +651,78 @@ export function VideosPage({
               type="button"
               role="tab"
               aria-selected={selectedCategory === cat}
-              data-active={selectedCategory === cat}
               onClick={() => setSelectedCategory(cat)}
-              className="mok-segmented-btn"
+              className={`mok-segmented-btn relative ${selectedCategory === cat ? 'text-[var(--color-primary-text)] font-bold' : ''}`}
             >
-              {cat}
+              {selectedCategory === cat && (
+                <MorphIndicator
+                  layoutId="videos-cat-pill"
+                  className="absolute inset-0 rounded-[6px] bg-[var(--color-primary)] -z-0"
+                />
+              )}
+              <span className="relative z-10">{cat}</span>
             </button>
           ))}
         </div>
       )}
 
       {filtered.length === 0 ? (
-        <div className="mok-card p-12 text-center text-sm opacity-75">
+        <div className="mok-card p-12 text-center text-sm mok-muted">
           {locale === 'fa' ? 'ویدیویی با این فیلتر یافت نشد.' : 'No videos match your filter.'}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <StaggerGroup
+          key={`${selectedCategory}-${selectedCollection}-${q}`}
+          immediate
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6"
+        >
           {filtered.map((video) => (
-            <button
-              key={video.id}
-              type="button"
-              onClick={() => onPlayVideo(video)}
-              className="mok-card-interactive overflow-hidden text-start group cursor-pointer flex flex-col"
-            >
-              <div className="relative aspect-video overflow-hidden bg-slate-900">
-                <SafeImage
-                  src={video.thumbnailUrl}
-                  alt={t(video.title, locale)}
-                  className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#05091B]/80 via-[#05091B]/20 to-transparent flex items-center justify-center">
-                  <span className="w-12 h-12 rounded-full bg-[#7138F5] text-white flex items-center justify-center shadow-lg transition-transform duration-200 ease-out group-hover:scale-110 group-hover:bg-[#963BFF]">
-                    <Play className="w-5 h-5 fill-current ms-0.5" />
-                  </span>
-                </div>
-              </div>
-              <div className="p-5 sm:p-6 space-y-2 flex-1 flex flex-col">
-                <div className="text-xs opacity-60 flex items-center gap-2 tabular-nums">
-                  <span>{t(video.category, locale)}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{video.duration}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1">
-                    <Eye className="w-3 h-3" />
-                    {formatNumber(video.viewCount || 0, locale)}
-                  </span>
-                </div>
-                <h2 className="text-base font-semibold leading-snug">{t(video.title, locale)}</h2>
-                <p className="text-sm opacity-75 line-clamp-2 mok-body">{t(video.description, locale)}</p>
-              </div>
-            </button>
+            <StaggerItem key={video.id}>
+              <TiltCard className="h-full" maxRotateX={5} maxRotateY={5}>
+                <button
+                  type="button"
+                  onClick={() => onPlayVideo(video)}
+                  className="mok-card-interactive w-full h-full overflow-hidden text-start group cursor-pointer flex flex-col"
+                >
+                  <div
+                    className="relative aspect-video overflow-hidden"
+                    style={{ backgroundColor: 'var(--color-media-base)' }}
+                  >
+                    <SafeImage
+                      src={video.thumbnailUrl}
+                      alt={t(video.title, locale)}
+                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#05091B]/52 via-transparent to-transparent flex items-center justify-center">
+                      <TiltLayer>
+                        <span
+                          className="w-12 h-12 rounded-full text-white flex items-center justify-center transition-transform duration-200 ease-out group-hover:scale-108"
+                          style={{ backgroundColor: 'var(--color-primary)', boxShadow: 'var(--shadow-md)' }}
+                        >
+                          <Play className="w-5 h-5 fill-current ms-0.5" strokeWidth={1.75} />
+                        </span>
+                      </TiltLayer>
+                    </div>
+                  </div>
+                  <div className="p-6 space-y-2 flex-1 flex flex-col">
+                    <div className="text-xs mok-muted flex items-center gap-2 tabular-nums">
+                      <span>{t(video.category, locale)}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{video.duration}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <Eye className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        {formatNumber(video.viewCount || 0, locale)}
+                      </span>
+                    </div>
+                    <h2 className="text-base font-bold leading-snug">{t(video.title, locale)}</h2>
+                    <p className="text-sm mok-muted line-clamp-2 mok-body">{t(video.description, locale)}</p>
+                  </div>
+                </button>
+              </TiltCard>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGroup>
       )}
     </div>
   );
@@ -669,12 +742,12 @@ export function FaqPage({ state, locale }: CommonPageProps) {
       : published.filter((f) => t(f.category, locale) === selectedCategory);
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-10">
+    <div className="max-w-3xl mx-auto px-4 md:px-6 mok-section space-y-8">
       <div className="space-y-3 text-center">
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mok-headline">
+        <h1 className="mok-display mok-headline">
           {locale === 'fa' ? 'پرسش‌های متداول' : 'Frequently Asked Questions'}
         </h1>
-        <p className="text-base opacity-75">
+        <p className="text-base mok-muted mok-body mx-auto">
           {locale === 'fa'
             ? 'پاسخ سوالات پرتکرار درباره دانلود، نصب و استفاده از اپلیکیشن MOK.'
             : 'Answers to common questions about installing, updating, and using MOK.'}
@@ -688,11 +761,16 @@ export function FaqPage({ state, locale }: CommonPageProps) {
               type="button"
               role="tab"
               aria-selected={selectedCategory === 'all'}
-              data-active={selectedCategory === 'all'}
               onClick={() => setSelectedCategory('all')}
-              className="mok-segmented-btn"
+              className={`mok-segmented-btn relative ${selectedCategory === 'all' ? 'text-[var(--color-primary-text)] font-bold' : ''}`}
             >
-              {locale === 'fa' ? 'همه' : 'All'}
+              {selectedCategory === 'all' && (
+                <MorphIndicator
+                  layoutId="faq-cat-pill"
+                  className="absolute inset-0 rounded-[6px] bg-[var(--color-primary)] -z-0"
+                />
+              )}
+              <span className="relative z-10">{locale === 'fa' ? 'همه' : 'All'}</span>
             </button>
             {categories.map((cat) => (
               <button
@@ -700,45 +778,61 @@ export function FaqPage({ state, locale }: CommonPageProps) {
                 type="button"
                 role="tab"
                 aria-selected={selectedCategory === cat}
-                data-active={selectedCategory === cat}
                 onClick={() => setSelectedCategory(cat)}
-                className="mok-segmented-btn"
+                className={`mok-segmented-btn relative ${selectedCategory === cat ? 'text-[var(--color-primary-text)] font-bold' : ''}`}
               >
-                {cat}
+                {selectedCategory === cat && (
+                  <MorphIndicator
+                    layoutId="faq-cat-pill"
+                    className="absolute inset-0 rounded-[6px] bg-[var(--color-primary)] -z-0"
+                  />
+                )}
+                <span className="relative z-10">{cat}</span>
               </button>
             ))}
           </div>
         </div>
       )}
 
-      <div className="divide-y border-y" style={{ borderColor: 'var(--mok-border)' }}>
+      <StaggerGroup
+        key={selectedCategory}
+        immediate
+        tight
+        className="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]"
+      >
         {filtered.map((faq) => {
           const isOpen = openId === faq.id;
           const panelId = `faq-panel-${faq.id}`;
           return (
-            <div key={faq.id}>
+            <StaggerItem key={faq.id} subtle>
               <button
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpenId(isOpen ? null : faq.id)}
-                className="w-full py-5 px-1 flex items-center justify-between gap-4 text-start cursor-pointer transition-colors hover:opacity-90 rounded-xs"
+                className="w-full min-h-11 py-4 px-1 flex items-center justify-between gap-4 text-start cursor-pointer transition-colors hover:text-[var(--color-accent)] rounded"
               >
                 <div className="space-y-1">
-                  <p className="text-xs opacity-55">{t(faq.category, locale)}</p>
+                  <p className="text-xs mok-muted">{t(faq.category, locale)}</p>
                   <p className="text-base font-medium leading-snug">{t(faq.question, locale)}</p>
                 </div>
-                <ChevronDown className={`w-4 h-4 shrink-0 opacity-70 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                <motion.span
+                  animate={{ rotate: isOpen ? 180 : 0 }}
+                  transition={MOK_SPRINGS.responsive}
+                  className="shrink-0 inline-flex"
+                >
+                  <ChevronDown strokeWidth={1.75} className="w-4 h-4 mok-muted" />
+                </motion.span>
               </button>
-              {isOpen && (
-                <div id={panelId} className="pb-5 px-1 text-sm mok-body opacity-80">
+              <AnimatedCollapse open={isOpen}>
+                <div id={panelId} className="pb-4 px-1 text-sm mok-body mok-muted">
                   {t(faq.answer, locale)}
                 </div>
-              )}
-            </div>
+              </AnimatedCollapse>
+            </StaggerItem>
           );
         })}
-      </div>
+      </StaggerGroup>
     </div>
   );
 }
@@ -753,13 +847,13 @@ export function NewsListPage({ state, locale, onNavigate }: CommonPageProps) {
       : published.filter((n) => t(n.category, locale) === selectedCategory);
 
   return (
-    <div className="mok-container py-14 sm:py-16 space-y-10">
+    <div className="mok-container mok-section space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mok-headline">
+          <h1 className="mok-display mok-headline">
             {locale === 'fa' ? 'اخبار و اطلاعیه‌ها' : 'News & Announcements'}
           </h1>
-          <p className="text-base opacity-75 mok-body">
+          <p className="text-base mok-muted mok-body">
             {locale === 'fa' ? 'تازه‌ترین گزارش‌ها و تغییرات رسمی پلتفرم MOK.' : 'Latest releases and official updates from MOK.'}
           </p>
         </div>
@@ -770,11 +864,16 @@ export function NewsListPage({ state, locale, onNavigate }: CommonPageProps) {
               type="button"
               role="tab"
               aria-selected={selectedCategory === 'all'}
-              data-active={selectedCategory === 'all'}
               onClick={() => setSelectedCategory('all')}
-              className="mok-segmented-btn"
+              className={`mok-segmented-btn relative ${selectedCategory === 'all' ? 'text-[var(--color-primary-text)] font-bold' : ''}`}
             >
-              {locale === 'fa' ? 'همه' : 'All'}
+              {selectedCategory === 'all' && (
+                <MorphIndicator
+                  layoutId="news-cat-pill"
+                  className="absolute inset-0 rounded-[6px] bg-[var(--color-primary)] -z-0"
+                />
+              )}
+              <span className="relative z-10">{locale === 'fa' ? 'همه' : 'All'}</span>
             </button>
             {categories.map((cat) => (
               <button
@@ -782,11 +881,16 @@ export function NewsListPage({ state, locale, onNavigate }: CommonPageProps) {
                 type="button"
                 role="tab"
                 aria-selected={selectedCategory === cat}
-                data-active={selectedCategory === cat}
                 onClick={() => setSelectedCategory(cat)}
-                className="mok-segmented-btn"
+                className={`mok-segmented-btn relative ${selectedCategory === cat ? 'text-[var(--color-primary-text)] font-bold' : ''}`}
               >
-                {cat}
+                {selectedCategory === cat && (
+                  <MorphIndicator
+                    layoutId="news-cat-pill"
+                    className="absolute inset-0 rounded-[6px] bg-[var(--color-primary)] -z-0"
+                  />
+                )}
+                <span className="relative z-10">{cat}</span>
               </button>
             ))}
           </div>
@@ -794,44 +898,54 @@ export function NewsListPage({ state, locale, onNavigate }: CommonPageProps) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="mok-card p-12 text-center text-sm opacity-75">
+        <div className="mok-card p-12 text-center text-sm mok-muted">
           {locale === 'fa' ? 'مطلبی منتشر نشده است.' : 'No announcements published yet.'}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <StaggerGroup
+          key={selectedCategory}
+          immediate
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6"
+        >
           {filtered.map((article) => (
-            <article
-              key={article.id}
-              role="link"
-              tabIndex={0}
-              onClick={() => onNavigate(`/news/${article.slug}`)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onNavigate(`/news/${article.slug}`);
-                }
-              }}
-              className="mok-card-interactive overflow-hidden cursor-pointer flex flex-col group"
-            >
-              <div className="aspect-[4/3] overflow-hidden">
-                <SafeImage
-                  src={article.featuredImage}
-                  alt={t(article.title, locale)}
-                  className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
-                />
-              </div>
-              <div className="p-5 sm:p-6 space-y-2.5 flex-1 flex flex-col">
-                <div className="text-xs opacity-60 flex items-center gap-2 tabular-nums">
-                  <span>{t(article.category, locale)}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{article.publishedAt}</span>
-                </div>
-                <h2 className="text-lg font-semibold leading-snug">{t(article.title, locale)}</h2>
-                <p className="text-sm opacity-75 mok-body line-clamp-3">{t(article.excerpt, locale)}</p>
-              </div>
-            </article>
+            <StaggerItem key={article.id}>
+              <TiltCard className="h-full" maxRotateX={4.5} maxRotateY={4.5}>
+                <article
+                  role="link"
+                  tabIndex={0}
+                  onClick={() => onNavigate(`/news/${article.slug}`)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onNavigate(`/news/${article.slug}`);
+                    }
+                  }}
+                  className="mok-card-interactive h-full overflow-hidden cursor-pointer flex flex-col group"
+                >
+                  <div
+                    className="aspect-[4/3] overflow-hidden"
+                    style={{ backgroundColor: 'var(--color-media-base)' }}
+                  >
+                    <SafeImage
+                      src={article.featuredImage}
+                      alt={t(article.title, locale)}
+                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-6 space-y-2 flex-1 flex flex-col">
+                    <div className="text-xs mok-muted flex items-center gap-2 tabular-nums">
+                      <span>{t(article.category, locale)}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{article.publishedAt}</span>
+                    </div>
+                    <h2 className="text-lg font-bold leading-snug">{t(article.title, locale)}</h2>
+                    <p className="text-sm mok-muted mok-body line-clamp-3">{t(article.excerpt, locale)}</p>
+                  </div>
+                </article>
+              </TiltCard>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGroup>
       )}
     </div>
   );
@@ -849,7 +963,8 @@ export function NewsDetailPage({
   bookmarkedNewsIds?: string[];
   onToggleBookmarkNews?: (newsId: string) => void;
 }) {
-  const [progress, setProgress] = useState(0);
+  const rawProgress = useMotionValue(0);
+  const smoothScaleX = useSpring(rawProgress, MOK_SPRINGS.gentle);
   const [copied, setCopied] = useState(false);
   const article = state.news.find((n) => n.slug === slug && n.status === 'published');
   const BackIcon = locale === 'fa' ? ArrowRight : ArrowLeft;
@@ -859,27 +974,27 @@ export function NewsDetailPage({
       const doc = document.documentElement;
       const total = doc.scrollHeight - doc.clientHeight;
       if (total <= 0) {
-        setProgress(100);
+        rawProgress.set(1);
         return;
       }
-      setProgress(Math.min(100, Math.max(0, Math.round((window.scrollY / total) * 100))));
+      rawProgress.set(Math.min(1, Math.max(0, window.scrollY / total)));
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
-  }, [slug]);
+  }, [slug, rawProgress]);
 
   if (!article) {
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center space-y-4">
-        <h1 className="text-2xl font-bold">{locale === 'fa' ? 'مطلب یافت نشد' : 'Article not found'}</h1>
-        <button
-          type="button"
+      <div className="max-w-3xl mx-auto px-4 md:px-6 mok-section text-center space-y-4">
+        <h1 className="mok-h2 mok-headline">{locale === 'fa' ? 'مطلب یافت نشد' : 'Article not found'}</h1>
+        <SpringButton
+          data-motion-spring="true"
           onClick={() => onNavigate('/news')}
-          className="mok-btn-primary px-5 py-2.5 text-sm font-semibold cursor-pointer"
+          className="mok-btn-primary px-6 text-sm"
         >
           {locale === 'fa' ? 'بازگشت به اخبار' : 'Back to News'}
-        </button>
+        </SpringButton>
       </div>
     );
   }
@@ -894,7 +1009,7 @@ export function NewsDetailPage({
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      setTimeout(() => setCopied(false), 2200);
     } catch {
       // ignore
     }
@@ -902,21 +1017,25 @@ export function NewsDetailPage({
 
   return (
     <>
-      <div className="fixed top-16 inset-x-0 h-[2px] z-40 bg-transparent pointer-events-none">
-        <div
-          className="h-full transition-[width] duration-100"
-          style={{ width: `${progress}%`, backgroundColor: 'var(--mok-accent)' }}
+      <div className="fixed top-16 inset-x-0 h-[2px] z-[var(--z-header)] bg-transparent pointer-events-none">
+        <motion.div
+          className="h-full origin-start"
+          style={{
+            scaleX: smoothScaleX,
+            backgroundColor: 'var(--color-accent)',
+            transformOrigin: locale === 'fa' ? 'right center' : 'left center',
+          }}
         />
       </div>
 
-      <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 space-y-8">
+      <article className="max-w-4xl mx-auto px-4 md:px-6 mok-section space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => onNavigate('/news')}
-            className="mok-btn-ghost h-9 px-2.5 text-sm opacity-80 hover:opacity-100"
+            className="mok-btn-ghost px-3 text-sm"
           >
-            <BackIcon className="w-4 h-4" />
+            <BackIcon className="w-4 h-4" strokeWidth={1.75} />
             <span>{locale === 'fa' ? 'بازگشت به آرشیو اخبار' : 'Back to News'}</span>
           </button>
 
@@ -925,48 +1044,51 @@ export function NewsDetailPage({
               <button
                 type="button"
                 onClick={() => onToggleBookmarkNews(article.id)}
-                className="mok-btn-secondary h-9 px-3 text-xs font-medium"
+                className="mok-btn-secondary px-4 text-xs"
                 style={{
-                  color: isSaved ? 'var(--mok-accent)' : undefined,
-                  borderColor: isSaved ? 'var(--mok-accent)' : undefined,
+                  color: isSaved ? 'var(--color-accent)' : undefined,
+                  borderColor: isSaved ? 'var(--color-accent)' : undefined,
                 }}
               >
-                <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
+                <Bookmark
+                  strokeWidth={1.75}
+                  className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`}
+                />
                 <span>{isSaved ? (locale === 'fa' ? 'ذخیره شد' : 'Saved') : locale === 'fa' ? 'ذخیره' : 'Save'}</span>
               </button>
             )}
             <button
               type="button"
               onClick={copyLink}
-              className="mok-btn-secondary h-9 px-3 text-xs font-medium"
+              className="mok-btn-secondary px-4 text-xs"
             >
-              <Share2 className="w-3.5 h-3.5" />
+              <Share2 className="w-4 h-4" strokeWidth={1.75} />
               <span>{copied ? (locale === 'fa' ? 'کپی شد' : 'Copied') : locale === 'fa' ? 'اشتراک‌گذاری' : 'Share'}</span>
             </button>
           </div>
         </div>
 
         <div className="space-y-3">
-          <div className="text-xs opacity-65 flex items-center gap-2 tabular-nums">
+          <div className="text-xs mok-muted flex items-center gap-2 tabular-nums">
             <span>{t(article.category, locale)}</span>
             <span aria-hidden="true">·</span>
             <span>{article.publishedAt}</span>
             <span aria-hidden="true">·</span>
             <span>{article.author}</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mok-headline">
+          <h1 className="mok-display mok-headline">
             {t(article.title, locale)}
           </h1>
-          <p className="text-base opacity-80 mok-body">{t(article.excerpt, locale)}</p>
+          <p className="text-base mok-muted mok-body">{t(article.excerpt, locale)}</p>
         </div>
 
         {article.featuredImage && (
           <div
             className="overflow-hidden border"
             style={{
-              borderRadius: 'var(--mok-radius-lg)',
-              borderColor: 'var(--mok-border)',
-              boxShadow: 'var(--mok-shadow-sm)',
+              borderRadius: 'var(--radius-card)',
+              borderColor: 'var(--color-border)',
+              boxShadow: 'var(--shadow-sm)',
             }}
           >
             <SafeImage
@@ -980,35 +1102,52 @@ export function NewsDetailPage({
         <SafeRichText blocks={article.blocks} locale={locale} />
 
         {related.length > 0 && (
-          <div className="pt-10 mt-10 border-t space-y-5" style={{ borderColor: 'var(--mok-border)' }}>
-            <h2 className="text-xl font-bold mok-headline">
+          <div className="pt-8 mt-8 border-t space-y-6" style={{ borderColor: 'var(--color-border)' }}>
+            <h2 className="mok-h3 mok-headline">
               {locale === 'fa' ? 'مطالب مرتبط' : 'Related Articles'}
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <StaggerGroup className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
               {related.map((rel) => (
-                <button
-                  key={rel.id}
-                  type="button"
-                  onClick={() => onNavigate(`/news/${rel.slug}`)}
-                  className="mok-card-interactive overflow-hidden text-start cursor-pointer group"
-                >
-                  <div className="aspect-[4/3] overflow-hidden">
-                    <SafeImage
-                      src={rel.featuredImage}
-                      alt={t(rel.title, locale)}
-                      className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="p-4 space-y-1.5">
-                    <p className="text-[11px] opacity-60 tabular-nums">{rel.publishedAt}</p>
-                    <p className="text-sm font-semibold line-clamp-2 leading-snug">{t(rel.title, locale)}</p>
-                  </div>
-                </button>
+                <StaggerItem key={rel.id}>
+                  <TiltCard className="h-full" maxRotateX={4} maxRotateY={4}>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(`/news/${rel.slug}`)}
+                      className="mok-card-interactive w-full h-full overflow-hidden text-start cursor-pointer group"
+                    >
+                      <div
+                        className="aspect-[4/3] overflow-hidden"
+                        style={{ backgroundColor: 'var(--color-media-base)' }}
+                      >
+                        <SafeImage
+                          src={rel.featuredImage}
+                          alt={t(rel.title, locale)}
+                          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                        />
+                      </div>
+                      <div className="p-4 space-y-2">
+                        <p className="text-xs mok-muted tabular-nums">{rel.publishedAt}</p>
+                        <p className="text-sm font-bold line-clamp-2 leading-snug">{t(rel.title, locale)}</p>
+                      </div>
+                    </button>
+                  </TiltCard>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGroup>
           </div>
         )}
       </article>
+
+      <AnimatePresence>
+        {copied && (
+          <Toast
+            key="article-copied-toast"
+            message={locale === 'fa' ? 'لینک مطلب در حافظه کپی شد.' : 'Article link copied.'}
+            tone="success"
+            onClose={() => setCopied(false)}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }
@@ -1019,21 +1158,55 @@ export function ContactPage({ state, locale }: CommonPageProps) {
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{
+    name?: string;
+    email?: string;
+    subject?: string;
+    message?: string;
+  }>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
 
+  const validate = () => {
+    const next: typeof fieldErrors = {};
+    if (!name.trim()) {
+      next.name = locale === 'fa' ? 'وارد کردن نام الزامی است.' : 'Full name is required.';
+    }
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      next.email = locale === 'fa' ? 'یک نشانی ایمیل معتبر وارد کنید.' : 'Enter a valid email address.';
+    }
+    if (!subject.trim()) {
+      next.subject = locale === 'fa' ? 'موضوع پیام را وارد کنید.' : 'Subject is required.';
+    }
+    if (message.trim().length < 10) {
+      next.message =
+        locale === 'fa'
+          ? 'متن پیام باید حداقل ۱۰ نویسه باشد.'
+          : 'Message must be at least 10 characters.';
+    }
+    setFieldErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (!validate()) return;
     setSubmitting(true);
     try {
-      await api.submitContact({ name, email, subject, message });
+      await api.submitContact({
+        name: name.trim(),
+        email: email.trim(),
+        subject: subject.trim(),
+        message: message.trim(),
+      });
       setSubmitted(true);
       setName('');
       setEmail('');
       setSubject('');
       setMessage('');
+      setFieldErrors({});
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to send message');
     } finally {
@@ -1042,16 +1215,16 @@ export function ContactPage({ state, locale }: CommonPageProps) {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+    <div className="mok-container mok-section">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
         <div className="lg:col-span-5 space-y-6">
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mok-headline">
+          <h1 className="mok-display mok-headline">
             {t(page?.title, locale, locale === 'fa' ? 'تماس با ما' : 'Contact Us')}
           </h1>
-          <p className="text-base opacity-75 leading-7">{t(page?.subtitle, locale)}</p>
+          <p className="text-base mok-muted mok-body">{t(page?.subtitle, locale)}</p>
           {page && <SafeRichText blocks={page.blocks} locale={locale} />}
 
-          <div className="space-y-4 pt-4 border-t" style={{ borderColor: 'var(--mok-border)' }}>
+          <div className="space-y-4 pt-6 border-t" style={{ borderColor: 'var(--color-border)' }}>
             {(() => {
               const ci = state.settings.contactInfo;
               const primaryEmail = ci?.primaryEmail || state.footer.contactEmail;
@@ -1071,9 +1244,9 @@ export function ContactPage({ state, locale }: CommonPageProps) {
                 <>
                   {primaryEmail && (
                     <div className="flex items-start gap-3 text-sm">
-                      <Mail className="w-4 h-4 mt-1 shrink-0" style={{ color: 'var(--mok-accent)' }} />
+                      <Mail className="w-4 h-4 mt-1 shrink-0" strokeWidth={1.75} style={{ color: 'var(--color-accent)' }} />
                       <div>
-                        <p className="text-xs opacity-60">
+                        <p className="text-xs mok-muted">
                           {locale === 'fa' ? 'ایمیل اصلی' : 'Primary Email'}
                         </p>
                         <a
@@ -1087,7 +1260,7 @@ export function ContactPage({ state, locale }: CommonPageProps) {
                           <a
                             dir="ltr"
                             href={`mailto:${supportEmail}`}
-                            className={`text-xs opacity-75 hover:underline ${locale === 'fa' ? 'block text-end' : 'block text-start'}`}
+                            className={`text-xs mok-muted hover:underline ${locale === 'fa' ? 'block text-end' : 'block text-start'}`}
                           >
                             {locale === 'fa' ? `پشتیبانی: ${supportEmail}` : `Support: ${supportEmail}`}
                           </a>
@@ -1098,9 +1271,9 @@ export function ContactPage({ state, locale }: CommonPageProps) {
 
                   {(primaryPhone || secondaryPhone || supportPhone) && (
                     <div className="flex items-start gap-3 text-sm">
-                      <Phone className="w-4 h-4 mt-1 shrink-0" style={{ color: 'var(--mok-accent)' }} />
+                      <Phone className="w-4 h-4 mt-1 shrink-0" strokeWidth={1.75} style={{ color: 'var(--color-accent)' }} />
                       <div className="space-y-1">
-                        <p className="text-xs opacity-60">{locale === 'fa' ? 'تلفن‌های تماس' : 'Phone Numbers'}</p>
+                        <p className="text-xs mok-muted">{locale === 'fa' ? 'تلفن‌های تماس' : 'Phone Numbers'}</p>
                         {primaryPhone && (
                           <p dir="ltr" className={`tabular-nums font-medium ${locale === 'fa' ? 'text-end' : 'text-start'}`}>
                             <a href={`tel:${primaryPhone.replace(/\s+/g, '')}`} className="hover:underline">
@@ -1109,12 +1282,12 @@ export function ContactPage({ state, locale }: CommonPageProps) {
                           </p>
                         )}
                         {secondaryPhone && (
-                          <p dir="ltr" className={`tabular-nums text-xs opacity-80 ${locale === 'fa' ? 'text-end' : 'text-start'}`}>
+                          <p dir="ltr" className={`tabular-nums text-xs mok-muted ${locale === 'fa' ? 'text-end' : 'text-start'}`}>
                             {secondaryPhone}
                           </p>
                         )}
                         {supportPhone && (
-                          <p dir="ltr" className={`tabular-nums text-xs opacity-80 ${locale === 'fa' ? 'text-end' : 'text-start'}`}>
+                          <p dir="ltr" className={`tabular-nums text-xs mok-muted ${locale === 'fa' ? 'text-end' : 'text-start'}`}>
                             {locale === 'fa' ? `پشتیبانی: ${supportPhone}` : `Support: ${supportPhone}`}
                           </p>
                         )}
@@ -1124,9 +1297,9 @@ export function ContactPage({ state, locale }: CommonPageProps) {
 
                   {whatsappHref && (
                     <div className="flex items-start gap-3 text-sm">
-                      <MessageCircle className="w-4 h-4 mt-1 shrink-0" style={{ color: 'var(--mok-accent)' }} />
+                      <MessageCircle className="w-4 h-4 mt-1 shrink-0" strokeWidth={1.75} style={{ color: 'var(--color-accent)' }} />
                       <div>
-                        <p className="text-xs opacity-60">{locale === 'fa' ? 'واتساپ' : 'WhatsApp'}</p>
+                        <p className="text-xs mok-muted">{locale === 'fa' ? 'واتساپ' : 'WhatsApp'}</p>
                         <a
                           href={safeUrl(whatsappHref)}
                           target="_blank"
@@ -1142,12 +1315,12 @@ export function ContactPage({ state, locale }: CommonPageProps) {
 
                   {(address || cityProvince || ci?.postalCode) && (
                     <div className="flex items-start gap-3 text-sm">
-                      <MapPin className="w-4 h-4 mt-1 shrink-0" style={{ color: 'var(--mok-accent)' }} />
+                      <MapPin className="w-4 h-4 mt-1 shrink-0" strokeWidth={1.75} style={{ color: 'var(--color-accent)' }} />
                       <div className="space-y-1">
-                        <p className="text-xs opacity-60">{locale === 'fa' ? 'نشانی دبیرخانه' : 'Office Address'}</p>
+                        <p className="text-xs mok-muted">{locale === 'fa' ? 'نشانی دبیرخانه' : 'Office Address'}</p>
                         {address && <p className="font-medium mok-body">{address}</p>}
                         {(cityProvince || ci?.postalCode) && (
-                          <p className="text-xs opacity-75">
+                          <p className="text-xs mok-muted">
                             {[cityProvince, ci?.postalCode ? `${locale === 'fa' ? 'کد پستی:' : 'Postal:'} ${ci.postalCode}` : '']
                               .filter(Boolean)
                               .join(' · ')}
@@ -1159,10 +1332,10 @@ export function ContactPage({ state, locale }: CommonPageProps) {
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 text-xs font-medium hover:underline pt-1"
-                            style={{ color: 'var(--mok-accent)' }}
+                            style={{ color: 'var(--color-accent)' }}
                           >
                             <span>{locale === 'fa' ? 'مشاهده موقعیت در نقشه' : 'Open in Google Maps'}</span>
-                            <ExternalLink className="w-3 h-3" />
+                            <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.75} />
                           </a>
                         )}
                       </div>
@@ -1170,13 +1343,13 @@ export function ContactPage({ state, locale }: CommonPageProps) {
                   )}
 
                   {(ci?.telegramUrl || ci?.instagramUrl || ci?.youtubeUrl) && (
-                    <div className="pt-3 flex flex-wrap gap-2">
+                    <div className="pt-2 flex flex-wrap gap-2">
                       {ci.telegramUrl && (
                         <a
                           href={safeUrl(ci.telegramUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mok-btn-secondary h-9 px-3.5 text-xs"
+                          className="mok-btn-secondary px-4 text-xs"
                         >
                           Telegram
                         </a>
@@ -1186,7 +1359,7 @@ export function ContactPage({ state, locale }: CommonPageProps) {
                           href={safeUrl(ci.instagramUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mok-btn-secondary h-9 px-3.5 text-xs"
+                          className="mok-btn-secondary px-4 text-xs"
                         >
                           Instagram
                         </a>
@@ -1196,7 +1369,7 @@ export function ContactPage({ state, locale }: CommonPageProps) {
                           href={safeUrl(ci.youtubeUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mok-btn-secondary h-9 px-3.5 text-xs"
+                          className="mok-btn-secondary px-4 text-xs"
                         >
                           YouTube
                         </a>
@@ -1211,94 +1384,182 @@ export function ContactPage({ state, locale }: CommonPageProps) {
 
         <div className="lg:col-span-7">
           {state.settings.contactFormEnabled ? (
-            <div className="mok-card p-8">
+            <motion.div
+              variants={fadeUpVariants}
+              initial="hidden"
+              animate="visible"
+              className="mok-card p-6 lg:p-8"
+            >
+              <AnimatePresence mode="wait" initial={false}>
               {submitted ? (
-                <div className="py-12 text-center space-y-3">
-                  <CheckCircle2 className="w-10 h-10 mx-auto" style={{ color: 'var(--mok-accent)' }} />
-                  <h2 className="text-xl font-bold">
+                <motion.div
+                  key="contact-submitted"
+                  initial={{ opacity: 0, scale: 0.96, y: 8 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={MOK_SPRINGS.responsive}
+                  className="py-12 text-center space-y-4"
+                >
+                  <CheckCircle2
+                    strokeWidth={1.75}
+                    className="w-10 h-10 mx-auto"
+                    style={{ color: 'var(--color-success)' }}
+                  />
+                  <h2 className="mok-h3 mok-headline">
                     {locale === 'fa' ? 'پیام شما با موفقیت ثبت شد' : 'Message received'}
                   </h2>
-                  <p className="text-sm opacity-75">
+                  <p className="text-sm mok-muted mok-body mx-auto">
                     {locale === 'fa'
                       ? 'دبیرخانه MOKPRO در اولین فرصت به پیام شما پاسخ خواهد داد.'
                       : 'The MOKPRO team will respond to your email shortly.'}
                   </p>
-                  <button
-                    type="button"
+                  <SpringButton
+                    data-motion-spring="true"
                     onClick={() => setSubmitted(false)}
-                    className="mok-btn-primary mt-4 px-5 py-2.5 text-sm font-semibold cursor-pointer"
+                    className="mok-btn-primary mt-2 px-6 text-sm"
                   >
                     {locale === 'fa' ? 'ارسال پیام دیگر' : 'Send Another Message'}
-                  </button>
-                </div>
+                  </SpringButton>
+                </motion.div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <motion.form
+                  key="contact-form"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="space-y-6"
+                >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <label className="block space-y-1.5 text-sm">
-                      <span className="font-medium">{locale === 'fa' ? 'نام و نام خانوادگی' : 'Full Name'}</span>
+                    <div className="space-y-2 text-sm">
+                      <label htmlFor="contact-name" className="block font-medium">
+                        {locale === 'fa' ? 'نام و نام خانوادگی' : 'Full Name'}
+                      </label>
                       <input
+                        id="contact-name"
                         type="text"
-                        required
                         value={name}
-                        onChange={(e) => setName(e.target.value)}
+                        aria-invalid={fieldErrors.name ? true : undefined}
+                        aria-describedby={fieldErrors.name ? 'contact-name-error' : undefined}
+                        onChange={(e) => {
+                          setName(e.target.value);
+                          if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: undefined }));
+                        }}
                         className="mok-input"
                       />
-                    </label>
-                    <label className="block space-y-1.5 text-sm">
-                      <span className="font-medium">{locale === 'fa' ? 'ایمیل' : 'Email'}</span>
+                      {fieldErrors.name && (
+                        <p
+                          id="contact-name-error"
+                          className="flex items-center gap-1 text-xs"
+                          style={{ color: 'var(--color-error)' }}
+                        >
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                          <span>{fieldErrors.name}</span>
+                        </p>
+                      )}
+                    </div>
+                    <div className="space-y-2 text-sm">
+                      <label htmlFor="contact-email" className="block font-medium">
+                        {locale === 'fa' ? 'ایمیل' : 'Email'}
+                      </label>
                       <input
+                        id="contact-email"
                         type="email"
-                        required
                         dir="ltr"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        aria-invalid={fieldErrors.email ? true : undefined}
+                        aria-describedby={fieldErrors.email ? 'contact-email-error' : undefined}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: undefined }));
+                        }}
                         className="mok-input"
                       />
-                    </label>
+                      {fieldErrors.email && (
+                        <p
+                          id="contact-email-error"
+                          className="flex items-center gap-1 text-xs"
+                          style={{ color: 'var(--color-error)' }}
+                        >
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                          <span>{fieldErrors.email}</span>
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <label className="block space-y-1.5 text-sm">
-                    <span className="font-medium">{locale === 'fa' ? 'موضوع' : 'Subject'}</span>
+                  <div className="space-y-2 text-sm">
+                    <label htmlFor="contact-subject" className="block font-medium">
+                      {locale === 'fa' ? 'موضوع' : 'Subject'}
+                    </label>
                     <input
+                      id="contact-subject"
                       type="text"
-                      required
                       value={subject}
-                      onChange={(e) => setSubject(e.target.value)}
+                      aria-invalid={fieldErrors.subject ? true : undefined}
+                      aria-describedby={fieldErrors.subject ? 'contact-subject-error' : undefined}
+                      onChange={(e) => {
+                        setSubject(e.target.value);
+                        if (fieldErrors.subject) setFieldErrors((p) => ({ ...p, subject: undefined }));
+                      }}
                       className="mok-input"
                     />
-                  </label>
-                  <label className="block space-y-1.5 text-sm">
-                    <span className="font-medium">{locale === 'fa' ? 'متن پیام' : 'Message'}</span>
+                    {fieldErrors.subject && (
+                      <p
+                        id="contact-subject-error"
+                        className="flex items-center gap-1 text-xs"
+                        style={{ color: 'var(--color-error)' }}
+                      >
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                        <span>{fieldErrors.subject}</span>
+                      </p>
+                    )}
+                  </div>
+                  <div className="space-y-2 text-sm">
+                    <label htmlFor="contact-message" className="block font-medium">
+                      {locale === 'fa' ? 'متن پیام' : 'Message'}
+                    </label>
                     <textarea
-                      required
+                      id="contact-message"
                       rows={5}
                       value={message}
-                      onChange={(e) => setMessage(e.target.value)}
+                      aria-invalid={fieldErrors.message ? true : undefined}
+                      aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
+                      onChange={(e) => {
+                        setMessage(e.target.value);
+                        if (fieldErrors.message) setFieldErrors((p) => ({ ...p, message: undefined }));
+                      }}
                       className="mok-textarea"
                     />
-                  </label>
-                  {error && (
-                    <p
-                      role="alert"
-                      className="text-xs px-3 py-2 rounded-lg"
-                      style={{ backgroundColor: 'var(--mok-danger-soft)', color: 'var(--mok-danger)' }}
-                    >
-                      {error}
-                    </p>
-                  )}
-                  <button
+                    {fieldErrors.message && (
+                      <p
+                        id="contact-message-error"
+                        className="flex items-center gap-1 text-xs"
+                        style={{ color: 'var(--color-error)' }}
+                      >
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                        <span>{fieldErrors.message}</span>
+                      </p>
+                    )}
+                  </div>
+                  {error && <FeedbackNotice tone="error">{error}</FeedbackNotice>}
+                  <SpringButton
                     type="submit"
+                    data-motion-spring="true"
                     disabled={submitting}
-                    className="mok-btn-primary h-11 px-6 text-sm"
+                    className="mok-btn-primary px-6 text-sm"
                   >
                     {submitting
                       ? locale === 'fa' ? 'در حال ارسال...' : 'Sending...'
                       : locale === 'fa' ? 'ارسال پیام' : 'Send Message'}
-                  </button>
-                </form>
+                  </SpringButton>
+                </motion.form>
               )}
-            </div>
+              </AnimatePresence>
+            </motion.div>
           ) : (
-            <div className="mok-card p-8 text-sm opacity-75">
+            <div className="mok-card p-8 text-sm mok-muted">
               {locale === 'fa'
                 ? 'فرم تماس موقتاً غیرفعال است. لطفاً از طریق ایمیل با ما در ارتباط باشید.'
                 : 'The contact form is currently disabled. Please email us directly.'}
@@ -1317,11 +1578,11 @@ export function LegalPage({
 }: CommonPageProps & { slug: 'terms' | 'privacy' }) {
   const page = state.pages.find((p) => p.slug === slug);
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight mok-headline">
+    <div className="max-w-4xl mx-auto px-4 md:px-6 mok-section space-y-6">
+      <h1 className="mok-h2 mok-headline">
         {t(page?.title, locale)}
       </h1>
-      <p className="text-sm opacity-75">{t(page?.subtitle, locale)}</p>
+      <p className="text-sm mok-muted mok-body">{t(page?.subtitle, locale)}</p>
       {page && <SafeRichText blocks={page.blocks} locale={locale} />}
     </div>
   );
@@ -1337,39 +1598,39 @@ export function NotFoundPage({
   onOpenSearch: () => void;
 }) {
   return (
-    <div className="max-w-xl mx-auto px-6 py-28 text-center space-y-5">
-      <p className="text-sm font-mono-tabular opacity-55">404</p>
-      <h1 className="text-3xl font-bold mok-headline">
+    <div className="max-w-xl mx-auto px-6 py-24 text-center space-y-6">
+      <p className="text-sm font-mono-tabular mok-muted">404</p>
+      <h1 className="mok-h2 mok-headline">
         {locale === 'fa' ? 'صفحه مورد نظر پیدا نشد' : 'Page not found'}
       </h1>
-      <p className="text-sm opacity-75 leading-7">
+      <p className="text-base mok-muted mok-body mx-auto">
         {locale === 'fa'
           ? 'نشانی واردشده ممکن است تغییر کرده باشد یا وجود نداشته باشد.'
           : 'The page you requested may have been moved or no longer exists.'}
       </p>
       <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-        <button
-          type="button"
+        <SpringButton
+          data-motion-spring="true"
           onClick={() => onNavigate('/')}
-          className="mok-btn-primary h-11 px-5 text-sm"
+          className="mok-btn-primary px-6 text-sm"
         >
           {locale === 'fa' ? 'بازگشت به صفحه اصلی' : 'Back Home'}
-        </button>
-        <button
-          type="button"
+        </SpringButton>
+        <SpringButton
+          data-motion-spring="true"
           onClick={() => onNavigate('/download')}
-          className="mok-btn-secondary h-11 px-5 text-sm font-medium"
+          className="mok-btn-secondary px-6 text-sm"
         >
           {locale === 'fa' ? 'دانلود APK' : 'Download APK'}
-        </button>
-        <button
-          type="button"
+        </SpringButton>
+        <SpringButton
+          data-motion-spring="true"
           onClick={onOpenSearch}
-          className="mok-btn-secondary h-11 px-5 text-sm font-medium"
+          className="mok-btn-ghost px-4 text-sm"
         >
-          <Search className="w-4 h-4" />
+          <Search className="w-4 h-4" strokeWidth={1.75} />
           <span>{locale === 'fa' ? 'جستجو' : 'Search'}</span>
-        </button>
+        </SpringButton>
       </div>
     </div>
   );

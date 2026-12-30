@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   AlignCenter,
   AlignLeft,
@@ -23,6 +24,7 @@ import type {
   RichBlockType,
 } from '../../types/cms';
 import { formatBytes, makeId, t } from '../../lib/utils';
+import { modalBackdropVariants, modalPanelVariants } from '../../lib/motion';
 import { SafeImage } from '../shared/MokBrandMark';
 
 export function LocalizedField({
@@ -104,8 +106,6 @@ export function MediaPickerModal({
   const [query, setQuery] = useState('');
   const [uploading, setUploading] = useState(false);
 
-  if (!open) return null;
-
   const filtered = media.filter((m) => {
     const q = query.trim().toLowerCase();
     if (!q) return true;
@@ -129,17 +129,29 @@ export function MediaPickerModal({
   };
 
   return (
-    <div
-      className="mok-modal-backdrop fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={locale === 'fa' ? 'انتخاب تصویر از کتابخانه رسانه' : 'Select Image from Media Library'}
-        className="mok-modal-panel w-full max-w-4xl max-h-[85vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-hidden text-slate-900 dark:text-slate-100"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="media-picker-backdrop"
+          variants={modalBackdropVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={onClose}
+        >
+          <motion.div
+            key="media-picker-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label={locale === 'fa' ? 'انتخاب تصویر از کتابخانه رسانه' : 'Select Image from Media Library'}
+            variants={modalPanelVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="w-full max-w-4xl max-h-[85vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-hidden text-slate-900 dark:text-slate-100 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
           <h3 className="font-semibold text-base">
             {locale === 'fa' ? 'انتخاب تصویر از کتابخانه رسانه' : 'Select Image from Media Library'}
@@ -196,8 +208,10 @@ export function MediaPickerModal({
             </button>
           ))}
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -395,7 +409,7 @@ export function RichTextEditor({
                         type="text"
                         dir="ltr"
                         value={block.linkUrl || ''}
-                        placeholder="https://mokplus.ir/..."
+                        placeholder="https://mokpro.ir/..."
                         onChange={(e) => updateBlock(block.id, { linkUrl: e.target.value })}
                         className="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-transparent text-xs"
                       />

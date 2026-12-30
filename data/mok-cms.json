@@ -1,21 +1,21 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 3,
   "draft": {
     "settings": {
-      "siteName": "MOK",
+      "siteName": "MOKPRO",
       "tagline": {
-        "fa": "موسیقیِ دانش — پلتفرم جامع آموزش، تحلیل و شنیدن آگاهانه موسیقی",
-        "en": "Music Of Knowledge — Structured learning, analysis, and mindful listening"
+        "fa": "فراتر از موسیقی، شبکه‌ای برای ساختن آینده موسیقی",
+        "en": "Beyond music — a network for building the future of music"
       },
-      "domain": "https://mokplus.ir",
+      "domain": "https://mokpro.ir",
       "defaultLang": "fa",
-      "logoUrl": "",
+      "logoUrl": "/assets/aistudio/Picsart_26-12-14_21-08-56-136_6939cd85.png",
       "allowPreviousApks": true,
       "maintenanceMode": false,
       "analyticsId": "",
       "contactFormEnabled": true,
-      "appPackageName": "ir.mokplus.android",
-      "supportEmail": "support@mokplus.ir",
+      "appPackageName": "ir.mokpro.android",
+      "supportEmail": "support@mokpro.ir",
       "supportHours": {
         "fa": "شنبه تا پنجشنبه، ساعت ۹ تا ۱۸",
         "en": "Saturday to Thursday, 09:00 – 18:00 IRST"
@@ -34,30 +34,144 @@
         "ctaUrl": "/download",
         "bgColor": "#B88E38",
         "textColor": "#0B172A"
-      }
+      },
+      "contactInfo": {
+        "primaryPhone": "+98 21 0000 0000",
+        "secondaryPhone": "",
+        "supportPhone": "",
+        "whatsappNumber": "+989000000000",
+        "primaryEmail": "support@mokpro.ir",
+        "supportEmail": "support@mokpro.ir",
+        "address": {
+          "fa": "تهران — دفتر توسعه پلتفرم MOK",
+          "en": "Tehran — MOK Platform Studio"
+        },
+        "postalCode": "",
+        "cityProvince": {
+          "fa": "کرمانشاه، استان کرمانشاه",
+          "en": "Kermanshah, Kermanshah Province"
+        },
+        "googleMapsUrl": "https://maps.google.com/?q=Taq+Bostan,+Kermanshah,+Iran",
+        "telegramUrl": "https://t.me/mokpro",
+        "instagramUrl": "https://instagram.com/mokpro.ir",
+        "youtubeUrl": "https://youtube.com/@mokpro"
+      },
+      "shortDescription": {
+        "fa": "شبکه جامع تشکل‌های موسیقی استان کرمانشاه — مرجع رسمی رویدادها، آموزش، رسانه و حمایت از هنرمندان.",
+        "en": "Official digital platform connecting Music Organizations of Kermanshah, events, education, media, and artist support."
+      },
+      "fullDescription": {
+        "fa": "MOKPRO (Music Organizations of Kermanshah) پلتفرم رسمی گردهمایی انجمن‌ها، گروه‌ها، آموزشگاه‌ها و کنشگران موسیقی کرمانشاه است.",
+        "en": "MOKPRO (Music Organizations of Kermanshah) brings together associations, ensembles, academies, and artists across Kermanshah."
+      },
+      "altLogoUrl": "/assets/aistudio/mokpro_hero_taq_bostan_enhanced.png"
     },
     "seo": {
       "siteTitle": {
-        "fa": "MOK — Music Of Knowledge | وب‌سایت رسمی و دانلود اپلیکیشن اندروید",
-        "en": "MOK — Music Of Knowledge | Official Website & Android Download"
+        "fa": "MOKPRO — تشکل‌های موسیقی کرمانشاه | Music Organizations of Kermanshah",
+        "en": "MOKPRO — Music Organizations of Kermanshah"
       },
       "metaDescription": {
-        "fa": "دریافت مستقیم آخرین نسخه اپلیکیشن اندروید MOK، مشاهده ویدیوهای آموزشی موسیقی، اخبار رسمی و پرسش‌های متداول در mokplus.ir.",
-        "en": "Download the latest official MOK Android APK, watch music education videos, read official announcements, and explore Music Of Knowledge."
+        "fa": "پلتفرم رسمی تشکل‌های موسیقی استان کرمانشاه (MOKPRO) — فراتر از موسیقی، شبکه‌ای برای ساختن آینده موسیقی. رویدادها، آموزش، رسانه، حمایت از هنرمندان و دانلود اپلیکیشن.",
+        "en": "Official portal for Music Organizations of Kermanshah (MOKPRO). Explore associations, concerts, music education, media archive, artist support, and the official Android APK."
       },
       "keywords": {
-        "fa": "MOK, Music Of Knowledge, دانلود اپلیکیشن MOK, آموزش موسیقی, دانلود APK, mokplus",
-        "en": "MOK, Music Of Knowledge, MOK Android APK, music education, mokplus"
+        "fa": "MOKPRO, MOK, موسیقی کرمانشاه, تشکل‌های موسیقی کرمانشاه, طاق‌بستان, کنسرت کرمانشاه, دانلود اپلیکیشن MOK, mokpro",
+        "en": "MOKPRO, Music Organizations of Kermanshah, Kermanshah music, Taq Bostan, concerts, music education, Android APK"
       },
-      "ogImage": "/src/assets/images/hero_mok_platform_1798562737819.jpg",
-      "faviconUrl": "",
-      "canonicalUrl": "https://mokplus.ir",
-      "robotsTxt": "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/admin\nSitemap: https://mokplus.ir/sitemap.xml\n",
+      "ogImage": "/assets/aistudio/mokpro_hero_taq_bostan_enhanced.png",
+      "faviconUrl": "/assets/aistudio/Picsart_26-12-14_21-08-56-136_6939cd85.png",
+      "canonicalUrl": "https://mokpro.ir",
+      "robotsTxt": "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/admin\nSitemap: https://mokpro.ir/sitemap.xml\n",
       "sitemapEnabled": true,
       "noIndex": false
     },
-    "activeThemeId": "mok-default",
+    "activeThemeId": "mokpro-midnight",
     "themes": [
+      {
+        "id": "mokpro-midnight",
+        "name": {
+          "fa": "هویت رسمی MOKPRO (سرمه‌ای و بنفش)",
+          "en": "MOKPRO Official Midnight"
+        },
+        "mode": "dark",
+        "colors": {
+          "primary": "#7138F5",
+          "secondary": "#0B1230",
+          "accent": "#963BFF",
+          "background": "#05091B",
+          "surface": "#0B1230",
+          "cardBg": "#0E173B",
+          "text": "#F8F7FF",
+          "mutedText": "#AAAAC4",
+          "border": "rgba(188, 164, 255, 0.16)",
+          "buttonBg": "#7138F5",
+          "buttonText": "#F8F7FF",
+          "buttonHover": "#963BFF",
+          "navBg": "rgba(5, 9, 27, 0.88)",
+          "navText": "#F8F7FF",
+          "footerBg": "#040716",
+          "footerText": "#E2E0F5",
+          "gradientStart": "#05091B",
+          "gradientEnd": "#191042"
+        },
+        "typography": {
+          "fontFa": "Vazirmatn",
+          "fontEn": "Plus Jakarta Sans",
+          "baseSize": 16,
+          "headingScale": 1
+        },
+        "layout": {
+          "radiusSm": 8,
+          "radiusMd": 12,
+          "radiusLg": 18,
+          "buttonShape": "rounded",
+          "sectionSpacing": 88,
+          "shadowMode": "elevated"
+        }
+      },
+      {
+        "id": "mokpro-royal",
+        "name": {
+          "fa": "بنفش سلطنتی کرمانشاه",
+          "en": "MOKPRO Royal Violet"
+        },
+        "mode": "dark",
+        "colors": {
+          "primary": "#963BFF",
+          "secondary": "#12183C",
+          "accent": "#BCA4FF",
+          "background": "#070B22",
+          "surface": "#101638",
+          "cardBg": "#141B44",
+          "text": "#F8F7FF",
+          "mutedText": "#B2B0CC",
+          "border": "rgba(188, 164, 255, 0.2)",
+          "buttonBg": "#963BFF",
+          "buttonText": "#FFFFFF",
+          "buttonHover": "#7138F5",
+          "navBg": "rgba(7, 11, 34, 0.9)",
+          "navText": "#F8F7FF",
+          "footerBg": "#050819",
+          "footerText": "#DDD9F5",
+          "gradientStart": "#070B22",
+          "gradientEnd": "#241456"
+        },
+        "typography": {
+          "fontFa": "Vazirmatn",
+          "fontEn": "Manrope",
+          "baseSize": 16,
+          "headingScale": 1
+        },
+        "layout": {
+          "radiusSm": 8,
+          "radiusMd": 14,
+          "radiusLg": 20,
+          "buttonShape": "soft",
+          "sectionSpacing": 92,
+          "shadowMode": "elevated"
+        }
+      },
       {
         "id": "mok-default",
         "name": {
@@ -240,49 +354,89 @@
         "order": 0
       },
       {
-        "id": "nav-download",
+        "id": "nav-orgs",
         "label": {
-          "fa": "دانلود APK",
-          "en": "Download"
+          "fa": "تشکل‌ها",
+          "en": "Organizations"
         },
-        "href": "/download",
+        "href": "/organizations",
         "isExternal": false,
         "hidden": false,
         "order": 1
       },
       {
-        "id": "nav-videos",
+        "id": "nav-events",
         "label": {
-          "fa": "ویدیوها",
-          "en": "Videos"
+          "fa": "رویدادها",
+          "en": "Events"
         },
-        "href": "/videos",
+        "href": "/events",
         "isExternal": false,
         "hidden": false,
         "order": 2
       },
       {
-        "id": "nav-news",
+        "id": "nav-education",
         "label": {
-          "fa": "اخبار",
-          "en": "News"
+          "fa": "آموزش",
+          "en": "Education"
         },
-        "href": "/news",
+        "href": "/education",
         "isExternal": false,
         "hidden": false,
         "order": 3
       },
       {
-        "id": "nav-about",
+        "id": "nav-videos",
         "label": {
-          "fa": "درباره ما",
-          "en": "About"
+          "fa": "رسانه",
+          "en": "Media"
+        },
+        "href": "/videos",
+        "isExternal": false,
+        "hidden": false,
+        "order": 4
+      },
+      {
+        "id": "nav-download",
+        "label": {
+          "fa": "دانلود اپ",
+          "en": "Download"
+        },
+        "href": "/download",
+        "isExternal": false,
+        "hidden": false,
+        "order": 5
+      },
+      {
+        "id": "nav-more",
+        "label": {
+          "fa": "بیشتر",
+          "en": "More"
         },
         "href": "/about",
         "isExternal": false,
         "hidden": false,
-        "order": 4,
+        "order": 6,
         "children": [
+          {
+            "id": "nav-artists",
+            "label": {
+              "fa": "حمایت از هنرمندان",
+              "en": "Artist Support"
+            },
+            "href": "/artists",
+            "isExternal": false
+          },
+          {
+            "id": "nav-news",
+            "label": {
+              "fa": "اخبار و اطلاعیه‌ها",
+              "en": "News"
+            },
+            "href": "/news",
+            "isExternal": false
+          },
           {
             "id": "nav-faq",
             "label": {
@@ -305,42 +459,126 @@
       }
     ],
     "footer": {
-      "logoUrl": "",
-      "brandTitle": "MOK",
+      "logoUrl": "/assets/aistudio/Picsart_26-12-14_21-08-56-136_6939cd85.png",
+      "brandTitle": "MOKPRO",
       "description": {
-        "fa": "MOK (Music Of Knowledge) مرجع رسمی دسترسی به اپلیکیشن اندروید، آرشیو آموزشی و تازه‌ترین اطلاعیه‌های پلتفرم دانش موسیقی.",
-        "en": "MOK (Music Of Knowledge) is the official hub for the Android application, educational video archive, and platform releases."
+        "fa": "MOKPRO — شبکه جامع تشکل‌ها و انجمن‌های موسیقی استان کرمانشاه. فراتر از موسیقی، شبکه‌ای برای ساختن آینده موسیقی.",
+        "en": "MOKPRO — Music Organizations of Kermanshah. Beyond music, a network for building the future of music."
       },
       "copyright": {
-        "fa": "© ۲۰۲۵ تمامی حقوق این وب‌سایت متعلق به MOK (mokplus.ir) است.",
-        "en": "© 2025 MOK (mokplus.ir). All rights reserved."
+        "fa": "© ۲۰۲۵ تمامی حقوق این وب‌سایت متعلق به MOKPRO (mokpro.ir) است.",
+        "en": "© 2025 MOKPRO (mokpro.ir). All rights reserved."
       },
-      "contactEmail": "support@mokplus.ir",
+      "contactEmail": "support@mokpro.ir",
       "contactPhone": "+98 21 0000 0000",
       "contactAddress": {
         "fa": "تهران — دفتر توسعه پلتفرم MOK",
         "en": "Tehran — MOK Platform Studio"
       },
-      "bgColor": "#091221",
-      "textColor": "#E2E8F0",
+      "bgColor": "#040716",
+      "textColor": "#E2E0F5",
       "socialLinks": [
         {
           "id": "soc-1",
           "platform": "telegram",
           "label": "Telegram",
-          "url": "https://t.me/mokplus"
+          "url": "https://t.me/mokpro"
         },
         {
           "id": "soc-2",
           "platform": "instagram",
           "label": "Instagram",
-          "url": "https://instagram.com/mokplus.ir"
+          "url": "https://instagram.com/mokpro.ir"
         },
         {
           "id": "soc-3",
           "platform": "youtube",
           "label": "YouTube",
-          "url": "https://youtube.com/@mokplus"
+          "url": "https://youtube.com/@mokpro"
+        }
+      ],
+      "linkGroups": [
+        {
+          "id": "fg-explore",
+          "title": {
+            "fa": "بخش‌های اصلی",
+            "en": "Explore"
+          },
+          "links": [
+            {
+              "id": "fl-1",
+              "label": {
+                "fa": "تشکل‌ها و انجمن‌ها",
+                "en": "Organizations"
+              },
+              "href": "/organizations"
+            },
+            {
+              "id": "fl-2",
+              "label": {
+                "fa": "رویدادها و کنسرت‌ها",
+                "en": "Events & Concerts"
+              },
+              "href": "/events"
+            },
+            {
+              "id": "fl-3",
+              "label": {
+                "fa": "آموزش و پژوهش",
+                "en": "Education & Research"
+              },
+              "href": "/education"
+            },
+            {
+              "id": "fl-4",
+              "label": {
+                "fa": "حمایت از هنرمندان",
+                "en": "Artist Support"
+              },
+              "href": "/artists"
+            }
+          ]
+        },
+        {
+          "id": "fg-platform",
+          "title": {
+            "fa": "پلتفرم MOKPRO",
+            "en": "Platform"
+          },
+          "links": [
+            {
+              "id": "fl-5",
+              "label": {
+                "fa": "دانلود اپلیکیشن اندروید",
+                "en": "Download Android APK"
+              },
+              "href": "/download"
+            },
+            {
+              "id": "fl-6",
+              "label": {
+                "fa": "رسانه و ویدیوها",
+                "en": "Media & Videos"
+              },
+              "href": "/videos"
+            },
+            {
+              "id": "fl-7",
+              "label": {
+                "fa": "اخبار و اطلاعیه‌ها",
+                "en": "News & Announcements"
+              },
+              "href": "/news"
+            },
+            {
+              "id": "fl-8",
+              "label": {
+                "fa": "پرسش‌های متداول",
+                "en": "FAQ"
+              },
+              "href": "/faq"
+            }
+          ]
         }
       ]
     },
@@ -349,44 +587,102 @@
         "id": "sec-hero",
         "type": "hero",
         "title": {
-          "fa": "موسیقی را با ساختار، دانش و تمرکز عمیق تجربه کنید",
-          "en": "Experience music with structure, knowledge, and focus"
+          "fa": "MOKPRO",
+          "en": "MOKPRO"
         },
         "subtitle": {
-          "fa": "وب‌سایت رسمی MOK (Music Of Knowledge). جدیدترین نسخه اپلیکیشن اندروید را مستقیماً از سرور رسمی دانلود کنید و به مجموعه دوره‌های آموزشی و اطلاعیه‌ها دسترسی داشته باشید.",
-          "en": "The official home of MOK (Music Of Knowledge). Download the latest verified Android APK directly and explore curated music lessons and platform releases."
+          "fa": "درگاه رسمی تشکل‌ها، انجمن‌ها، رویدادهای زنده، دوره‌های آموزشی و حمایت از هنرمندان موسیقی استان کرمانشاه.",
+          "en": "The official digital hub connecting Kermanshah music organizations, live concerts, structured education, and artist support."
         },
         "ctaLabel": {
-          "fa": "دانلود مستقیم اپلیکیشن اندروید",
-          "en": "Download Android APK"
+          "fa": "دانلود اپلیکیشن MOKPRO",
+          "en": "Download MOKPRO APK"
         },
         "ctaUrl": "/download",
         "secondaryCtaLabel": {
-          "fa": "مشاهده گالری ویدیو",
-          "en": "Watch Videos"
+          "fa": "کاوش تشکل‌ها و رویدادها",
+          "en": "Explore Events"
         },
-        "secondaryCtaUrl": "/videos",
-        "layout": "split",
-        "align": "start",
-        "bgColor": "#0B172A",
-        "textColor": "#F8FAFC",
-        "bgImage": "/src/assets/images/hero_mok_platform_1798562737819.jpg",
-        "foregroundImage": "/src/assets/images/app_showcase_main_1798562737973.jpg",
-        "paddingY": 88,
+        "secondaryCtaUrl": "/events",
+        "layout": "centered",
+        "align": "center",
+        "bgColor": "#05091B",
+        "textColor": "#F8F7FF",
+        "bgImage": "/assets/aistudio/mokpro_hero_taq_bostan_enhanced.png",
+        "foregroundImage": "/assets/aistudio/Picsart_26-12-14_21-08-56-136_6939cd85.png",
+        "paddingY": 64,
         "hidden": false,
         "order": 0,
-        "decorativeAccent": true
+        "decorativeAccent": true,
+        "heroEnglishSubtitle": "MUSIC ORGANIZATIONS OF KERMANSHAH",
+        "heroSlogan": {
+          "fa": "فراتر از موسیقی، شبکه‌ای برای ساختن آینده موسیقی",
+          "en": "Beyond music, a network for building the future of music"
+        },
+        "heroLogoUrl": "/assets/aistudio/Picsart_26-12-14_21-08-56-136_6939cd85.png",
+        "quickAccessItems": [
+          {
+            "id": "qa-orgs",
+            "label": {
+              "fa": "تشکل‌ها و انجمن‌ها",
+              "en": "Organizations"
+            },
+            "href": "/organizations",
+            "icon": "users",
+            "hidden": false
+          },
+          {
+            "id": "qa-events",
+            "label": {
+              "fa": "رویدادها و کنسرت‌ها",
+              "en": "Events & Concerts"
+            },
+            "href": "/events",
+            "icon": "calendar",
+            "hidden": false
+          },
+          {
+            "id": "qa-education",
+            "label": {
+              "fa": "آموزش و پژوهش",
+              "en": "Education & Research"
+            },
+            "href": "/education",
+            "icon": "graduation",
+            "hidden": false
+          },
+          {
+            "id": "qa-media",
+            "label": {
+              "fa": "رسانه و محتوا",
+              "en": "Media & Content"
+            },
+            "href": "/videos",
+            "icon": "video",
+            "hidden": false
+          },
+          {
+            "id": "qa-artists",
+            "label": {
+              "fa": "حمایت از هنرمندان",
+              "en": "Artist Support"
+            },
+            "href": "/artists",
+            "icon": "award",
+            "hidden": false
+          }
+        ]
       },
       {
         "id": "sec-features",
         "type": "features",
         "title": {
-          "fa": "امکانات کلیدی پلتفرم MOK",
-          "en": "Core capabilities of the MOK platform"
+          "fa": "ارکان زیست‌بوم موسیقی کرمانشاه",
+          "en": "Pillars of the Kermanshah Music Ecosystem"
         },
         "subtitle": {
-          "fa": "طراحی‌شده برای هنرجویان، نوازندگان و علاقه‌مندان به شنیدن آگاهانه در محیطی آرام، سریع و ساختارمند.",
-          "en": "Built for learners, musicians, and attentive listeners in a calm, fast, and thoughtfully structured workspace."
+          "fa": "اتصال منسجم انجمن‌ها، نوازندگان، پژوهشگران و علاقه‌مندان در یک شبکه فرهنگی و دیجیتال مدرن.",
+          "en": "Uniting associations, musicians, researchers, and listeners across one cohesive cultural platform."
         },
         "layout": "bento",
         "align": "start",
@@ -400,62 +696,66 @@
           {
             "id": "feat-1",
             "title": {
-              "fa": "۰۱. مسیرهای یادگیری ساختارمند",
-              "en": "01. Structured Learning Paths"
+              "fa": "۰۱. شبکه تشکل‌ها و انجمن‌های موسیقی",
+              "en": "01. Music Organizations Network"
             },
             "description": {
-              "fa": "دسترسی مرحله‌به‌مرحله به مبانی تئوری، تربیت شنوایی و تحلیل ریتم با دسته‌بندی روشن و بدون شلوغی.",
-              "en": "Step-by-step access to music theory, ear training, and rhythm analysis arranged with editorial clarity."
+              "fa": "هم‌افزایی گروه‌های سنتی، مقامی، کلاسیک و معاصر کرمانشاه همراه با معرفی ساختارمند انجمن‌ها و مدیران هنری.",
+              "en": "Connecting traditional, classical, maqam, and contemporary ensembles with clear organizational directories."
             },
             "meta": {
-              "fa": "تئوری و عمل",
-              "en": "Theory & Practice"
-            }
+              "fa": "همبستگی حرفه‌ای",
+              "en": "Cultural Network"
+            },
+            "href": "/organizations"
           },
           {
             "id": "feat-2",
             "title": {
-              "fa": "۰۲. پخش پایدار و بهینه روی اندروید",
-              "en": "02. Reliable Android Playback"
+              "fa": "۰۲. تقویم رویدادها و کنسرت‌های زنده",
+              "en": "02. Live Events & Concert Calendar"
             },
             "description": {
-              "fa": "معماری سبک، مصرف بهینه منابع دستگاه و پایداری در پخش تمرین‌ها و فایل‌های آموزشی حتی در اتصال محدود.",
-              "en": "Lightweight architecture with low memory overhead and dependable playback even on constrained connections."
+              "fa": "اطلاع‌رسانی دقیق کنسرت‌ها، جشنواره‌ها، نشست‌های تخصصی و برنامه‌های فرهنگی استان کرمانشاه.",
+              "en": "Verified schedules for concerts, festivals, masterclasses, and cultural gatherings across Kermanshah."
             },
             "meta": {
-              "fa": "سازگار با اندروید ۸+",
-              "en": "Android 8.0+"
-            }
+              "fa": "اجرای زنده",
+              "en": "Concerts & Festivals"
+            },
+            "href": "/events"
           },
           {
             "id": "feat-3",
             "title": {
-              "fa": "۰۳. آرشیو ویدیویی و اطلاعیه‌های رسمی",
-              "en": "03. Video Archive & Releases"
+              "fa": "۰۳. آموزش، پژوهش و آرشیو تخصصی",
+              "en": "03. Education, Research & Archive"
             },
             "description": {
-              "fa": "انتشار مستقیم ویدیوهای آموزشی، یادداشت‌های نسخه و اخبار پلتفرم هم‌زمان با به‌روزرسانی اپلیکیشن.",
-              "en": "Direct publishing of educational videos, release notes, and platform news synchronized with every app update."
+              "fa": "دسترسی به مسترکلاس‌ها، مقالات پژوهشی موسیقی غرب ایران، تئوری و تربیت شنوایی در محیطی استاندارد.",
+              "en": "Curated masterclasses, regional musicology research, theory lessons, and structured ear training."
             },
             "meta": {
-              "fa": "به‌روزرسانی پیوسته",
-              "en": "Continuous Updates"
-            }
+              "fa": "دانش موسیقی",
+              "en": "Knowledge Hub"
+            },
+            "href": "/education"
           },
           {
             "id": "feat-4",
             "title": {
-              "fa": "۰۴. دانلود امن با بررسی اصالت فایل",
-              "en": "04. Verified Direct APK Delivery"
+              "fa": "۰۴. حمایت از هنرمندان و انتشار رسمی",
+              "en": "04. Artist Support & Verified App"
             },
             "description": {
-              "fa": "ارائه مستقیم فایل APK از سرور رسمی mokplus.ir همراه با شماره نسخه، حجم دقیق و کد بررسی SHA-256.",
-              "en": "Every APK is served directly from mokplus.ir with exact version codes, file size, and SHA-256 checksums."
+              "fa": "مسیرهای معرفی استعدادهای نو، پشتیبانی صنفی و دسترسی مستقیم به اپلیکیشن رسمی اندروید با بررسی SHA-256.",
+              "en": "Championing emerging talent with community backing and verified direct Android APK distribution."
             },
             "meta": {
               "fa": "منبع رسمی",
-              "en": "Official Source"
-            }
+              "en": "Community Backing"
+            },
+            "href": "/artists"
           }
         ]
       },
@@ -481,8 +781,8 @@
         "ctaUrl": "/download",
         "layout": "split",
         "align": "start",
-        "bgColor": "",
-        "textColor": "",
+        "bgColor": "#0B1230",
+        "textColor": "#F8F7FF",
         "foregroundImage": "/src/assets/images/app_showcase_main_1798562737973.jpg",
         "paddingY": 84,
         "hidden": false,
@@ -532,8 +832,8 @@
         "ctaUrl": "/news",
         "layout": "grid",
         "align": "start",
-        "bgColor": "",
-        "textColor": "",
+        "bgColor": "#0B1230",
+        "textColor": "#F8F7FF",
         "paddingY": 84,
         "hidden": false,
         "order": 4,
@@ -572,8 +872,8 @@
           "en": "Ready to install the official MOK Android app?"
         },
         "subtitle": {
-          "fa": "نسخه منتشرشده را همیشه با اطمینان از دامنه رسمی mokplus.ir دریافت کنید.",
-          "en": "Always download the latest published build directly from mokplus.ir."
+          "fa": "نسخه منتشرشده را همیشه با اطمینان از دامنه رسمی mokpro.ir دریافت کنید.",
+          "en": "Always download the latest published build directly from mokpro.ir."
         },
         "ctaLabel": {
           "fa": "ورود به صفحه دانلود",
@@ -582,8 +882,8 @@
         "ctaUrl": "/download",
         "layout": "centered",
         "align": "center",
-        "bgColor": "#0B172A",
-        "textColor": "#F8FAFC",
+        "bgColor": "",
+        "textColor": "#F8F7FF",
         "paddingY": 76,
         "hidden": false,
         "order": 6,
@@ -591,6 +891,232 @@
       }
     ],
     "pages": [
+      {
+        "slug": "organizations",
+        "title": {
+          "fa": "تشکل‌ها و انجمن‌های موسیقی",
+          "en": "Organizations & Associations"
+        },
+        "subtitle": {
+          "fa": "آشنایی با شبکه انجمن‌ها، گروه‌های اجرایی و نهادهای فرهنگی همکار در استان کرمانشاه",
+          "en": "Explore the network of music associations, ensembles, and cultural institutions across Kermanshah"
+        },
+        "metaDescription": {
+          "fa": "فهرست و معرفی تشکل‌ها، انجمن‌های تخصصی و گروه‌های موسیقی عضو شبکه MOKPRO در کرمانشاه.",
+          "en": "Directory of music associations and ensembles in the MOKPRO Kermanshah network."
+        },
+        "heroImage": "/src/assets/images/about_mok_studio_1798562738700.jpg",
+        "layout": "wide",
+        "published": true,
+        "isCustom": false,
+        "order": 1,
+        "blocks": [
+          {
+            "id": "org-b1",
+            "type": "heading2",
+            "text": {
+              "fa": "ساختار شبکه‌ای تشکل‌های موسیقی کرمانشاه",
+              "en": "Network of Kermanshah Music Organizations"
+            }
+          },
+          {
+            "id": "org-b2",
+            "type": "paragraph",
+            "text": {
+              "fa": "شبکه MOKPRO با گردهم‌آوردن انجمن‌های موسیقی سنتی، مقامی، کلاسیک، پاپ و پژوهشگران هنری استان کرمانشاه، بستری حرفه‌ای برای همکاری، برگزاری رویدادهای مشترک و دفاع از جایگاه هنرمندان ایجاد کرده است.",
+              "en": "MOKPRO unites traditional, maqam, classical, contemporary ensembles, and music researchers across Kermanshah to foster collaboration, joint events, and professional representation."
+            }
+          },
+          {
+            "id": "org-b3",
+            "type": "heading3",
+            "text": {
+              "fa": "محورهای همکاری تشکل‌ها",
+              "en": "Core Collaboration Pillars"
+            }
+          },
+          {
+            "id": "org-b4",
+            "type": "bullet_list",
+            "items": [
+              {
+                "fa": "انجمن نوازندگان و گروه‌های موسیقی دستگاهی و مقامی غرب ایران",
+                "en": "Traditional & Maqam Ensemble Associations of Western Iran"
+              },
+              {
+                "fa": "مراکز و آموزشگاه‌های مجاز موسیقی و تربیت نسل جدید",
+                "en": "Accredited Music Academies & Youth Training Centers"
+              },
+              {
+                "fa": "کارگروه‌های تخصصی صدابرداری، پژوهش و تولید محتوای صوتی",
+                "en": "Audio Engineering, Research & Production Collectives"
+              }
+            ]
+          }
+        ],
+        "updatedAt": "2026-12-30T20:30:27.759Z"
+      },
+      {
+        "slug": "events",
+        "title": {
+          "fa": "رویدادها و کنسرت‌ها",
+          "en": "Events & Concerts"
+        },
+        "subtitle": {
+          "fa": "تقویم اجراهای زنده، نشست‌های تخصصی، جشنواره‌ها و گردهمایی‌های موسیقی کرمانشاه",
+          "en": "Calendar of live concerts, cultural festivals, masterclasses, and gatherings in Kermanshah"
+        },
+        "metaDescription": {
+          "fa": "جدیدترین اخبار و زمان‌بندی کنسرت‌ها و رویدادهای موسیقی کرمانشاه در پلتفرم MOKPRO.",
+          "en": "Upcoming concerts, workshops, and music events published by MOKPRO."
+        },
+        "heroImage": "/assets/aistudio/mokpro_hero_taq_bostan_enhanced.png",
+        "layout": "wide",
+        "published": true,
+        "isCustom": false,
+        "order": 2,
+        "blocks": [
+          {
+            "id": "evt-b1",
+            "type": "heading2",
+            "text": {
+              "fa": "برنامه‌های فصل جاری",
+              "en": "Current Season Highlights"
+            }
+          },
+          {
+            "id": "evt-b2",
+            "type": "paragraph",
+            "text": {
+              "fa": "تمامی اطلاعات کنسرت‌ها، فراخوان‌های جشنواره، مکان برگزاری و لینک تهیه بلیت به‌طور مستقیم از طریق پنل مدیریت MOKPRO در این صفحه به‌روزرسانی می‌شود.",
+              "en": "Concert schedules, festival open calls, venues, and ticketing details are published and updated here directly from the MOKPRO CMS."
+            }
+          },
+          {
+            "id": "evt-b3",
+            "type": "quote",
+            "text": {
+              "fa": "«فراتر از موسیقی، شبکه‌ای برای ساختن آینده موسیقی» — برنامه‌های پیش‌رو در بخش اخبار و اطلاعیه‌ها نیز منتشر می‌گردند.",
+              "en": "“Beyond music, a network for building the future of music” — Follow upcoming notices in our News archive as well."
+            }
+          }
+        ],
+        "updatedAt": "2026-12-30T20:30:27.759Z"
+      },
+      {
+        "slug": "education",
+        "title": {
+          "fa": "آموزش و پژوهش",
+          "en": "Education & Research"
+        },
+        "subtitle": {
+          "fa": "منابع آموزشی، مسترکلاس‌ها و پژوهش‌های تخصصی موسیقی ایران و منطقه کرمانشاه",
+          "en": "Educational resources, masterclasses, and musicological research from Kermanshah"
+        },
+        "metaDescription": {
+          "fa": "مقالات پژوهشی، کارگاه‌های آموزشی و ویدیوهای تخصصی موسیقی در MOKPRO.",
+          "en": "Music education workshops, research articles, and structured courses on MOKPRO."
+        },
+        "heroImage": "/src/assets/images/video_thumb_theory_1798562738921.jpg",
+        "layout": "default",
+        "published": true,
+        "isCustom": false,
+        "order": 3,
+        "blocks": [
+          {
+            "id": "edu-b1",
+            "type": "heading2",
+            "text": {
+              "fa": "پژوهش در میراث موسیقایی و آموزش نوین",
+              "en": "Heritage Research & Modern Pedagogy"
+            }
+          },
+          {
+            "id": "edu-b2",
+            "type": "paragraph",
+            "text": {
+              "fa": "کارگروه آموزش و پژوهش MOKPRO مجموعه‌ای از مقالات تحلیلی، معرفی مقام‌ها و ریتم‌های کهن غرب ایران، تئوری موسیقی و آموزش‌های دیجیتال را برای هنرجویان و مدرسان منتشر می‌کند.",
+              "en": "The MOKPRO Education & Research group publishes analytical studies of western Iranian maqams, rhythm frameworks, modern music theory, and practical workshops."
+            }
+          },
+          {
+            "id": "edu-b3",
+            "type": "numbered_list",
+            "items": [
+              {
+                "fa": "برگزاری کارگاه‌های فصلی با حضور اساتید برجسته موسیقی",
+                "en": "Seasonal workshops led by renowned regional and national instructors"
+              },
+              {
+                "fa": "تدوین آرشیو صوتی و تصویری برای پژوهشگران و دانشجویان",
+                "en": "Curated audio-visual archives for students and researchers"
+              },
+              {
+                "fa": "هماهنگی استانداردهای آموزشی در آموزشگاه‌های همکار",
+                "en": "Collaborative curriculum standards across partner music academies"
+              }
+            ]
+          }
+        ],
+        "updatedAt": "2026-12-30T20:30:27.759Z"
+      },
+      {
+        "slug": "artists",
+        "title": {
+          "fa": "حمایت از هنرمندان",
+          "en": "Artist Support"
+        },
+        "subtitle": {
+          "fa": "برنامه‌های پشتیبانی صنفی، معرفی استعدادهای نو و تسهیل تولید آثار مستقل",
+          "en": "Advocacy programs, emerging talent showcases, and support for independent musicians"
+        },
+        "metaDescription": {
+          "fa": "خدمات حمایتی، مشاوره صنفی و فرصت‌های همکاری برای هنرمندان موسیقی در MOKPRO.",
+          "en": "Artist advocacy, collaboration opportunities, and support programs by MOKPRO."
+        },
+        "heroImage": "/src/assets/images/news_thumb_release_1798562738104.jpg",
+        "layout": "default",
+        "published": true,
+        "isCustom": false,
+        "order": 4,
+        "blocks": [
+          {
+            "id": "art-b1",
+            "type": "heading2",
+            "text": {
+              "fa": "همراهی با هنرمندان در مسیر حرفه‌ای",
+              "en": "Backing Artists at Every Stage"
+            }
+          },
+          {
+            "id": "art-b2",
+            "type": "paragraph",
+            "text": {
+              "fa": "MOKPRO از طریق معرفی گروه‌های نوظهور، ایجاد پیوند میان نوازندگان و تهیه‌کنندگان، ارائه مشاوره حقوقی و صنفی و پوشش رسانه‌ای کنسرت‌ها از جامعه موسیقی کرمانشاه حمایت می‌کند.",
+              "en": "MOKPRO empowers musicians through showcase platforms, producer introductions, rights and career guidance, and media coverage for independent performances."
+            }
+          },
+          {
+            "id": "art-b3",
+            "type": "bullet_list",
+            "items": [
+              {
+                "fa": "معرفی و پوشش رسانه‌ای آثار و آلبوم‌های جدید هنرمندان عضو",
+                "en": "Media spotlighting for new releases and member albums"
+              },
+              {
+                "fa": "پشتیبانی در برنامه‌ریزی اجراهای زنده و هماهنگی سالن‌ها",
+                "en": "Production guidance and venue coordination for live shows"
+              },
+              {
+                "fa": "ارتباط مستقیم از طریق صفحه تماس با ما برای ثبت درخواست همکاری",
+                "en": "Direct onboarding through our Contact page for membership inquiries"
+              }
+            ]
+          }
+        ],
+        "updatedAt": "2026-12-30T20:30:27.759Z"
+      },
       {
         "slug": "home",
         "title": {
@@ -615,7 +1141,8 @@
             }
           }
         ],
-        "updatedAt": "2026-12-29T16:52:39.507Z"
+        "updatedAt": "2026-12-29T16:52:39.507Z",
+        "published": true
       },
       {
         "slug": "download",
@@ -624,8 +1151,8 @@
           "en": "Download MOK for Android"
         },
         "subtitle": {
-          "fa": "دریافت مستقیم و بدون واسطه جدیدترین فایل رسمی APK از سرورهای mokplus.ir",
-          "en": "Direct, verified download of the latest official APK hosted on mokplus.ir"
+          "fa": "دریافت مستقیم و بدون واسطه جدیدترین فایل رسمی APK از سرورهای mokpro.ir",
+          "en": "Direct, verified download of the latest official APK hosted on mokpro.ir"
         },
         "metaDescription": {
           "fa": "آخرین نسخه اپلیکیشن اندروید MOK همراه با یادداشت انتشار و راهنمای نصب.",
@@ -659,7 +1186,8 @@
             ]
           }
         ],
-        "updatedAt": "2026-12-29T16:52:39.507Z"
+        "updatedAt": "2026-12-29T16:52:39.507Z",
+        "published": true
       },
       {
         "slug": "about",
@@ -720,7 +1248,8 @@
             ]
           }
         ],
-        "updatedAt": "2026-12-29T16:52:39.507Z"
+        "updatedAt": "2026-12-29T16:52:39.507Z",
+        "published": true
       },
       {
         "slug": "contact",
@@ -746,7 +1275,8 @@
             }
           }
         ],
-        "updatedAt": "2026-12-29T16:52:39.507Z"
+        "updatedAt": "2026-12-29T16:52:39.507Z",
+        "published": true
       },
       {
         "slug": "terms",
@@ -767,12 +1297,13 @@
             "id": "tm-b1",
             "type": "paragraph",
             "text": {
-              "fa": "تمامی محتوای متنی، ویدیویی و فایل‌های نصب ارائه شده در دامنه mokplus.ir صرفاً از طریق این وب‌سایت رسمی منتشر می‌شوند. کاربران موظف به استفاده از آخرین نسخه رسمی جهت حفظ امنیت دستگاه خود هستند.",
-              "en": "All written materials, videos, and APK packages on mokplus.ir are published exclusively through this official website. Users should install only the latest verified release."
+              "fa": "تمامی محتوای متنی، ویدیویی و فایل‌های نصب ارائه شده در دامنه mokpro.ir صرفاً از طریق این وب‌سایت رسمی منتشر می‌شوند. کاربران موظف به استفاده از آخرین نسخه رسمی جهت حفظ امنیت دستگاه خود هستند.",
+              "en": "All written materials, videos, and APK packages on mokpro.ir are published exclusively through this official website. Users should install only the latest verified release."
             }
           }
         ],
-        "updatedAt": "2026-12-29T16:52:39.507Z"
+        "updatedAt": "2026-12-29T16:52:39.507Z",
+        "published": true
       },
       {
         "slug": "privacy",
@@ -798,10 +1329,61 @@
             }
           }
         ],
-        "updatedAt": "2026-12-29T16:52:39.507Z"
+        "updatedAt": "2026-12-29T16:52:39.507Z",
+        "published": true
       }
     ],
     "media": [
+      {
+        "id": "media-official-logo",
+        "filename": "Picsart_26-12-14_21-08-56-136_6939cd85.png",
+        "originalName": "mokpro-official-logo.png",
+        "mimeType": "image/png",
+        "fileType": "image",
+        "size": 420000,
+        "folder": "branding",
+        "url": "/assets/aistudio/Picsart_26-12-14_21-08-56-136_6939cd85.png",
+        "alt": {
+          "fa": "لوگوی رسمی MOKPRO",
+          "en": "Official MOKPRO Logo"
+        },
+        "caption": {
+          "fa": "لوگوی رسمی تشکل‌های موسیقی کرمانشاه",
+          "en": "Official emblem of Music Organizations of Kermanshah"
+        },
+        "description": {
+          "fa": "نشان اصلی برند MOKPRO با کلید سل و طاق‌بستان",
+          "en": "Primary MOKPRO emblem featuring treble clef and Taq Bostan"
+        },
+        "createdAt": "2026-12-30T20:30:27.759Z",
+        "isBuiltIn": true,
+        "version": 1
+      },
+      {
+        "id": "media-hero-artwork",
+        "filename": "file_00000000a8ec92129dc95672bb514c0b_5e791153.png",
+        "originalName": "mokpro-hero-taqbostan.png",
+        "mimeType": "image/png",
+        "fileType": "image",
+        "size": 980000,
+        "folder": "hero",
+        "url": "/assets/aistudio/mokpro_hero_taq_bostan_enhanced.png",
+        "alt": {
+          "fa": "تصویر سینمایی طاق‌بستان و کلید سل بنفش MOKPRO",
+          "en": "Cinematic Taq Bostan and violet treble clef hero visual"
+        },
+        "caption": {
+          "fa": "فضای بصری رسمی صفحه اصلی MOKPRO",
+          "en": "Official cinematic hero visual direction"
+        },
+        "description": {
+          "fa": "تصویر پس‌زمینه اصلی بخش هدر با نورپردازی بنفش",
+          "en": "Primary hero backdrop with midnight navy and violet lighting"
+        },
+        "createdAt": "2026-12-30T20:30:27.759Z",
+        "isBuiltIn": true,
+        "version": 1
+      },
       {
         "id": "media-hero",
         "filename": "hero_mok_platform_1798562737819.jpg",
@@ -985,8 +1567,8 @@
           "en": "Launch of the official MOK website and visual CMS"
         },
         "excerpt": {
-          "fa": "وب‌سایت جدید mokplus.ir برای ارائه مستقیم اپلیکیشن اندروید، ویدیوهای آموزشی و اطلاعیه‌های رسمی آغاز به کار کرد.",
-          "en": "The new mokplus.ir portal is now live, delivering direct APK releases, educational videos, and verified announcements."
+          "fa": "وب‌سایت جدید mokpro.ir برای ارائه مستقیم اپلیکیشن اندروید، ویدیوهای آموزشی و اطلاعیه‌های رسمی آغاز به کار کرد.",
+          "en": "The new mokpro.ir portal is now live, delivering direct APK releases, educational videos, and verified announcements."
         },
         "category": {
           "fa": "اطلاعیه رسمی",
@@ -1001,8 +1583,8 @@
             "id": "n1-b1",
             "type": "paragraph",
             "text": {
-              "fa": "نسخه جدید وب‌سایت رسمی MOK در دامنه mokplus.ir با هدف دسترسی ساده، سریع و امن کاربران به آخرین نسخه اپلیکیشن اندروید طراحی و پیاده‌سازی شده است.",
-              "en": "The rebuilt mokplus.ir platform gives listeners and learners a single trusted destination to obtain the official Android APK and read platform updates."
+              "fa": "نسخه جدید وب‌سایت رسمی MOK در دامنه mokpro.ir با هدف دسترسی ساده، سریع و امن کاربران به آخرین نسخه اپلیکیشن اندروید طراحی و پیاده‌سازی شده است.",
+              "en": "The rebuilt mokpro.ir platform gives listeners and learners a single trusted destination to obtain the official Android APK and read platform updates."
             }
           },
           {
@@ -1086,11 +1668,11 @@
         "id": "faq-2",
         "question": {
           "fa": "آیا نصب فایل APK روی گوشی‌های اندروید امن است؟",
-          "en": "Is installing the APK from mokplus.ir safe?"
+          "en": "Is installing the APK from mokpro.ir safe?"
         },
         "answer": {
-          "fa": "بله، تنها فایل‌های منتشرشده روی دامنه رسمی mokplus.ir مورد تایید تیم MOK هستند. در صفحه دانلود می‌توانید شماره نسخه و کد بررسی SHA-256 را مشاهده کنید.",
-          "en": "Yes. Only APK packages published directly on mokplus.ir are official releases. You can verify the version code and SHA-256 checksum right on the Download page."
+          "fa": "بله، تنها فایل‌های منتشرشده روی دامنه رسمی mokpro.ir مورد تایید تیم MOK هستند. در صفحه دانلود می‌توانید شماره نسخه و کد بررسی SHA-256 را مشاهده کنید.",
+          "en": "Yes. Only APK packages published directly on mokpro.ir are official releases. You can verify the version code and SHA-256 checksum right on the Download page."
         },
         "category": {
           "fa": "امنیت",
@@ -1162,20 +1744,20 @@
   },
   "published": {
     "settings": {
-      "siteName": "MOK",
+      "siteName": "MOKPRO",
       "tagline": {
-        "fa": "موسیقیِ دانش — پلتفرم جامع آموزش، تحلیل و شنیدن آگاهانه موسیقی",
-        "en": "Music Of Knowledge — Structured learning, analysis, and mindful listening"
+        "fa": "فراتر از موسیقی، شبکه‌ای برای ساختن آینده موسیقی",
+        "en": "Beyond music — a network for building the future of music"
       },
-      "domain": "https://mokplus.ir",
+      "domain": "https://mokpro.ir",
       "defaultLang": "fa",
-      "logoUrl": "",
+      "logoUrl": "/assets/aistudio/Picsart_26-12-14_21-08-56-136_6939cd85.png",
       "allowPreviousApks": true,
       "maintenanceMode": false,
       "analyticsId": "",
       "contactFormEnabled": true,
-      "appPackageName": "ir.mokplus.android",
-      "supportEmail": "support@mokplus.ir",
+      "appPackageName": "ir.mokpro.android",
+      "supportEmail": "support@mokpro.ir",
       "supportHours": {
         "fa": "شنبه تا پنجشنبه، ساعت ۹ تا ۱۸",
         "en": "Saturday to Thursday, 09:00 – 18:00 IRST"
@@ -1194,30 +1776,144 @@
         "ctaUrl": "/download",
         "bgColor": "#B88E38",
         "textColor": "#0B172A"
-      }
+      },
+      "contactInfo": {
+        "primaryPhone": "+98 21 0000 0000",
+        "secondaryPhone": "",
+        "supportPhone": "",
+        "whatsappNumber": "+989000000000",
+        "primaryEmail": "support@mokpro.ir",
+        "supportEmail": "support@mokpro.ir",
+        "address": {
+          "fa": "تهران — دفتر توسعه پلتفرم MOK",
+          "en": "Tehran — MOK Platform Studio"
+        },
+        "postalCode": "",
+        "cityProvince": {
+          "fa": "کرمانشاه، استان کرمانشاه",
+          "en": "Kermanshah, Kermanshah Province"
+        },
+        "googleMapsUrl": "https://maps.google.com/?q=Taq+Bostan,+Kermanshah,+Iran",
+        "telegramUrl": "https://t.me/mokpro",
+        "instagramUrl": "https://instagram.com/mokpro.ir",
+        "youtubeUrl": "https://youtube.com/@mokpro"
+      },
+      "shortDescription": {
+        "fa": "شبکه جامع تشکل‌های موسیقی استان کرمانشاه — مرجع رسمی رویدادها، آموزش، رسانه و حمایت از هنرمندان.",
+        "en": "Official digital platform connecting Music Organizations of Kermanshah, events, education, media, and artist support."
+      },
+      "fullDescription": {
+        "fa": "MOKPRO (Music Organizations of Kermanshah) پلتفرم رسمی گردهمایی انجمن‌ها، گروه‌ها، آموزشگاه‌ها و کنشگران موسیقی کرمانشاه است.",
+        "en": "MOKPRO (Music Organizations of Kermanshah) brings together associations, ensembles, academies, and artists across Kermanshah."
+      },
+      "altLogoUrl": "/assets/aistudio/mokpro_hero_taq_bostan_enhanced.png"
     },
     "seo": {
       "siteTitle": {
-        "fa": "MOK — Music Of Knowledge | وب‌سایت رسمی و دانلود اپلیکیشن اندروید",
-        "en": "MOK — Music Of Knowledge | Official Website & Android Download"
+        "fa": "MOKPRO — تشکل‌های موسیقی کرمانشاه | Music Organizations of Kermanshah",
+        "en": "MOKPRO — Music Organizations of Kermanshah"
       },
       "metaDescription": {
-        "fa": "دریافت مستقیم آخرین نسخه اپلیکیشن اندروید MOK، مشاهده ویدیوهای آموزشی موسیقی، اخبار رسمی و پرسش‌های متداول در mokplus.ir.",
-        "en": "Download the latest official MOK Android APK, watch music education videos, read official announcements, and explore Music Of Knowledge."
+        "fa": "پلتفرم رسمی تشکل‌های موسیقی استان کرمانشاه (MOKPRO) — فراتر از موسیقی، شبکه‌ای برای ساختن آینده موسیقی. رویدادها، آموزش، رسانه، حمایت از هنرمندان و دانلود اپلیکیشن.",
+        "en": "Official portal for Music Organizations of Kermanshah (MOKPRO). Explore associations, concerts, music education, media archive, artist support, and the official Android APK."
       },
       "keywords": {
-        "fa": "MOK, Music Of Knowledge, دانلود اپلیکیشن MOK, آموزش موسیقی, دانلود APK, mokplus",
-        "en": "MOK, Music Of Knowledge, MOK Android APK, music education, mokplus"
+        "fa": "MOKPRO, MOK, موسیقی کرمانشاه, تشکل‌های موسیقی کرمانشاه, طاق‌بستان, کنسرت کرمانشاه, دانلود اپلیکیشن MOK, mokpro",
+        "en": "MOKPRO, Music Organizations of Kermanshah, Kermanshah music, Taq Bostan, concerts, music education, Android APK"
       },
-      "ogImage": "/src/assets/images/hero_mok_platform_1798562737819.jpg",
-      "faviconUrl": "",
-      "canonicalUrl": "https://mokplus.ir",
-      "robotsTxt": "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/admin\nSitemap: https://mokplus.ir/sitemap.xml\n",
+      "ogImage": "/assets/aistudio/mokpro_hero_taq_bostan_enhanced.png",
+      "faviconUrl": "/assets/aistudio/Picsart_26-12-14_21-08-56-136_6939cd85.png",
+      "canonicalUrl": "https://mokpro.ir",
+      "robotsTxt": "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/admin\nSitemap: https://mokpro.ir/sitemap.xml\n",
       "sitemapEnabled": true,
       "noIndex": false
     },
-    "activeThemeId": "mok-default",
+    "activeThemeId": "mokpro-midnight",
     "themes": [
+      {
+        "id": "mokpro-midnight",
+        "name": {
+          "fa": "هویت رسمی MOKPRO (سرمه‌ای و بنفش)",
+          "en": "MOKPRO Official Midnight"
+        },
+        "mode": "dark",
+        "colors": {
+          "primary": "#7138F5",
+          "secondary": "#0B1230",
+          "accent": "#963BFF",
+          "background": "#05091B",
+          "surface": "#0B1230",
+          "cardBg": "#0E173B",
+          "text": "#F8F7FF",
+          "mutedText": "#AAAAC4",
+          "border": "rgba(188, 164, 255, 0.16)",
+          "buttonBg": "#7138F5",
+          "buttonText": "#F8F7FF",
+          "buttonHover": "#963BFF",
+          "navBg": "rgba(5, 9, 27, 0.88)",
+          "navText": "#F8F7FF",
+          "footerBg": "#040716",
+          "footerText": "#E2E0F5",
+          "gradientStart": "#05091B",
+          "gradientEnd": "#191042"
+        },
+        "typography": {
+          "fontFa": "Vazirmatn",
+          "fontEn": "Plus Jakarta Sans",
+          "baseSize": 16,
+          "headingScale": 1
+        },
+        "layout": {
+          "radiusSm": 8,
+          "radiusMd": 12,
+          "radiusLg": 18,
+          "buttonShape": "rounded",
+          "sectionSpacing": 88,
+          "shadowMode": "elevated"
+        }
+      },
+      {
+        "id": "mokpro-royal",
+        "name": {
+          "fa": "بنفش سلطنتی کرمانشاه",
+          "en": "MOKPRO Royal Violet"
+        },
+        "mode": "dark",
+        "colors": {
+          "primary": "#963BFF",
+          "secondary": "#12183C",
+          "accent": "#BCA4FF",
+          "background": "#070B22",
+          "surface": "#101638",
+          "cardBg": "#141B44",
+          "text": "#F8F7FF",
+          "mutedText": "#B2B0CC",
+          "border": "rgba(188, 164, 255, 0.2)",
+          "buttonBg": "#963BFF",
+          "buttonText": "#FFFFFF",
+          "buttonHover": "#7138F5",
+          "navBg": "rgba(7, 11, 34, 0.9)",
+          "navText": "#F8F7FF",
+          "footerBg": "#050819",
+          "footerText": "#DDD9F5",
+          "gradientStart": "#070B22",
+          "gradientEnd": "#241456"
+        },
+        "typography": {
+          "fontFa": "Vazirmatn",
+          "fontEn": "Manrope",
+          "baseSize": 16,
+          "headingScale": 1
+        },
+        "layout": {
+          "radiusSm": 8,
+          "radiusMd": 14,
+          "radiusLg": 20,
+          "buttonShape": "soft",
+          "sectionSpacing": 92,
+          "shadowMode": "elevated"
+        }
+      },
       {
         "id": "mok-default",
         "name": {
@@ -1400,49 +2096,89 @@
         "order": 0
       },
       {
-        "id": "nav-download",
+        "id": "nav-orgs",
         "label": {
-          "fa": "دانلود APK",
-          "en": "Download"
+          "fa": "تشکل‌ها",
+          "en": "Organizations"
         },
-        "href": "/download",
+        "href": "/organizations",
         "isExternal": false,
         "hidden": false,
         "order": 1
       },
       {
-        "id": "nav-videos",
+        "id": "nav-events",
         "label": {
-          "fa": "ویدیوها",
-          "en": "Videos"
+          "fa": "رویدادها",
+          "en": "Events"
         },
-        "href": "/videos",
+        "href": "/events",
         "isExternal": false,
         "hidden": false,
         "order": 2
       },
       {
-        "id": "nav-news",
+        "id": "nav-education",
         "label": {
-          "fa": "اخبار",
-          "en": "News"
+          "fa": "آموزش",
+          "en": "Education"
         },
-        "href": "/news",
+        "href": "/education",
         "isExternal": false,
         "hidden": false,
         "order": 3
       },
       {
-        "id": "nav-about",
+        "id": "nav-videos",
         "label": {
-          "fa": "درباره ما",
-          "en": "About"
+          "fa": "رسانه",
+          "en": "Media"
+        },
+        "href": "/videos",
+        "isExternal": false,
+        "hidden": false,
+        "order": 4
+      },
+      {
+        "id": "nav-download",
+        "label": {
+          "fa": "دانلود اپ",
+          "en": "Download"
+        },
+        "href": "/download",
+        "isExternal": false,
+        "hidden": false,
+        "order": 5
+      },
+      {
+        "id": "nav-more",
+        "label": {
+          "fa": "بیشتر",
+          "en": "More"
         },
         "href": "/about",
         "isExternal": false,
         "hidden": false,
-        "order": 4,
+        "order": 6,
         "children": [
+          {
+            "id": "nav-artists",
+            "label": {
+              "fa": "حمایت از هنرمندان",
+              "en": "Artist Support"
+            },
+            "href": "/artists",
+            "isExternal": false
+          },
+          {
+            "id": "nav-news",
+            "label": {
+              "fa": "اخبار و اطلاعیه‌ها",
+              "en": "News"
+            },
+            "href": "/news",
+            "isExternal": false
+          },
           {
             "id": "nav-faq",
             "label": {
@@ -1465,42 +2201,126 @@
       }
     ],
     "footer": {
-      "logoUrl": "",
-      "brandTitle": "MOK",
+      "logoUrl": "/assets/aistudio/Picsart_26-12-14_21-08-56-136_6939cd85.png",
+      "brandTitle": "MOKPRO",
       "description": {
-        "fa": "MOK (Music Of Knowledge) مرجع رسمی دسترسی به اپلیکیشن اندروید، آرشیو آموزشی و تازه‌ترین اطلاعیه‌های پلتفرم دانش موسیقی.",
-        "en": "MOK (Music Of Knowledge) is the official hub for the Android application, educational video archive, and platform releases."
+        "fa": "MOKPRO — شبکه جامع تشکل‌ها و انجمن‌های موسیقی استان کرمانشاه. فراتر از موسیقی، شبکه‌ای برای ساختن آینده موسیقی.",
+        "en": "MOKPRO — Music Organizations of Kermanshah. Beyond music, a network for building the future of music."
       },
       "copyright": {
-        "fa": "© ۲۰۲۵ تمامی حقوق این وب‌سایت متعلق به MOK (mokplus.ir) است.",
-        "en": "© 2025 MOK (mokplus.ir). All rights reserved."
+        "fa": "© ۲۰۲۵ تمامی حقوق این وب‌سایت متعلق به MOKPRO (mokpro.ir) است.",
+        "en": "© 2025 MOKPRO (mokpro.ir). All rights reserved."
       },
-      "contactEmail": "support@mokplus.ir",
+      "contactEmail": "support@mokpro.ir",
       "contactPhone": "+98 21 0000 0000",
       "contactAddress": {
         "fa": "تهران — دفتر توسعه پلتفرم MOK",
         "en": "Tehran — MOK Platform Studio"
       },
-      "bgColor": "#091221",
-      "textColor": "#E2E8F0",
+      "bgColor": "#040716",
+      "textColor": "#E2E0F5",
       "socialLinks": [
         {
           "id": "soc-1",
           "platform": "telegram",
           "label": "Telegram",
-          "url": "https://t.me/mokplus"
+          "url": "https://t.me/mokpro"
         },
         {
           "id": "soc-2",
           "platform": "instagram",
           "label": "Instagram",
-          "url": "https://instagram.com/mokplus.ir"
+          "url": "https://instagram.com/mokpro.ir"
         },
         {
           "id": "soc-3",
           "platform": "youtube",
           "label": "YouTube",
-          "url": "https://youtube.com/@mokplus"
+          "url": "https://youtube.com/@mokpro"
+        }
+      ],
+      "linkGroups": [
+        {
+          "id": "fg-explore",
+          "title": {
+            "fa": "بخش‌های اصلی",
+            "en": "Explore"
+          },
+          "links": [
+            {
+              "id": "fl-1",
+              "label": {
+                "fa": "تشکل‌ها و انجمن‌ها",
+                "en": "Organizations"
+              },
+              "href": "/organizations"
+            },
+            {
+              "id": "fl-2",
+              "label": {
+                "fa": "رویدادها و کنسرت‌ها",
+                "en": "Events & Concerts"
+              },
+              "href": "/events"
+            },
+            {
+              "id": "fl-3",
+              "label": {
+                "fa": "آموزش و پژوهش",
+                "en": "Education & Research"
+              },
+              "href": "/education"
+            },
+            {
+              "id": "fl-4",
+              "label": {
+                "fa": "حمایت از هنرمندان",
+                "en": "Artist Support"
+              },
+              "href": "/artists"
+            }
+          ]
+        },
+        {
+          "id": "fg-platform",
+          "title": {
+            "fa": "پلتفرم MOKPRO",
+            "en": "Platform"
+          },
+          "links": [
+            {
+              "id": "fl-5",
+              "label": {
+                "fa": "دانلود اپلیکیشن اندروید",
+                "en": "Download Android APK"
+              },
+              "href": "/download"
+            },
+            {
+              "id": "fl-6",
+              "label": {
+                "fa": "رسانه و ویدیوها",
+                "en": "Media & Videos"
+              },
+              "href": "/videos"
+            },
+            {
+              "id": "fl-7",
+              "label": {
+                "fa": "اخبار و اطلاعیه‌ها",
+                "en": "News & Announcements"
+              },
+              "href": "/news"
+            },
+            {
+              "id": "fl-8",
+              "label": {
+                "fa": "پرسش‌های متداول",
+                "en": "FAQ"
+              },
+              "href": "/faq"
+            }
+          ]
         }
       ]
     },
@@ -1509,44 +2329,102 @@
         "id": "sec-hero",
         "type": "hero",
         "title": {
-          "fa": "موسیقی را با ساختار، دانش و تمرکز عمیق تجربه کنید",
-          "en": "Experience music with structure, knowledge, and focus"
+          "fa": "MOKPRO",
+          "en": "MOKPRO"
         },
         "subtitle": {
-          "fa": "وب‌سایت رسمی MOK (Music Of Knowledge). جدیدترین نسخه اپلیکیشن اندروید را مستقیماً از سرور رسمی دانلود کنید و به مجموعه دوره‌های آموزشی و اطلاعیه‌ها دسترسی داشته باشید.",
-          "en": "The official home of MOK (Music Of Knowledge). Download the latest verified Android APK directly and explore curated music lessons and platform releases."
+          "fa": "درگاه رسمی تشکل‌ها، انجمن‌ها، رویدادهای زنده، دوره‌های آموزشی و حمایت از هنرمندان موسیقی استان کرمانشاه.",
+          "en": "The official digital hub connecting Kermanshah music organizations, live concerts, structured education, and artist support."
         },
         "ctaLabel": {
-          "fa": "دانلود مستقیم اپلیکیشن اندروید",
-          "en": "Download Android APK"
+          "fa": "دانلود اپلیکیشن MOKPRO",
+          "en": "Download MOKPRO APK"
         },
         "ctaUrl": "/download",
         "secondaryCtaLabel": {
-          "fa": "مشاهده گالری ویدیو",
-          "en": "Watch Videos"
+          "fa": "کاوش تشکل‌ها و رویدادها",
+          "en": "Explore Events"
         },
-        "secondaryCtaUrl": "/videos",
-        "layout": "split",
-        "align": "start",
-        "bgColor": "#0B172A",
-        "textColor": "#F8FAFC",
-        "bgImage": "/src/assets/images/hero_mok_platform_1798562737819.jpg",
-        "foregroundImage": "/src/assets/images/app_showcase_main_1798562737973.jpg",
-        "paddingY": 88,
+        "secondaryCtaUrl": "/events",
+        "layout": "centered",
+        "align": "center",
+        "bgColor": "#05091B",
+        "textColor": "#F8F7FF",
+        "bgImage": "/assets/aistudio/mokpro_hero_taq_bostan_enhanced.png",
+        "foregroundImage": "/assets/aistudio/Picsart_26-12-14_21-08-56-136_6939cd85.png",
+        "paddingY": 64,
         "hidden": false,
         "order": 0,
-        "decorativeAccent": true
+        "decorativeAccent": true,
+        "heroEnglishSubtitle": "MUSIC ORGANIZATIONS OF KERMANSHAH",
+        "heroSlogan": {
+          "fa": "فراتر از موسیقی، شبکه‌ای برای ساختن آینده موسیقی",
+          "en": "Beyond music, a network for building the future of music"
+        },
+        "heroLogoUrl": "/assets/aistudio/Picsart_26-12-14_21-08-56-136_6939cd85.png",
+        "quickAccessItems": [
+          {
+            "id": "qa-orgs",
+            "label": {
+              "fa": "تشکل‌ها و انجمن‌ها",
+              "en": "Organizations"
+            },
+            "href": "/organizations",
+            "icon": "users",
+            "hidden": false
+          },
+          {
+            "id": "qa-events",
+            "label": {
+              "fa": "رویدادها و کنسرت‌ها",
+              "en": "Events & Concerts"
+            },
+            "href": "/events",
+            "icon": "calendar",
+            "hidden": false
+          },
+          {
+            "id": "qa-education",
+            "label": {
+              "fa": "آموزش و پژوهش",
+              "en": "Education & Research"
+            },
+            "href": "/education",
+            "icon": "graduation",
+            "hidden": false
+          },
+          {
+            "id": "qa-media",
+            "label": {
+              "fa": "رسانه و محتوا",
+              "en": "Media & Content"
+            },
+            "href": "/videos",
+            "icon": "video",
+            "hidden": false
+          },
+          {
+            "id": "qa-artists",
+            "label": {
+              "fa": "حمایت از هنرمندان",
+              "en": "Artist Support"
+            },
+            "href": "/artists",
+            "icon": "award",
+            "hidden": false
+          }
+        ]
       },
       {
         "id": "sec-features",
         "type": "features",
         "title": {
-          "fa": "امکانات کلیدی پلتفرم MOK",
-          "en": "Core capabilities of the MOK platform"
+          "fa": "ارکان زیست‌بوم موسیقی کرمانشاه",
+          "en": "Pillars of the Kermanshah Music Ecosystem"
         },
         "subtitle": {
-          "fa": "طراحی‌شده برای هنرجویان، نوازندگان و علاقه‌مندان به شنیدن آگاهانه در محیطی آرام، سریع و ساختارمند.",
-          "en": "Built for learners, musicians, and attentive listeners in a calm, fast, and thoughtfully structured workspace."
+          "fa": "اتصال منسجم انجمن‌ها، نوازندگان، پژوهشگران و علاقه‌مندان در یک شبکه فرهنگی و دیجیتال مدرن.",
+          "en": "Uniting associations, musicians, researchers, and listeners across one cohesive cultural platform."
         },
         "layout": "bento",
         "align": "start",
@@ -1560,62 +2438,66 @@
           {
             "id": "feat-1",
             "title": {
-              "fa": "۰۱. مسیرهای یادگیری ساختارمند",
-              "en": "01. Structured Learning Paths"
+              "fa": "۰۱. شبکه تشکل‌ها و انجمن‌های موسیقی",
+              "en": "01. Music Organizations Network"
             },
             "description": {
-              "fa": "دسترسی مرحله‌به‌مرحله به مبانی تئوری، تربیت شنوایی و تحلیل ریتم با دسته‌بندی روشن و بدون شلوغی.",
-              "en": "Step-by-step access to music theory, ear training, and rhythm analysis arranged with editorial clarity."
+              "fa": "هم‌افزایی گروه‌های سنتی، مقامی، کلاسیک و معاصر کرمانشاه همراه با معرفی ساختارمند انجمن‌ها و مدیران هنری.",
+              "en": "Connecting traditional, classical, maqam, and contemporary ensembles with clear organizational directories."
             },
             "meta": {
-              "fa": "تئوری و عمل",
-              "en": "Theory & Practice"
-            }
+              "fa": "همبستگی حرفه‌ای",
+              "en": "Cultural Network"
+            },
+            "href": "/organizations"
           },
           {
             "id": "feat-2",
             "title": {
-              "fa": "۰۲. پخش پایدار و بهینه روی اندروید",
-              "en": "02. Reliable Android Playback"
+              "fa": "۰۲. تقویم رویدادها و کنسرت‌های زنده",
+              "en": "02. Live Events & Concert Calendar"
             },
             "description": {
-              "fa": "معماری سبک، مصرف بهینه منابع دستگاه و پایداری در پخش تمرین‌ها و فایل‌های آموزشی حتی در اتصال محدود.",
-              "en": "Lightweight architecture with low memory overhead and dependable playback even on constrained connections."
+              "fa": "اطلاع‌رسانی دقیق کنسرت‌ها، جشنواره‌ها، نشست‌های تخصصی و برنامه‌های فرهنگی استان کرمانشاه.",
+              "en": "Verified schedules for concerts, festivals, masterclasses, and cultural gatherings across Kermanshah."
             },
             "meta": {
-              "fa": "سازگار با اندروید ۸+",
-              "en": "Android 8.0+"
-            }
+              "fa": "اجرای زنده",
+              "en": "Concerts & Festivals"
+            },
+            "href": "/events"
           },
           {
             "id": "feat-3",
             "title": {
-              "fa": "۰۳. آرشیو ویدیویی و اطلاعیه‌های رسمی",
-              "en": "03. Video Archive & Releases"
+              "fa": "۰۳. آموزش، پژوهش و آرشیو تخصصی",
+              "en": "03. Education, Research & Archive"
             },
             "description": {
-              "fa": "انتشار مستقیم ویدیوهای آموزشی، یادداشت‌های نسخه و اخبار پلتفرم هم‌زمان با به‌روزرسانی اپلیکیشن.",
-              "en": "Direct publishing of educational videos, release notes, and platform news synchronized with every app update."
+              "fa": "دسترسی به مسترکلاس‌ها، مقالات پژوهشی موسیقی غرب ایران، تئوری و تربیت شنوایی در محیطی استاندارد.",
+              "en": "Curated masterclasses, regional musicology research, theory lessons, and structured ear training."
             },
             "meta": {
-              "fa": "به‌روزرسانی پیوسته",
-              "en": "Continuous Updates"
-            }
+              "fa": "دانش موسیقی",
+              "en": "Knowledge Hub"
+            },
+            "href": "/education"
           },
           {
             "id": "feat-4",
             "title": {
-              "fa": "۰۴. دانلود امن با بررسی اصالت فایل",
-              "en": "04. Verified Direct APK Delivery"
+              "fa": "۰۴. حمایت از هنرمندان و انتشار رسمی",
+              "en": "04. Artist Support & Verified App"
             },
             "description": {
-              "fa": "ارائه مستقیم فایل APK از سرور رسمی mokplus.ir همراه با شماره نسخه، حجم دقیق و کد بررسی SHA-256.",
-              "en": "Every APK is served directly from mokplus.ir with exact version codes, file size, and SHA-256 checksums."
+              "fa": "مسیرهای معرفی استعدادهای نو، پشتیبانی صنفی و دسترسی مستقیم به اپلیکیشن رسمی اندروید با بررسی SHA-256.",
+              "en": "Championing emerging talent with community backing and verified direct Android APK distribution."
             },
             "meta": {
               "fa": "منبع رسمی",
-              "en": "Official Source"
-            }
+              "en": "Community Backing"
+            },
+            "href": "/artists"
           }
         ]
       },
@@ -1641,8 +2523,8 @@
         "ctaUrl": "/download",
         "layout": "split",
         "align": "start",
-        "bgColor": "",
-        "textColor": "",
+        "bgColor": "#0B1230",
+        "textColor": "#F8F7FF",
         "foregroundImage": "/src/assets/images/app_showcase_main_1798562737973.jpg",
         "paddingY": 84,
         "hidden": false,
@@ -1692,8 +2574,8 @@
         "ctaUrl": "/news",
         "layout": "grid",
         "align": "start",
-        "bgColor": "",
-        "textColor": "",
+        "bgColor": "#0B1230",
+        "textColor": "#F8F7FF",
         "paddingY": 84,
         "hidden": false,
         "order": 4,
@@ -1732,8 +2614,8 @@
           "en": "Ready to install the official MOK Android app?"
         },
         "subtitle": {
-          "fa": "نسخه منتشرشده را همیشه با اطمینان از دامنه رسمی mokplus.ir دریافت کنید.",
-          "en": "Always download the latest published build directly from mokplus.ir."
+          "fa": "نسخه منتشرشده را همیشه با اطمینان از دامنه رسمی mokpro.ir دریافت کنید.",
+          "en": "Always download the latest published build directly from mokpro.ir."
         },
         "ctaLabel": {
           "fa": "ورود به صفحه دانلود",
@@ -1742,8 +2624,8 @@
         "ctaUrl": "/download",
         "layout": "centered",
         "align": "center",
-        "bgColor": "#0B172A",
-        "textColor": "#F8FAFC",
+        "bgColor": "",
+        "textColor": "#F8F7FF",
         "paddingY": 76,
         "hidden": false,
         "order": 6,
@@ -1751,6 +2633,232 @@
       }
     ],
     "pages": [
+      {
+        "slug": "organizations",
+        "title": {
+          "fa": "تشکل‌ها و انجمن‌های موسیقی",
+          "en": "Organizations & Associations"
+        },
+        "subtitle": {
+          "fa": "آشنایی با شبکه انجمن‌ها، گروه‌های اجرایی و نهادهای فرهنگی همکار در استان کرمانشاه",
+          "en": "Explore the network of music associations, ensembles, and cultural institutions across Kermanshah"
+        },
+        "metaDescription": {
+          "fa": "فهرست و معرفی تشکل‌ها، انجمن‌های تخصصی و گروه‌های موسیقی عضو شبکه MOKPRO در کرمانشاه.",
+          "en": "Directory of music associations and ensembles in the MOKPRO Kermanshah network."
+        },
+        "heroImage": "/src/assets/images/about_mok_studio_1798562738700.jpg",
+        "layout": "wide",
+        "published": true,
+        "isCustom": false,
+        "order": 1,
+        "blocks": [
+          {
+            "id": "org-b1",
+            "type": "heading2",
+            "text": {
+              "fa": "ساختار شبکه‌ای تشکل‌های موسیقی کرمانشاه",
+              "en": "Network of Kermanshah Music Organizations"
+            }
+          },
+          {
+            "id": "org-b2",
+            "type": "paragraph",
+            "text": {
+              "fa": "شبکه MOKPRO با گردهم‌آوردن انجمن‌های موسیقی سنتی، مقامی، کلاسیک، پاپ و پژوهشگران هنری استان کرمانشاه، بستری حرفه‌ای برای همکاری، برگزاری رویدادهای مشترک و دفاع از جایگاه هنرمندان ایجاد کرده است.",
+              "en": "MOKPRO unites traditional, maqam, classical, contemporary ensembles, and music researchers across Kermanshah to foster collaboration, joint events, and professional representation."
+            }
+          },
+          {
+            "id": "org-b3",
+            "type": "heading3",
+            "text": {
+              "fa": "محورهای همکاری تشکل‌ها",
+              "en": "Core Collaboration Pillars"
+            }
+          },
+          {
+            "id": "org-b4",
+            "type": "bullet_list",
+            "items": [
+              {
+                "fa": "انجمن نوازندگان و گروه‌های موسیقی دستگاهی و مقامی غرب ایران",
+                "en": "Traditional & Maqam Ensemble Associations of Western Iran"
+              },
+              {
+                "fa": "مراکز و آموزشگاه‌های مجاز موسیقی و تربیت نسل جدید",
+                "en": "Accredited Music Academies & Youth Training Centers"
+              },
+              {
+                "fa": "کارگروه‌های تخصصی صدابرداری، پژوهش و تولید محتوای صوتی",
+                "en": "Audio Engineering, Research & Production Collectives"
+              }
+            ]
+          }
+        ],
+        "updatedAt": "2026-12-30T20:30:27.765Z"
+      },
+      {
+        "slug": "events",
+        "title": {
+          "fa": "رویدادها و کنسرت‌ها",
+          "en": "Events & Concerts"
+        },
+        "subtitle": {
+          "fa": "تقویم اجراهای زنده، نشست‌های تخصصی، جشنواره‌ها و گردهمایی‌های موسیقی کرمانشاه",
+          "en": "Calendar of live concerts, cultural festivals, masterclasses, and gatherings in Kermanshah"
+        },
+        "metaDescription": {
+          "fa": "جدیدترین اخبار و زمان‌بندی کنسرت‌ها و رویدادهای موسیقی کرمانشاه در پلتفرم MOKPRO.",
+          "en": "Upcoming concerts, workshops, and music events published by MOKPRO."
+        },
+        "heroImage": "/assets/aistudio/mokpro_hero_taq_bostan_enhanced.png",
+        "layout": "wide",
+        "published": true,
+        "isCustom": false,
+        "order": 2,
+        "blocks": [
+          {
+            "id": "evt-b1",
+            "type": "heading2",
+            "text": {
+              "fa": "برنامه‌های فصل جاری",
+              "en": "Current Season Highlights"
+            }
+          },
+          {
+            "id": "evt-b2",
+            "type": "paragraph",
+            "text": {
+              "fa": "تمامی اطلاعات کنسرت‌ها، فراخوان‌های جشنواره، مکان برگزاری و لینک تهیه بلیت به‌طور مستقیم از طریق پنل مدیریت MOKPRO در این صفحه به‌روزرسانی می‌شود.",
+              "en": "Concert schedules, festival open calls, venues, and ticketing details are published and updated here directly from the MOKPRO CMS."
+            }
+          },
+          {
+            "id": "evt-b3",
+            "type": "quote",
+            "text": {
+              "fa": "«فراتر از موسیقی، شبکه‌ای برای ساختن آینده موسیقی» — برنامه‌های پیش‌رو در بخش اخبار و اطلاعیه‌ها نیز منتشر می‌گردند.",
+              "en": "“Beyond music, a network for building the future of music” — Follow upcoming notices in our News archive as well."
+            }
+          }
+        ],
+        "updatedAt": "2026-12-30T20:30:27.765Z"
+      },
+      {
+        "slug": "education",
+        "title": {
+          "fa": "آموزش و پژوهش",
+          "en": "Education & Research"
+        },
+        "subtitle": {
+          "fa": "منابع آموزشی، مسترکلاس‌ها و پژوهش‌های تخصصی موسیقی ایران و منطقه کرمانشاه",
+          "en": "Educational resources, masterclasses, and musicological research from Kermanshah"
+        },
+        "metaDescription": {
+          "fa": "مقالات پژوهشی، کارگاه‌های آموزشی و ویدیوهای تخصصی موسیقی در MOKPRO.",
+          "en": "Music education workshops, research articles, and structured courses on MOKPRO."
+        },
+        "heroImage": "/src/assets/images/video_thumb_theory_1798562738921.jpg",
+        "layout": "default",
+        "published": true,
+        "isCustom": false,
+        "order": 3,
+        "blocks": [
+          {
+            "id": "edu-b1",
+            "type": "heading2",
+            "text": {
+              "fa": "پژوهش در میراث موسیقایی و آموزش نوین",
+              "en": "Heritage Research & Modern Pedagogy"
+            }
+          },
+          {
+            "id": "edu-b2",
+            "type": "paragraph",
+            "text": {
+              "fa": "کارگروه آموزش و پژوهش MOKPRO مجموعه‌ای از مقالات تحلیلی، معرفی مقام‌ها و ریتم‌های کهن غرب ایران، تئوری موسیقی و آموزش‌های دیجیتال را برای هنرجویان و مدرسان منتشر می‌کند.",
+              "en": "The MOKPRO Education & Research group publishes analytical studies of western Iranian maqams, rhythm frameworks, modern music theory, and practical workshops."
+            }
+          },
+          {
+            "id": "edu-b3",
+            "type": "numbered_list",
+            "items": [
+              {
+                "fa": "برگزاری کارگاه‌های فصلی با حضور اساتید برجسته موسیقی",
+                "en": "Seasonal workshops led by renowned regional and national instructors"
+              },
+              {
+                "fa": "تدوین آرشیو صوتی و تصویری برای پژوهشگران و دانشجویان",
+                "en": "Curated audio-visual archives for students and researchers"
+              },
+              {
+                "fa": "هماهنگی استانداردهای آموزشی در آموزشگاه‌های همکار",
+                "en": "Collaborative curriculum standards across partner music academies"
+              }
+            ]
+          }
+        ],
+        "updatedAt": "2026-12-30T20:30:27.765Z"
+      },
+      {
+        "slug": "artists",
+        "title": {
+          "fa": "حمایت از هنرمندان",
+          "en": "Artist Support"
+        },
+        "subtitle": {
+          "fa": "برنامه‌های پشتیبانی صنفی، معرفی استعدادهای نو و تسهیل تولید آثار مستقل",
+          "en": "Advocacy programs, emerging talent showcases, and support for independent musicians"
+        },
+        "metaDescription": {
+          "fa": "خدمات حمایتی، مشاوره صنفی و فرصت‌های همکاری برای هنرمندان موسیقی در MOKPRO.",
+          "en": "Artist advocacy, collaboration opportunities, and support programs by MOKPRO."
+        },
+        "heroImage": "/src/assets/images/news_thumb_release_1798562738104.jpg",
+        "layout": "default",
+        "published": true,
+        "isCustom": false,
+        "order": 4,
+        "blocks": [
+          {
+            "id": "art-b1",
+            "type": "heading2",
+            "text": {
+              "fa": "همراهی با هنرمندان در مسیر حرفه‌ای",
+              "en": "Backing Artists at Every Stage"
+            }
+          },
+          {
+            "id": "art-b2",
+            "type": "paragraph",
+            "text": {
+              "fa": "MOKPRO از طریق معرفی گروه‌های نوظهور، ایجاد پیوند میان نوازندگان و تهیه‌کنندگان، ارائه مشاوره حقوقی و صنفی و پوشش رسانه‌ای کنسرت‌ها از جامعه موسیقی کرمانشاه حمایت می‌کند.",
+              "en": "MOKPRO empowers musicians through showcase platforms, producer introductions, rights and career guidance, and media coverage for independent performances."
+            }
+          },
+          {
+            "id": "art-b3",
+            "type": "bullet_list",
+            "items": [
+              {
+                "fa": "معرفی و پوشش رسانه‌ای آثار و آلبوم‌های جدید هنرمندان عضو",
+                "en": "Media spotlighting for new releases and member albums"
+              },
+              {
+                "fa": "پشتیبانی در برنامه‌ریزی اجراهای زنده و هماهنگی سالن‌ها",
+                "en": "Production guidance and venue coordination for live shows"
+              },
+              {
+                "fa": "ارتباط مستقیم از طریق صفحه تماس با ما برای ثبت درخواست همکاری",
+                "en": "Direct onboarding through our Contact page for membership inquiries"
+              }
+            ]
+          }
+        ],
+        "updatedAt": "2026-12-30T20:30:27.765Z"
+      },
       {
         "slug": "home",
         "title": {
@@ -1775,7 +2883,8 @@
             }
           }
         ],
-        "updatedAt": "2026-12-29T16:52:39.507Z"
+        "updatedAt": "2026-12-29T16:52:39.507Z",
+        "published": true
       },
       {
         "slug": "download",
@@ -1784,8 +2893,8 @@
           "en": "Download MOK for Android"
         },
         "subtitle": {
-          "fa": "دریافت مستقیم و بدون واسطه جدیدترین فایل رسمی APK از سرورهای mokplus.ir",
-          "en": "Direct, verified download of the latest official APK hosted on mokplus.ir"
+          "fa": "دریافت مستقیم و بدون واسطه جدیدترین فایل رسمی APK از سرورهای mokpro.ir",
+          "en": "Direct, verified download of the latest official APK hosted on mokpro.ir"
         },
         "metaDescription": {
           "fa": "آخرین نسخه اپلیکیشن اندروید MOK همراه با یادداشت انتشار و راهنمای نصب.",
@@ -1819,7 +2928,8 @@
             ]
           }
         ],
-        "updatedAt": "2026-12-29T16:52:39.507Z"
+        "updatedAt": "2026-12-29T16:52:39.507Z",
+        "published": true
       },
       {
         "slug": "about",
@@ -1880,7 +2990,8 @@
             ]
           }
         ],
-        "updatedAt": "2026-12-29T16:52:39.507Z"
+        "updatedAt": "2026-12-29T16:52:39.507Z",
+        "published": true
       },
       {
         "slug": "contact",
@@ -1906,7 +3017,8 @@
             }
           }
         ],
-        "updatedAt": "2026-12-29T16:52:39.507Z"
+        "updatedAt": "2026-12-29T16:52:39.507Z",
+        "published": true
       },
       {
         "slug": "terms",
@@ -1927,12 +3039,13 @@
             "id": "tm-b1",
             "type": "paragraph",
             "text": {
-              "fa": "تمامی محتوای متنی، ویدیویی و فایل‌های نصب ارائه شده در دامنه mokplus.ir صرفاً از طریق این وب‌سایت رسمی منتشر می‌شوند. کاربران موظف به استفاده از آخرین نسخه رسمی جهت حفظ امنیت دستگاه خود هستند.",
-              "en": "All written materials, videos, and APK packages on mokplus.ir are published exclusively through this official website. Users should install only the latest verified release."
+              "fa": "تمامی محتوای متنی، ویدیویی و فایل‌های نصب ارائه شده در دامنه mokpro.ir صرفاً از طریق این وب‌سایت رسمی منتشر می‌شوند. کاربران موظف به استفاده از آخرین نسخه رسمی جهت حفظ امنیت دستگاه خود هستند.",
+              "en": "All written materials, videos, and APK packages on mokpro.ir are published exclusively through this official website. Users should install only the latest verified release."
             }
           }
         ],
-        "updatedAt": "2026-12-29T16:52:39.507Z"
+        "updatedAt": "2026-12-29T16:52:39.507Z",
+        "published": true
       },
       {
         "slug": "privacy",
@@ -1958,10 +3071,61 @@
             }
           }
         ],
-        "updatedAt": "2026-12-29T16:52:39.507Z"
+        "updatedAt": "2026-12-29T16:52:39.507Z",
+        "published": true
       }
     ],
     "media": [
+      {
+        "id": "media-official-logo",
+        "filename": "Picsart_26-12-14_21-08-56-136_6939cd85.png",
+        "originalName": "mokpro-official-logo.png",
+        "mimeType": "image/png",
+        "fileType": "image",
+        "size": 420000,
+        "folder": "branding",
+        "url": "/assets/aistudio/Picsart_26-12-14_21-08-56-136_6939cd85.png",
+        "alt": {
+          "fa": "لوگوی رسمی MOKPRO",
+          "en": "Official MOKPRO Logo"
+        },
+        "caption": {
+          "fa": "لوگوی رسمی تشکل‌های موسیقی کرمانشاه",
+          "en": "Official emblem of Music Organizations of Kermanshah"
+        },
+        "description": {
+          "fa": "نشان اصلی برند MOKPRO با کلید سل و طاق‌بستان",
+          "en": "Primary MOKPRO emblem featuring treble clef and Taq Bostan"
+        },
+        "createdAt": "2026-12-30T20:30:27.765Z",
+        "isBuiltIn": true,
+        "version": 1
+      },
+      {
+        "id": "media-hero-artwork",
+        "filename": "file_00000000a8ec92129dc95672bb514c0b_5e791153.png",
+        "originalName": "mokpro-hero-taqbostan.png",
+        "mimeType": "image/png",
+        "fileType": "image",
+        "size": 980000,
+        "folder": "hero",
+        "url": "/assets/aistudio/mokpro_hero_taq_bostan_enhanced.png",
+        "alt": {
+          "fa": "تصویر سینمایی طاق‌بستان و کلید سل بنفش MOKPRO",
+          "en": "Cinematic Taq Bostan and violet treble clef hero visual"
+        },
+        "caption": {
+          "fa": "فضای بصری رسمی صفحه اصلی MOKPRO",
+          "en": "Official cinematic hero visual direction"
+        },
+        "description": {
+          "fa": "تصویر پس‌زمینه اصلی بخش هدر با نورپردازی بنفش",
+          "en": "Primary hero backdrop with midnight navy and violet lighting"
+        },
+        "createdAt": "2026-12-30T20:30:27.765Z",
+        "isBuiltIn": true,
+        "version": 1
+      },
       {
         "id": "media-hero",
         "filename": "hero_mok_platform_1798562737819.jpg",
@@ -2145,8 +3309,8 @@
           "en": "Launch of the official MOK website and visual CMS"
         },
         "excerpt": {
-          "fa": "وب‌سایت جدید mokplus.ir برای ارائه مستقیم اپلیکیشن اندروید، ویدیوهای آموزشی و اطلاعیه‌های رسمی آغاز به کار کرد.",
-          "en": "The new mokplus.ir portal is now live, delivering direct APK releases, educational videos, and verified announcements."
+          "fa": "وب‌سایت جدید mokpro.ir برای ارائه مستقیم اپلیکیشن اندروید، ویدیوهای آموزشی و اطلاعیه‌های رسمی آغاز به کار کرد.",
+          "en": "The new mokpro.ir portal is now live, delivering direct APK releases, educational videos, and verified announcements."
         },
         "category": {
           "fa": "اطلاعیه رسمی",
@@ -2161,8 +3325,8 @@
             "id": "n1-b1",
             "type": "paragraph",
             "text": {
-              "fa": "نسخه جدید وب‌سایت رسمی MOK در دامنه mokplus.ir با هدف دسترسی ساده، سریع و امن کاربران به آخرین نسخه اپلیکیشن اندروید طراحی و پیاده‌سازی شده است.",
-              "en": "The rebuilt mokplus.ir platform gives listeners and learners a single trusted destination to obtain the official Android APK and read platform updates."
+              "fa": "نسخه جدید وب‌سایت رسمی MOK در دامنه mokpro.ir با هدف دسترسی ساده، سریع و امن کاربران به آخرین نسخه اپلیکیشن اندروید طراحی و پیاده‌سازی شده است.",
+              "en": "The rebuilt mokpro.ir platform gives listeners and learners a single trusted destination to obtain the official Android APK and read platform updates."
             }
           },
           {
@@ -2246,11 +3410,11 @@
         "id": "faq-2",
         "question": {
           "fa": "آیا نصب فایل APK روی گوشی‌های اندروید امن است؟",
-          "en": "Is installing the APK from mokplus.ir safe?"
+          "en": "Is installing the APK from mokpro.ir safe?"
         },
         "answer": {
-          "fa": "بله، تنها فایل‌های منتشرشده روی دامنه رسمی mokplus.ir مورد تایید تیم MOK هستند. در صفحه دانلود می‌توانید شماره نسخه و کد بررسی SHA-256 را مشاهده کنید.",
-          "en": "Yes. Only APK packages published directly on mokplus.ir are official releases. You can verify the version code and SHA-256 checksum right on the Download page."
+          "fa": "بله، تنها فایل‌های منتشرشده روی دامنه رسمی mokpro.ir مورد تایید تیم MOK هستند. در صفحه دانلود می‌توانید شماره نسخه و کد بررسی SHA-256 را مشاهده کنید.",
+          "en": "Yes. Only APK packages published directly on mokpro.ir are official releases. You can verify the version code and SHA-256 checksum right on the Download page."
         },
         "category": {
           "fa": "امنیت",
@@ -2336,15 +3500,15 @@
             "fa": "موسیقیِ دانش — پلتفرم جامع آموزش، تحلیل و شنیدن آگاهانه موسیقی",
             "en": "Music Of Knowledge — Structured learning, analysis, and mindful listening"
           },
-          "domain": "https://mokplus.ir",
+          "domain": "https://mokpro.ir",
           "defaultLang": "fa",
           "logoUrl": "",
           "allowPreviousApks": true,
           "maintenanceMode": false,
           "analyticsId": "",
           "contactFormEnabled": true,
-          "appPackageName": "ir.mokplus.android",
-          "supportEmail": "support@mokplus.ir",
+          "appPackageName": "ir.mokpro.android",
+          "supportEmail": "support@mokpro.ir",
           "supportHours": {
             "fa": "شنبه تا پنجشنبه، ساعت ۹ تا ۱۸",
             "en": "Saturday to Thursday, 09:00 – 18:00 IRST"
@@ -2356,17 +3520,17 @@
             "en": "MOK — Music Of Knowledge | Official Website & Android Download"
           },
           "metaDescription": {
-            "fa": "دریافت مستقیم آخرین نسخه اپلیکیشن اندروید MOK، مشاهده ویدیوهای آموزشی موسیقی، اخبار رسمی و پرسش‌های متداول در mokplus.ir.",
+            "fa": "دریافت مستقیم آخرین نسخه اپلیکیشن اندروید MOK، مشاهده ویدیوهای آموزشی موسیقی، اخبار رسمی و پرسش‌های متداول در mokpro.ir.",
             "en": "Download the latest official MOK Android APK, watch music education videos, read official announcements, and explore Music Of Knowledge."
           },
           "keywords": {
-            "fa": "MOK, Music Of Knowledge, دانلود اپلیکیشن MOK, آموزش موسیقی, دانلود APK, mokplus",
-            "en": "MOK, Music Of Knowledge, MOK Android APK, music education, mokplus"
+            "fa": "MOK, Music Of Knowledge, دانلود اپلیکیشن MOK, آموزش موسیقی, دانلود APK, mokpro",
+            "en": "MOK, Music Of Knowledge, MOK Android APK, music education, mokpro"
           },
           "ogImage": "/src/assets/images/hero_mok_platform_1798562737819.jpg",
           "faviconUrl": "",
-          "canonicalUrl": "https://mokplus.ir",
-          "robotsTxt": "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/admin\nSitemap: https://mokplus.ir/sitemap.xml\n",
+          "canonicalUrl": "https://mokpro.ir",
+          "robotsTxt": "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/admin\nSitemap: https://mokpro.ir/sitemap.xml\n",
           "sitemapEnabled": true
         },
         "activeThemeId": "mok-default",
@@ -2625,10 +3789,10 @@
             "en": "MOK (Music Of Knowledge) is the official hub for the Android application, educational video archive, and platform releases."
           },
           "copyright": {
-            "fa": "© ۲۰۲۵ تمامی حقوق این وب‌سایت متعلق به MOK (mokplus.ir) است.",
-            "en": "© 2025 MOK (mokplus.ir). All rights reserved."
+            "fa": "© ۲۰۲۵ تمامی حقوق این وب‌سایت متعلق به MOK (mokpro.ir) است.",
+            "en": "© 2025 MOK (mokpro.ir). All rights reserved."
           },
-          "contactEmail": "support@mokplus.ir",
+          "contactEmail": "support@mokpro.ir",
           "contactPhone": "+98 21 0000 0000",
           "contactAddress": {
             "fa": "تهران — دفتر توسعه پلتفرم MOK",
@@ -2641,19 +3805,19 @@
               "id": "soc-1",
               "platform": "telegram",
               "label": "Telegram",
-              "url": "https://t.me/mokplus"
+              "url": "https://t.me/mokpro"
             },
             {
               "id": "soc-2",
               "platform": "instagram",
               "label": "Instagram",
-              "url": "https://instagram.com/mokplus.ir"
+              "url": "https://instagram.com/mokpro.ir"
             },
             {
               "id": "soc-3",
               "platform": "youtube",
               "label": "YouTube",
-              "url": "https://youtube.com/@mokplus"
+              "url": "https://youtube.com/@mokpro"
             }
           ]
         },
@@ -2762,8 +3926,8 @@
                   "en": "04. Verified Direct APK Delivery"
                 },
                 "description": {
-                  "fa": "ارائه مستقیم فایل APK از سرور رسمی mokplus.ir همراه با شماره نسخه، حجم دقیق و کد بررسی SHA-256.",
-                  "en": "Every APK is served directly from mokplus.ir with exact version codes, file size, and SHA-256 checksums."
+                  "fa": "ارائه مستقیم فایل APK از سرور رسمی mokpro.ir همراه با شماره نسخه، حجم دقیق و کد بررسی SHA-256.",
+                  "en": "Every APK is served directly from mokpro.ir with exact version codes, file size, and SHA-256 checksums."
                 },
                 "meta": {
                   "fa": "منبع رسمی",
@@ -2885,8 +4049,8 @@
               "en": "Ready to install the official MOK Android app?"
             },
             "subtitle": {
-              "fa": "نسخه منتشرشده را همیشه با اطمینان از دامنه رسمی mokplus.ir دریافت کنید.",
-              "en": "Always download the latest published build directly from mokplus.ir."
+              "fa": "نسخه منتشرشده را همیشه با اطمینان از دامنه رسمی mokpro.ir دریافت کنید.",
+              "en": "Always download the latest published build directly from mokpro.ir."
             },
             "ctaLabel": {
               "fa": "ورود به صفحه دانلود",
@@ -2937,8 +4101,8 @@
               "en": "Download MOK for Android"
             },
             "subtitle": {
-              "fa": "دریافت مستقیم و بدون واسطه جدیدترین فایل رسمی APK از سرورهای mokplus.ir",
-              "en": "Direct, verified download of the latest official APK hosted on mokplus.ir"
+              "fa": "دریافت مستقیم و بدون واسطه جدیدترین فایل رسمی APK از سرورهای mokpro.ir",
+              "en": "Direct, verified download of the latest official APK hosted on mokpro.ir"
             },
             "metaDescription": {
               "fa": "آخرین نسخه اپلیکیشن اندروید MOK همراه با یادداشت انتشار و راهنمای نصب.",
@@ -3080,8 +4244,8 @@
                 "id": "tm-b1",
                 "type": "paragraph",
                 "text": {
-                  "fa": "تمامی محتوای متنی، ویدیویی و فایل‌های نصب ارائه شده در دامنه mokplus.ir صرفاً از طریق این وب‌سایت رسمی منتشر می‌شوند. کاربران موظف به استفاده از آخرین نسخه رسمی جهت حفظ امنیت دستگاه خود هستند.",
-                  "en": "All written materials, videos, and APK packages on mokplus.ir are published exclusively through this official website. Users should install only the latest verified release."
+                  "fa": "تمامی محتوای متنی، ویدیویی و فایل‌های نصب ارائه شده در دامنه mokpro.ir صرفاً از طریق این وب‌سایت رسمی منتشر می‌شوند. کاربران موظف به استفاده از آخرین نسخه رسمی جهت حفظ امنیت دستگاه خود هستند.",
+                  "en": "All written materials, videos, and APK packages on mokpro.ir are published exclusively through this official website. Users should install only the latest verified release."
                 }
               }
             ],
@@ -3298,8 +4462,8 @@
               "en": "Launch of the official MOK website and visual CMS"
             },
             "excerpt": {
-              "fa": "وب‌سایت جدید mokplus.ir برای ارائه مستقیم اپلیکیشن اندروید، ویدیوهای آموزشی و اطلاعیه‌های رسمی آغاز به کار کرد.",
-              "en": "The new mokplus.ir portal is now live, delivering direct APK releases, educational videos, and verified announcements."
+              "fa": "وب‌سایت جدید mokpro.ir برای ارائه مستقیم اپلیکیشن اندروید، ویدیوهای آموزشی و اطلاعیه‌های رسمی آغاز به کار کرد.",
+              "en": "The new mokpro.ir portal is now live, delivering direct APK releases, educational videos, and verified announcements."
             },
             "category": {
               "fa": "اطلاعیه رسمی",
@@ -3314,8 +4478,8 @@
                 "id": "n1-b1",
                 "type": "paragraph",
                 "text": {
-                  "fa": "نسخه جدید وب‌سایت رسمی MOK در دامنه mokplus.ir با هدف دسترسی ساده، سریع و امن کاربران به آخرین نسخه اپلیکیشن اندروید طراحی و پیاده‌سازی شده است.",
-                  "en": "The rebuilt mokplus.ir platform gives listeners and learners a single trusted destination to obtain the official Android APK and read platform updates."
+                  "fa": "نسخه جدید وب‌سایت رسمی MOK در دامنه mokpro.ir با هدف دسترسی ساده، سریع و امن کاربران به آخرین نسخه اپلیکیشن اندروید طراحی و پیاده‌سازی شده است.",
+                  "en": "The rebuilt mokpro.ir platform gives listeners and learners a single trusted destination to obtain the official Android APK and read platform updates."
                 }
               },
               {
@@ -3399,11 +4563,11 @@
             "id": "faq-2",
             "question": {
               "fa": "آیا نصب فایل APK روی گوشی‌های اندروید امن است؟",
-              "en": "Is installing the APK from mokplus.ir safe?"
+              "en": "Is installing the APK from mokpro.ir safe?"
             },
             "answer": {
-              "fa": "بله، تنها فایل‌های منتشرشده روی دامنه رسمی mokplus.ir مورد تایید تیم MOK هستند. در صفحه دانلود می‌توانید شماره نسخه و کد بررسی SHA-256 را مشاهده کنید.",
-              "en": "Yes. Only APK packages published directly on mokplus.ir are official releases. You can verify the version code and SHA-256 checksum right on the Download page."
+              "fa": "بله، تنها فایل‌های منتشرشده روی دامنه رسمی mokpro.ir مورد تایید تیم MOK هستند. در صفحه دانلود می‌توانید شماره نسخه و کد بررسی SHA-256 را مشاهده کنید.",
+              "en": "Yes. Only APK packages published directly on mokpro.ir are official releases. You can verify the version code and SHA-256 checksum right on the Download page."
             },
             "category": {
               "fa": "امنیت",
@@ -3477,7 +4641,7 @@
   "auditLogs": [],
   "contacts": [],
   "analytics": {
-    "totalVisits": 2,
+    "totalVisits": 3,
     "totalDownloads": 0,
     "daily": [
       {
@@ -3549,10 +4713,15 @@
         "date": "2026-12-29",
         "visits": 2,
         "downloads": 0
+      },
+      {
+        "date": "2026-12-30",
+        "visits": 1,
+        "downloads": 0
       }
     ],
     "pageViews": {
-      "/": 2
+      "/": 3
     }
   },
   "backups": [],

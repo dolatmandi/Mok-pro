@@ -2,111 +2,166 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
-   MOK / MOKPRO Centralized Design Tokens
-   Applied across public pages, overlays, and the CMS administration suite.
-   Brand colors, fonts, radii, and spacing remain dynamically driven by ThemeConfig.
+   MOKPRO Centralized Design Token System
+   12-Principle UI Architecture:
+   - Brand identity preserved (Midnight Navy #05091B, Electric Purple #7138F5,
+     Violet #963BFF, Lavender #C4B0FF)
+   - Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 96px
+   - Type scale: 12, 14, 16, 20, 24, 32, 48px | Weights: 400, 500, 700
+   - Radii: 8px controls/buttons/inputs, 12px cards/modals
+   - Control height: 44px | Container max: 1200px | Grid: 4 / 8 / 12 columns
+   - WCAG 2.2 AA contrast + full RTL Persian support (Vazirmatn, 0 tracking)
    ========================================================================== */
 
 :root {
-  /* Core MOKPRO brand palette (overridden dynamically by active ThemeConfig) */
+  /* Semantic Brand & Neutral Palette (overridden dynamically by ThemeConfig) */
   --mok-primary: #7138f5;
   --mok-secondary: #963bff;
-  --mok-accent: #bca4ff;
-  --mok-accent-hover: #963bff;
-  --mok-accent-soft: rgba(113, 56, 245, 0.18);
+  --mok-accent: #c4b0ff;
+  --mok-accent-hover: #8347ff;
+  --mok-accent-soft: rgba(113, 56, 245, 0.16);
   --mok-bg: #05091b;
   --mok-surface: #0b1230;
-  --mok-surface-subtle: rgba(188, 164, 255, 0.07);
-  --mok-surface-raised: #0e173b;
-  --mok-surface-overlay: rgba(5, 9, 27, 0.94);
-  --mok-card-bg: #0e173b;
+  --mok-surface-subtle: rgba(196, 176, 255, 0.08);
+  --mok-surface-raised: #10193d;
+  --mok-surface-overlay: #141f4b;
+  --mok-card-bg: #10193d;
   --mok-text: #f8f7ff;
-  --mok-muted: #aaaac4;
-  --mok-border: rgba(188, 164, 255, 0.16);
-  --mok-border-strong: rgba(188, 164, 255, 0.34);
+  --mok-muted: #b8b8d6;
+  --mok-border: rgba(196, 176, 255, 0.18);
+  --mok-border-strong: rgba(196, 176, 255, 0.36);
   --mok-btn-bg: #7138f5;
-  --mok-btn-text: #f8f7ff;
-  --mok-btn-hover: #963bff;
-  --mok-nav-bg: rgba(5, 9, 27, 0.86);
+  --mok-btn-text: #ffffff;
+  --mok-btn-hover: #8347ff;
+  --mok-nav-bg: rgba(5, 9, 27, 0.92);
   --mok-nav-text: #f8f7ff;
   --mok-footer-bg: #040716;
   --mok-footer-text: #e2e0f5;
   --mok-grad-start: #05091b;
   --mok-grad-end: #1c1045;
 
-  /* Semantic feedback colors */
+  /* Semantic Status Scales (paired with text/icons; never hue-only) */
   --mok-success: #047857;
-  --mok-success-soft: rgba(4, 120, 87, 0.1);
+  --mok-success-soft: rgba(4, 120, 87, 0.12);
   --mok-warning: #b45309;
-  --mok-warning-soft: rgba(180, 83, 9, 0.1);
+  --mok-warning-soft: rgba(180, 83, 9, 0.12);
   --mok-danger: #be123c;
-  --mok-danger-soft: rgba(190, 18, 60, 0.1);
+  --mok-danger-soft: rgba(190, 18, 60, 0.12);
 
-  /* Typography */
+  /* Semantic Alias Tokens */
+  --color-bg: var(--mok-bg);
+  --color-surface: var(--mok-surface);
+  --color-surface-subtle: var(--mok-surface-subtle);
+  --color-surface-raised: var(--mok-card-bg);
+  --color-surface-overlay: var(--mok-surface-overlay);
+  --color-backdrop: rgba(5, 9, 27, 0.72);
+  --color-text: var(--mok-text);
+  --color-text-muted: var(--mok-muted);
+  --color-border: var(--mok-border);
+  --color-border-strong: var(--mok-border-strong);
+  --color-primary: var(--mok-primary);
+  --color-primary-hover: var(--mok-btn-hover);
+  --color-primary-text: var(--mok-btn-text);
+  --color-accent: var(--mok-accent);
+  --color-accent-soft: var(--mok-accent-soft);
+  --color-success: var(--mok-success);
+  --color-success-soft: var(--mok-success-soft);
+  --color-warning: var(--mok-warning);
+  --color-warning-soft: var(--mok-warning-soft);
+  --color-error: var(--mok-danger);
+  --color-error-soft: var(--mok-danger-soft);
+  --color-hero-bg: #05091b;
+  --color-hero-text: #f8f7ff;
+  --color-hero-muted: #d2cfe8;
+  --color-media-base: #0b1230;
+
+  /* Spacing Scale (strict: 4, 8, 12, 16, 24, 32, 48, 64, 96px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* Layout & Grid */
+  --container-max: 1200px;
+  --gutter-mobile: 16px;
+  --gutter-desktop: 24px;
+  --section-pad-mobile: 48px;
+  --section-pad-desktop: 96px;
+  --measure-max: 70ch;
+  --height-control: 44px;
+
+  /* Typography Scale (12, 14, 16, 20, 24, 32, 48px | weights: 400, 500, 700) */
   --mok-font-fa: "Vazirmatn", system-ui, sans-serif;
   --mok-font-en: "Plus Jakarta Sans", "Manrope", system-ui, sans-serif;
   --mok-font-active: "Vazirmatn", "Plus Jakarta Sans", system-ui, sans-serif;
   --mok-font-mono: "JetBrains Mono", ui-monospace, monospace;
   --mok-base-size: 16px;
   --mok-heading-scale: 1;
-  --mok-leading-body: 1.72;
-  --mok-leading-heading: 1.24;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-3xl: 48px;
+  --leading-body: 1.5;
+  --leading-heading: 1.28;
 
-  /* Spacing scale (4px base rhythm) */
-  --mok-space-1: 0.25rem;
-  --mok-space-2: 0.5rem;
-  --mok-space-3: 0.75rem;
-  --mok-space-4: 1rem;
-  --mok-space-5: 1.25rem;
-  --mok-space-6: 1.5rem;
-  --mok-space-8: 2rem;
-  --mok-space-10: 2.5rem;
-  --mok-space-12: 3rem;
-  --mok-space-16: 4rem;
-  --mok-section-space: 88px;
-  --mok-container-max: 80rem;
-
-  /* Radii */
-  --mok-radius-sm: 6px;
-  --mok-radius-md: 10px;
-  --mok-radius-lg: 16px;
+  /* Radius Scale (8px controls, 12px cards/modals) */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-modal: 12px;
+  --mok-radius-sm: 8px;
+  --mok-radius-md: 8px;
+  --mok-radius-lg: 12px;
   --mok-btn-radius: 8px;
 
-  /* Soft elevation & layer depth */
-  --mok-shadow-xs: 0 1px 2px rgba(11, 23, 42, 0.04);
-  --mok-shadow-sm: 0 2px 6px rgba(11, 23, 42, 0.05), 0 1px 2px rgba(11, 23, 42, 0.04);
-  --mok-shadow-md: 0 8px 24px rgba(11, 23, 42, 0.06), 0 2px 6px rgba(11, 23, 42, 0.03);
-  --mok-shadow-lg: 0 16px 40px rgba(11, 23, 42, 0.1), 0 4px 12px rgba(11, 23, 42, 0.05);
-  --mok-shadow-modal: 0 24px 64px rgba(9, 18, 33, 0.28), 0 4px 16px rgba(9, 18, 33, 0.14);
-  --mok-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+  /* Soft Layered Shadows (low-opacity 4–12%; light-surface depth in dark mode) */
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.12), 0 4px 8px rgba(15, 23, 42, 0.05);
+  --mok-shadow-xs: var(--shadow-sm);
+  --mok-shadow-sm: var(--shadow-sm);
+  --mok-shadow-md: var(--shadow-md);
+  --mok-shadow-lg: var(--shadow-lg);
+  --mok-shadow-modal: var(--shadow-lg);
+  --mok-card-shadow: var(--shadow-sm);
 
-  /* Control heights (touch-friendly consistency) */
-  --mok-control-h-sm: 2.25rem;
-  --mok-control-h-md: 2.5rem;
-  --mok-control-h-lg: 2.875rem;
+  /* Motion (compositor-only; spring physics live in /src/lib/motion.ts) */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+  --mok-ease-out: var(--ease-out);
+  --mok-duration-fast: var(--duration-fast);
+  --mok-duration-base: var(--duration-base);
+  --mok-duration-slow: var(--duration-slow);
+  --motion-perspective: 1000px;
+  --motion-tilt-max: 5deg;
 
-  /* Focus ring */
-  --mok-focus-ring: 0 0 0 2px var(--mok-surface), 0 0 0 4px rgba(150, 59, 255, 0.78);
-  --mok-focus-color: rgba(150, 59, 255, 0.78);
-
-  /* Motion (compositor-only, fast micro-interactions) */
-  --mok-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --mok-duration-fast: 140ms;
-  --mok-duration-base: 180ms;
-  --mok-duration-slow: 220ms;
-
-  /* Layer scale */
-  --mok-z-header: 40;
-  --mok-z-drawer: 50;
-  --mok-z-modal: 60;
-  --mok-z-toast: 70;
+  /* Layer Depth (base -> raised -> overlay -> modal -> toast) */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-header: 40;
+  --z-overlay: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+  --mok-z-header: var(--z-header);
+  --mok-z-drawer: var(--z-overlay);
+  --mok-z-modal: var(--z-modal);
+  --mok-z-toast: var(--z-toast);
 }
 
 .dark {
-  --mok-surface-subtle: rgba(188, 164, 255, 0.08);
-  --mok-surface-raised: rgba(255, 255, 255, 0.035);
-  --mok-surface-overlay: rgba(5, 9, 27, 0.95);
-  --mok-border-strong: rgba(188, 164, 255, 0.34);
+  --mok-surface-subtle: rgba(196, 176, 255, 0.08);
+  --mok-surface-raised: #111b40;
+  --mok-surface-overlay: #162250;
+  --mok-border-strong: rgba(196, 176, 255, 0.38);
   --mok-accent-soft: rgba(113, 56, 245, 0.22);
   --mok-success: #34d399;
   --mok-success-soft: rgba(52, 211, 153, 0.14);
@@ -114,44 +169,47 @@
   --mok-warning-soft: rgba(251, 191, 36, 0.14);
   --mok-danger: #fb7185;
   --mok-danger-soft: rgba(251, 113, 133, 0.14);
-  --mok-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --mok-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.38);
-  --mok-shadow-md: 0 10px 30px rgba(2, 4, 16, 0.5);
-  --mok-shadow-lg: 0 20px 52px rgba(2, 4, 16, 0.62);
+  /* Subtle depth in dark mode via lighter surface elevation + minimal shadows */
+  --shadow-sm: 0 1px 2px rgba(2, 4, 16, 0.12);
+  --shadow-md: 0 4px 12px rgba(2, 4, 16, 0.12);
+  --shadow-lg: 0 12px 28px rgba(2, 4, 16, 0.18);
+  --color-backdrop: rgba(2, 4, 16, 0.78);
 }
 
 html {
   font-size: var(--mok-base-size);
   scroll-behavior: smooth;
-  background-color: var(--mok-bg);
-  color: var(--mok-text);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  overflow-x: hidden;
 }
 
-/* RTL optical typography tuning for Persian script legibility */
+/* Full RTL Persian typography rules: Vazirmatn, 1.7 line-height, ZERO letter-spacing */
 html[dir="rtl"] {
-  --mok-leading-body: 1.84;
-  --mok-leading-heading: 1.38;
+  --leading-body: 1.7;
+  --leading-heading: 1.35;
 }
 
-html[dir="rtl"] .tracking-tight,
-html[dir="rtl"] .tracking-tighter {
-  letter-spacing: 0;
+html[dir="rtl"] * {
+  letter-spacing: 0 !important;
 }
 
 body {
   font-family: var(--mok-font-active);
-  background-color: var(--mok-bg);
-  color: var(--mok-text);
-  line-height: var(--mok-leading-body);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: var(--leading-body);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
-/* Consistent accessible keyboard focus treatment across all interactive elements */
+/* Accessible keyboard focus treatment */
 :where(button, a, input, select, textarea, [tabindex="0"]):focus-visible {
-  outline: 2px solid var(--mok-accent);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -164,47 +222,75 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Semantic Typography Helpers */
 .mok-headline {
   text-wrap: balance;
-  line-height: var(--mok-leading-heading);
+  line-height: var(--leading-heading);
+  font-weight: 700;
+}
+
+.mok-display {
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.2;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.mok-h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.28;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.mok-h3 {
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  line-height: 1.32;
+  font-weight: 700;
 }
 
 .mok-body {
-  line-height: var(--mok-leading-body);
+  line-height: var(--leading-body);
+  max-width: var(--measure-max);
+}
+
+.mok-muted {
+  color: var(--color-text-muted);
 }
 
 .mok-eyebrow {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--mok-accent);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-accent);
 }
 
-html[dir="rtl"] .mok-eyebrow {
-  letter-spacing: 0;
-}
-
-/* Layout containers */
+/* Unified 1200px Container & Responsive Gutters (16px mobile, 24px desktop) */
 .mok-container {
   width: 100%;
-  max-width: var(--mok-container-max);
+  max-width: var(--container-max);
   margin-inline: auto;
-  padding-inline: 1rem;
+  padding-inline: var(--gutter-mobile);
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .mok-container {
-    padding-inline: 1.5rem;
+    padding-inline: var(--gutter-desktop);
   }
+}
+
+/* Standard Section Vertical Rhythm: 48px mobile, 96px desktop */
+.mok-section {
+  padding-block: var(--section-pad-mobile);
 }
 
 @media (min-width: 1024px) {
-  .mok-container {
-    padding-inline: 2rem;
+  .mok-section {
+    padding-block: var(--section-pad-desktop);
   }
 }
 
-/* Shared button system */
+/* Three-Level Button System: primary, secondary, tertiary (ghost)
+   Unified 44px height & 8px radius */
 .mok-btn-primary,
 .mok-btn-secondary,
 .mok-btn-accent,
@@ -212,159 +298,204 @@ html[dir="rtl"] .mok-eyebrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  border-radius: var(--mok-btn-radius);
-  font-weight: 600;
+  gap: var(--space-2);
+  min-height: var(--height-control);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-control);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
   transition:
-    background-color var(--mok-duration-base) var(--mok-ease-out),
-    border-color var(--mok-duration-base) var(--mok-ease-out),
-    color var(--mok-duration-base) var(--mok-ease-out),
-    box-shadow var(--mok-duration-base) var(--mok-ease-out),
-    transform var(--mok-duration-fast) var(--mok-ease-out),
-    opacity var(--mok-duration-fast) var(--mok-ease-out);
+    background-color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
 }
 
 .mok-btn-primary:active:not(:disabled),
 .mok-btn-secondary:active:not(:disabled),
 .mok-btn-accent:active:not(:disabled),
 .mok-btn-ghost:active:not(:disabled) {
-  transform: scale(0.985);
+  transform: scale(0.98);
 }
 
 .mok-btn-primary:disabled,
 .mok-btn-secondary:disabled,
 .mok-btn-accent:disabled,
 .mok-btn-ghost:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
-.mok-btn-primary {
-  background-color: var(--mok-btn-bg);
-  color: var(--mok-btn-text);
-  box-shadow: var(--mok-shadow-xs);
+/* Primary button */
+.mok-btn-primary,
+.mok-btn-accent {
+  background-color: var(--color-primary);
+  color: var(--color-primary-text);
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-sm);
 }
 
-.mok-btn-primary:hover:not(:disabled) {
-  background-color: var(--mok-btn-hover);
-  box-shadow: var(--mok-shadow-sm);
+.mok-btn-primary:hover:not(:disabled),
+.mok-btn-accent:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
 }
 
+/* Secondary button */
 .mok-btn-secondary {
-  background-color: var(--mok-surface);
-  color: var(--mok-text);
-  border: 1px solid var(--mok-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
 }
 
 .mok-btn-secondary:hover:not(:disabled) {
-  border-color: var(--mok-border-strong);
-  background-color: var(--mok-surface-subtle);
+  background-color: var(--color-surface-subtle);
+  border-color: var(--color-accent);
 }
 
-.mok-btn-accent {
-  background-color: var(--mok-primary);
-  color: #f8f7ff;
-  box-shadow: 0 4px 18px rgba(113, 56, 245, 0.28);
-}
-
-.mok-btn-accent:hover:not(:disabled) {
-  background-color: var(--mok-secondary);
-  box-shadow: 0 6px 22px rgba(150, 59, 255, 0.38);
-}
-
+/* Tertiary (ghost) button */
 .mok-btn-ghost {
   background-color: transparent;
-  color: var(--mok-text);
+  color: var(--color-text);
+  border: 1px solid transparent;
 }
 
 .mok-btn-ghost:hover:not(:disabled) {
-  background-color: var(--mok-surface-subtle);
+  background-color: var(--color-surface-subtle);
 }
 
-/* Form controls */
+/* Form Controls: 44px height, 8px radius, inline validation states */
 .mok-input,
 .mok-select,
 .mok-textarea {
   width: 100%;
-  background-color: var(--mok-surface);
-  color: var(--mok-text);
-  border: 1px solid var(--mok-border);
-  border-radius: var(--mok-radius-sm);
-  font-size: 0.875rem;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  font-size: var(--text-base);
+  font-weight: 400;
   transition:
-    border-color var(--mok-duration-fast) var(--mok-ease-out),
-    background-color var(--mok-duration-fast) var(--mok-ease-out),
-    box-shadow var(--mok-duration-fast) var(--mok-ease-out);
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
 }
 
 .mok-input,
 .mok-select {
-  min-height: var(--mok-control-h-md);
-  padding-inline: 0.875rem;
+  min-height: var(--height-control);
+  padding-inline: var(--space-3);
 }
 
 .mok-textarea {
-  padding: 0.75rem 0.875rem;
-  line-height: var(--mok-leading-body);
+  padding: var(--space-3);
+  line-height: var(--leading-body);
 }
 
-.mok-input:hover,
-.mok-select:hover,
-.mok-textarea:hover {
-  border-color: var(--mok-border-strong);
+.mok-input::placeholder,
+.mok-textarea::placeholder {
+  color: var(--color-text-muted);
+  opacity: 0.85;
+}
+
+.mok-input:hover:not(:disabled),
+.mok-select:hover:not(:disabled),
+.mok-textarea:hover:not(:disabled) {
+  border-color: var(--color-accent);
 }
 
 .mok-input:focus-visible,
 .mok-select:focus-visible,
 .mok-textarea:focus-visible {
-  outline: none;
-  border-color: var(--mok-accent);
-  box-shadow: 0 0 0 3px var(--mok-accent-soft);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  border-color: var(--color-accent);
 }
 
-/* Surface / card hierarchy */
+.mok-input[aria-invalid="true"],
+.mok-textarea[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+/* Surface / Card Hierarchy: 12px radius, single elevation level */
 .mok-card {
-  background-color: var(--mok-card-bg);
-  border: 1px solid var(--mok-border);
-  border-radius: var(--mok-radius-lg);
-  box-shadow: var(--mok-card-shadow);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
 }
 
 .mok-card-interactive {
-  background-color: var(--mok-card-bg);
-  border: 1px solid var(--mok-border);
-  border-radius: var(--mok-radius-lg);
-  box-shadow: var(--mok-card-shadow);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
   transition:
-    transform var(--mok-duration-base) var(--mok-ease-out),
-    border-color var(--mok-duration-base) var(--mok-ease-out),
-    box-shadow var(--mok-duration-base) var(--mok-ease-out);
+    transform var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out);
 }
 
 .mok-card-interactive:hover {
   transform: translateY(-2px);
-  border-color: var(--mok-border-strong);
-  box-shadow: var(--mok-shadow-md);
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface-overlay);
+}
+
+/* When a card is driven by Motion TiltCard / Spring motion, let Motion own transform */
+[data-motion-tilt] .mok-card-interactive {
+  transition:
+    border-color var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+
+[data-motion-tilt] .mok-card-interactive:hover {
+  transform: none;
+  box-shadow: var(--shadow-md);
+}
+
+/* When a button is driven by Motion SpringButton, prevent competing CSS active transform */
+[data-motion-spring="true"] {
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+}
+
+[data-motion-spring="true"]:active:not(:disabled) {
+  transform: none;
+}
+
+/* Smooth theme toggle cross-fade (applied briefly during applyDocumentTheme) */
+.mok-theme-transitioning,
+.mok-theme-transitioning * {
+  transition:
+    background-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 240ms cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .mok-surface-subtle {
-  background-color: var(--mok-surface-subtle);
-  border: 1px solid var(--mok-border);
-  border-radius: var(--mok-radius-md);
+  background-color: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
 }
 
-/* Segmented control tabs (shared across Videos, News, FAQ) */
+/* Interactive Segmented Filter Tabs (44px touch target) */
 .mok-segmented {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: var(--mok-radius-md);
-  background-color: var(--mok-surface-subtle);
-  border: 1px solid var(--mok-border);
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
   overflow-x: auto;
   max-width: 100%;
 }
@@ -373,78 +504,77 @@ html[dir="rtl"] .mok-eyebrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.125rem;
-  padding-inline: 0.875rem;
-  border-radius: calc(var(--mok-radius-md) - 3px);
-  font-size: 0.8125rem;
+  min-height: 36px;
+  padding-inline: var(--space-3);
+  border-radius: 6px;
+  font-size: var(--text-sm);
   font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  color: var(--mok-muted);
+  color: var(--color-text-muted);
   transition:
-    background-color var(--mok-duration-fast) var(--mok-ease-out),
-    color var(--mok-duration-fast) var(--mok-ease-out),
-    box-shadow var(--mok-duration-fast) var(--mok-ease-out);
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+@media (max-width: 639px) {
+  .mok-segmented-btn {
+    min-height: var(--height-control);
+  }
 }
 
 .mok-segmented-btn:hover {
-  color: var(--mok-text);
+  color: var(--color-text);
 }
 
 .mok-segmented-btn[data-active="true"] {
-  background-color: var(--mok-primary);
-  color: #ffffff;
-  font-weight: 600;
-  box-shadow: var(--mok-shadow-xs);
+  background-color: var(--color-primary);
+  color: var(--color-primary-text);
+  font-weight: 700;
 }
 
-.dark .mok-segmented-btn[data-active="true"] {
-  background-color: var(--mok-primary);
-  color: #f8f7ff;
-}
-
-/* Consistent Admin CMS utility surfaces & controls */
+/* Consistent Admin CMS utility surfaces & controls (preserved untouched visually) */
 .mok-admin-card {
   background-color: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
 }
 
 .dark .mok-admin-card {
   background-color: #0b1230;
-  border-color: rgba(188, 164, 255, 0.14);
-  box-shadow: 0 8px 24px rgba(2, 4, 16, 0.24);
+  border-color: rgba(196, 176, 255, 0.16);
+  box-shadow: none;
 }
 
 .mok-admin-input {
   width: 100%;
-  min-height: 2.375rem;
-  padding: 0.45rem 0.75rem;
-  border-radius: 8px;
+  min-height: var(--height-control);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
   border: 1px solid #cbd5e1;
   background-color: #ffffff;
   color: #0f172a;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   transition:
-    border-color var(--mok-duration-fast) var(--mok-ease-out),
-    box-shadow var(--mok-duration-fast) var(--mok-ease-out);
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
 }
 
 .dark .mok-admin-input {
-  border-color: rgba(188, 164, 255, 0.2);
+  border-color: rgba(196, 176, 255, 0.24);
   background-color: #05091b;
   color: #f8f7ff;
 }
 
 .mok-admin-input:focus-visible {
-  outline: none;
-  border-color: #7138f5;
-  box-shadow: 0 0 0 3px rgba(113, 56, 245, 0.22);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  border-color: var(--color-primary);
 }
 
-/* Overlay / Modal depth & subtle transitions */
+/* Overlay / Modal depth & compositor-only transitions */
 @keyframes mokFadeIn {
   from {
     opacity: 0;
@@ -477,43 +607,47 @@ html[dir="rtl"] .mok-eyebrow {
 }
 
 .mok-modal-backdrop {
-  animation: mokFadeIn var(--mok-duration-fast) var(--mok-ease-out) both;
+  background-color: var(--color-backdrop);
+  animation: mokFadeIn var(--duration-fast) var(--ease-out) both;
 }
 
 .mok-modal-panel {
-  box-shadow: var(--mok-shadow-modal);
-  animation: mokPopIn var(--mok-duration-base) var(--mok-ease-out) both;
+  border-radius: var(--radius-modal);
+  box-shadow: var(--shadow-lg);
+  animation: mokPopIn var(--duration-base) var(--ease-out) both;
 }
 
 .mok-dropdown-panel {
-  box-shadow: var(--mok-shadow-lg);
-  animation: mokSlideDown var(--mok-duration-fast) var(--mok-ease-out) both;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-md);
+  animation: mokSlideDown var(--duration-fast) var(--ease-out) both;
 }
 
 .mok-toast-enter {
-  box-shadow: var(--mok-shadow-lg);
-  animation: mokPopIn var(--mok-duration-base) var(--mok-ease-out) both;
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-lg);
+  animation: mokPopIn var(--duration-base) var(--ease-out) both;
 }
 
-/* Clean table styling */
+/* Clean accessible data table */
 .mok-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 .mok-table th {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--mok-muted);
-  border-bottom: 1px solid var(--mok-border);
-  padding: 0.75rem 1rem;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-3) var(--space-4);
   white-space: nowrap;
 }
 
 .mok-table td {
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--mok-border);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
   vertical-align: middle;
 }
 
@@ -521,6 +655,63 @@ html[dir="rtl"] .mok-eyebrow {
   border-bottom: none;
 }
 
+/* ==========================================================================
+   Historical Heritage & Taq Bostan Photographic Visibility
+   Maintains natural limestone exposure, carved relief sharpness, and
+   balanced lighting in both Dark Mode and Light Mode without dark overlays
+   or excessive purple/blue color casts over the monument.
+   ========================================================================== */
+.mok-hero-heritage-bg {
+  opacity: 0.96;
+  filter: brightness(1.06) contrast(1.05) saturate(0.95);
+  mix-blend-mode: normal;
+}
+
+.mok-heritage-photo {
+  filter: brightness(1.06) contrast(1.05) saturate(0.96);
+}
+
+:root:not(.dark) .mok-hero-heritage-bg,
+.dark .mok-hero-heritage-bg {
+  opacity: 0.96;
+  filter: brightness(1.06) contrast(1.05) saturate(0.95);
+}
+
+:root:not(.dark) .mok-heritage-photo,
+.dark .mok-heritage-photo {
+  filter: brightness(1.06) contrast(1.05) saturate(0.96);
+}
+
+/* Ambient purple identity glow anchored to the LEFT (treble clef) and bottom horizon ONLY.
+   Deliberately leaves the upper-right Taq Bostan monument free of purple tint. */
+.mok-hero-ambient {
+  background:
+    radial-gradient(ellipse 40% 56% at 10% 42%, rgba(113, 56, 245, 0.24) 0%, rgba(5, 9, 27, 0) 70%),
+    radial-gradient(ellipse 75% 28% at 50% 98%, rgba(113, 56, 245, 0.26) 0%, rgba(5, 9, 27, 0) 72%);
+}
+
+/* Localized center text-readability scrim:
+   High contrast behind the centered MOKPRO lockup while keeping Taq Bostan
+   on the right and treble clef on the left brightly exposed. */
+.mok-hero-scrim {
+  background:
+    linear-gradient(180deg, rgba(5, 9, 27, 0.38) 0%, rgba(5, 9, 27, 0) 14%, rgba(5, 9, 27, 0) 72%, rgba(5, 9, 27, 0.86) 94%, #05091b 100%),
+    radial-gradient(ellipse 30% 48% at 48% 46%, rgba(5, 9, 27, 0.94) 0%, rgba(5, 9, 27, 0.88) 44%, rgba(5, 9, 27, 0.42) 72%, rgba(5, 9, 27, 0) 100%);
+}
+
+@media (max-width: 1023px) {
+  .mok-hero-scrim {
+    background:
+      linear-gradient(180deg, rgba(5, 9, 27, 0.28) 0%, rgba(5, 9, 27, 0.16) 28%, rgba(5, 9, 27, 0.56) 62%, rgba(5, 9, 27, 0.9) 92%, #05091b 100%),
+      radial-gradient(ellipse 64% 46% at 50% 48%, rgba(5, 9, 27, 0.82) 0%, rgba(5, 9, 27, 0.34) 68%, rgba(5, 9, 27, 0) 100%);
+  }
+}
+
+.mok-hero-text-shadow {
+  text-shadow: 0 2px 16px rgba(5, 9, 27, 0.72), 0 1px 4px rgba(5, 9, 27, 0.85);
+}
+
+/* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

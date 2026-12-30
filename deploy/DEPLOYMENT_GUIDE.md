@@ -1,4 +1,4 @@
-# MOK Official Website & CMS — VPS Deployment Guide (`mokplus.ir`)
+# MOK Official Website & CMS — VPS Deployment Guide (`mokpro.ir`)
 
 This deployment guide installs the MOK Website & CMS as a **completely independent service** without touching your existing MOK backend, database, firewall rules, or Nginx sites.
 
@@ -49,17 +49,17 @@ sudo systemctl status mok-website
 
 ## 5. SSL & Dedicated Nginx Configuration
 ```bash
-# Issue Let's Encrypt certificate for mokplus.ir & www.mokplus.ir
-sudo certbot certonly --nginx -d mokplus.ir -d www.mokplus.ir
+# Issue Let's Encrypt certificate for mokpro.ir & www.mokpro.ir
+sudo certbot certonly --nginx -d mokpro.ir -d www.mokpro.ir
 
 # Install isolated site config (verify port matches .env PORT)
-sudo cp deploy/nginx-mokplus.conf /etc/nginx/sites-available/mokplus.ir
-sudo ln -s /etc/nginx/sites-available/mokplus.ir /etc/nginx/sites-enabled/mokplus.ir
+sudo cp deploy/nginx-mokpro.conf /etc/nginx/sites-available/mokpro.ir
+sudo ln -s /etc/nginx/sites-available/mokpro.ir /etc/nginx/sites-enabled/mokpro.ir
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
 ## 6. Administrator Setup
-1. Open `https://mokplus.ir/admin`.
+1. Open `https://mokpro.ir/admin`.
 2. If `ADMIN_PASSCODE` is unset in `.env`, the first-run setup screen lets you claim the owner account (hashed with `scrypt`). Once created, initial setup locks permanently.
 3. Alternatively, set `ADMIN_EMAIL` and a strong `ADMIN_PASSCODE` in `.env` and restart `mok-website`.
 4. After signing in, open **Admin → Users & Roles** to enable optional **Two-Factor Authentication (TOTP)** and save your single-use recovery codes.

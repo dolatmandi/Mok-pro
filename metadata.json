@@ -1,6 +1,6 @@
 {
   "name": "MOK — Music Of Knowledge",
-  "description": "Official bilingual website, Android APK distribution platform, and full visual content management system for MOK (mokplus.ir).",
+  "description": "Official bilingual website, Android APK distribution platform, and full visual content management system for MOK (mokpro.ir).",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

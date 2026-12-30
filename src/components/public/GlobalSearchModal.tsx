@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Bookmark,
   Download,
@@ -11,6 +12,13 @@ import {
 } from 'lucide-react';
 import type { CmsState, Locale, VideoItem } from '../../types/cms';
 import { t } from '../../lib/utils';
+import {
+  modalBackdropVariants,
+  modalPanelVariants,
+  subtleFadeUpVariants,
+  tightStaggerVariants,
+} from '../../lib/motion';
+import { MorphIndicator, SpringButton } from '../motion/MokMotion';
 
 export interface VisitorBookmarks {
   newsIds: string[];
@@ -42,12 +50,15 @@ export function GlobalSearchModal({
 
   useEffect(() => {
     if (!open) return;
-    setTimeout(() => inputRef.current?.focus(), 40);
+    const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 60);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKey);
+    };
   }, [open, onClose]);
 
   const results = useMemo(() => {
@@ -94,285 +105,333 @@ export function GlobalSearchModal({
     (v) => v.status === 'published' && bookmarks.videoIds.includes(v.id)
   );
 
-  if (!open) return null;
-
   const go = (path: string) => {
     onNavigate(path);
     onClose();
   };
 
   return (
-    <div
-      className="mok-modal-backdrop fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs flex items-start justify-center pt-[10vh] px-4"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={locale === 'fa' ? 'جستجو در وب‌سایت' : 'Site search'}
-        className="mok-modal-panel w-full max-w-2xl rounded-2xl border overflow-hidden flex flex-col max-h-[76vh]"
-        style={{
-          backgroundColor: 'var(--mok-card-bg)',
-          borderColor: 'var(--mok-border)',
-          color: 'var(--mok-text)',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div
-          className="flex items-center gap-3 px-4 py-3.5 border-b"
-          style={{ borderColor: 'var(--mok-border)' }}
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="global-search-backdrop"
+          variants={modalBackdropVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          className="fixed inset-0 z-[var(--z-modal)] flex items-start justify-center pt-[10vh] px-4 bg-[var(--color-backdrop)]"
+          onClick={onClose}
         >
-          <Search className="w-4 h-4 opacity-55 shrink-0" />
-          <input
-            ref={inputRef}
-            type="search"
-            aria-label={locale === 'fa' ? 'عبارت جستجو' : 'Search query'}
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              if (tab !== 'search') setTab('search');
+          <motion.div
+            key="global-search-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label={locale === 'fa' ? 'جستجو در وب‌سایت' : 'Site search'}
+            variants={modalPanelVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="w-full max-w-2xl border overflow-hidden flex flex-col max-h-[76vh] shadow-[var(--shadow-lg)]"
+            style={{
+              backgroundColor: 'var(--color-surface-raised)',
+              borderColor: 'var(--color-border-strong)',
+              color: 'var(--color-text)',
+              borderRadius: 'var(--radius-modal)',
             }}
-            placeholder={
-              locale === 'fa'
-                ? 'جستجو در اخبار، ویدیوها، سوالات و نسخه‌ها...'
-                : 'Search news, videos, FAQs, pages, and APK releases...'
-            }
-            className="flex-1 bg-transparent text-sm focus:outline-none"
-          />
-          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono-tabular opacity-50 border rounded" style={{ borderColor: 'var(--mok-border)' }}>
-            Esc
-          </kbd>
-          <button
-            type="button"
-            onClick={onClose}
-            className="mok-btn-ghost w-8 h-8 p-0 opacity-70 hover:opacity-100"
-            aria-label={locale === 'fa' ? 'بستن جستجو' : 'Close search'}
+            onClick={(e) => e.stopPropagation()}
           >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+            <div
+              className="flex items-center gap-3 px-4 py-3 border-b"
+              style={{ borderColor: 'var(--color-border)' }}
+            >
+              <Search className="w-4 h-4 mok-muted shrink-0" strokeWidth={1.75} />
+              <input
+                ref={inputRef}
+                type="search"
+                aria-label={locale === 'fa' ? 'عبارت جستجو' : 'Search query'}
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  if (tab !== 'search') setTab('search');
+                }}
+                placeholder={
+                  locale === 'fa'
+                    ? 'جستجو در اخبار، ویدیوها، سوالات و نسخه‌ها...'
+                    : 'Search news, videos, FAQs, pages, and APK releases...'
+                }
+                className="flex-1 min-h-11 bg-transparent text-base text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:outline-none"
+              />
+              <kbd
+                className="hidden sm:inline-flex items-center px-2 py-1 text-xs font-mono-tabular mok-muted border rounded-lg"
+                style={{ borderColor: 'var(--color-border)' }}
+              >
+                Esc
+              </kbd>
+              <SpringButton
+                data-motion-spring="true"
+                onClick={onClose}
+                className="mok-btn-ghost w-11 h-11 p-0"
+                aria-label={locale === 'fa' ? 'بستن جستجو' : 'Close search'}
+              >
+                <X className="w-4 h-4" strokeWidth={1.75} />
+              </SpringButton>
+            </div>
 
-        <div
-          role="tablist"
-          className="flex items-center gap-5 px-4 pt-2.5 border-b text-xs font-medium"
-          style={{ borderColor: 'var(--mok-border)', backgroundColor: 'var(--mok-surface-subtle)' }}
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'search'}
-            onClick={() => setTab('search')}
-            className={`pb-2.5 border-b-2 cursor-pointer transition-colors ${
-              tab === 'search' ? 'opacity-100 font-semibold' : 'opacity-60 hover:opacity-90 border-transparent'
-            }`}
-            style={{ borderColor: tab === 'search' ? 'var(--mok-accent)' : 'transparent' }}
-          >
-            {locale === 'fa' ? 'نتایج جستجو' : 'Results'}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'saved'}
-            onClick={() => setTab('saved')}
-            className={`pb-2.5 border-b-2 inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-              tab === 'saved' ? 'opacity-100 font-semibold' : 'opacity-60 hover:opacity-90 border-transparent'
-            }`}
-            style={{ borderColor: tab === 'saved' ? 'var(--mok-accent)' : 'transparent' }}
-          >
-            <Bookmark className="w-3.5 h-3.5" />
-            <span>
-              {locale === 'fa' ? 'ذخیره‌شده‌ها' : 'Saved'} ({savedNews.length + savedVideos.length})
-            </span>
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-3 space-y-4">
-          {tab === 'saved' ? (
-            savedNews.length === 0 && savedVideos.length === 0 ? (
-              <p className="py-12 text-center text-sm opacity-60">
-                {locale === 'fa'
-                  ? 'هنوز هیچ مقاله یا ویدیویی را ذخیره نکرده‌اید.'
-                  : 'You have not bookmarked any articles or videos yet.'}
-              </p>
-            ) : (
-              <>
-                {savedVideos.length > 0 && (
-                  <div className="space-y-1">
-                    <p className="px-2 text-xs font-semibold opacity-55">
-                      {locale === 'fa' ? 'ویدیوهای ذخیره‌شده' : 'Saved Videos'}
-                    </p>
-                    {savedVideos.map((v) => (
-                      <button
-                        key={v.id}
-                        type="button"
-                        onClick={() => {
-                          onPlayVideo(v);
-                          onClose();
-                        }}
-                        className="w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--mok-surface-subtle)] transition-colors cursor-pointer"
-                      >
-                        <Play className="w-4 h-4 shrink-0" style={{ color: 'var(--mok-accent)' }} />
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium truncate">{t(v.title, locale)}</p>
-                          <p className="text-xs opacity-60 truncate">{v.duration}</p>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
+            <div
+              role="tablist"
+              className="flex items-center gap-6 px-4 border-b text-sm font-medium"
+              style={{
+                borderColor: 'var(--color-border)',
+                backgroundColor: 'var(--color-surface-subtle)',
+              }}
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'search'}
+                onClick={() => setTab('search')}
+                className={`relative min-h-11 cursor-pointer transition-colors ${
+                  tab === 'search' ? 'font-bold text-[var(--color-text)]' : 'mok-muted hover:text-[var(--color-text)]'
+                }`}
+              >
+                {locale === 'fa' ? 'نتایج جستجو' : 'Results'}
+                {tab === 'search' && (
+                  <MorphIndicator
+                    layoutId="search-tab-indicator"
+                    className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[var(--color-accent)]"
+                  />
                 )}
-                {savedNews.length > 0 && (
-                  <div className="space-y-1">
-                    <p className="px-2 text-xs font-semibold opacity-55">
-                      {locale === 'fa' ? 'اخبار ذخیره‌شده' : 'Saved Articles'}
-                    </p>
-                    {savedNews.map((n) => (
-                      <button
-                        key={n.id}
-                        type="button"
-                        onClick={() => go(`/news/${n.slug}`)}
-                        className="w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--mok-surface-subtle)] transition-colors cursor-pointer"
-                      >
-                        <Newspaper className="w-4 h-4 shrink-0" style={{ color: 'var(--mok-accent)' }} />
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium truncate">{t(n.title, locale)}</p>
-                          <p className="text-xs opacity-60 truncate">{n.publishedAt}</p>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'saved'}
+                onClick={() => setTab('saved')}
+                className={`relative min-h-11 inline-flex items-center gap-2 cursor-pointer transition-colors ${
+                  tab === 'saved' ? 'font-bold text-[var(--color-text)]' : 'mok-muted hover:text-[var(--color-text)]'
+                }`}
+              >
+                <Bookmark className="w-4 h-4" strokeWidth={1.75} />
+                <span>
+                  {locale === 'fa' ? 'ذخیره‌شده‌ها' : 'Saved'} ({savedNews.length + savedVideos.length})
+                </span>
+                {tab === 'saved' && (
+                  <MorphIndicator
+                    layoutId="search-tab-indicator"
+                    className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[var(--color-accent)]"
+                  />
                 )}
-              </>
-            )
-          ) : (
-            <>
-              {results.apks.length > 0 && (
-                <div className="space-y-1">
-                  <p className="px-2 text-xs font-semibold opacity-55">
-                    {locale === 'fa' ? 'نسخه‌های اندروید' : 'Android Releases'}
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              {tab === 'saved' ? (
+                savedNews.length === 0 && savedVideos.length === 0 ? (
+                  <p className="py-12 text-center text-sm mok-muted">
+                    {locale === 'fa'
+                      ? 'هنوز هیچ مقاله یا ویدیویی را ذخیره نکرده‌اید.'
+                      : 'You have not bookmarked any articles or videos yet.'}
                   </p>
-                  {results.apks.slice(0, 3).map((a) => (
-                    <button
-                      key={a.id}
-                      type="button"
-                      onClick={() => go('/download')}
-                      className="w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--mok-surface-subtle)] transition-colors cursor-pointer"
-                    >
-                      <Download className="w-4 h-4 shrink-0" style={{ color: 'var(--mok-accent)' }} />
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium truncate">
-                          MOK Android v{a.version}
+                ) : (
+                  <motion.div
+                    key="saved-tab"
+                    variants={tightStaggerVariants}
+                    initial="hidden"
+                    animate="visible"
+                    className="space-y-4"
+                  >
+                    {savedVideos.length > 0 && (
+                      <div className="space-y-1">
+                        <p className="px-3 text-xs font-bold mok-muted">
+                          {locale === 'fa' ? 'ویدیوهای ذخیره‌شده' : 'Saved Videos'}
                         </p>
-                        <p className="text-xs opacity-60 truncate">
-                          {a.fileSize} · {a.minAndroid}
+                        {savedVideos.map((v) => (
+                          <motion.button
+                            key={v.id}
+                            variants={subtleFadeUpVariants}
+                            type="button"
+                            onClick={() => {
+                              onPlayVideo(v);
+                              onClose();
+                            }}
+                            className="w-full min-h-11 px-3 py-2 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--color-surface-subtle)] transition-colors cursor-pointer"
+                          >
+                            <Play className="w-4 h-4 shrink-0" strokeWidth={1.75} style={{ color: 'var(--color-accent)' }} />
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium truncate">{t(v.title, locale)}</p>
+                              <p className="text-xs mok-muted truncate tabular-nums">{v.duration}</p>
+                            </div>
+                          </motion.button>
+                        ))}
+                      </div>
+                    )}
+                    {savedNews.length > 0 && (
+                      <div className="space-y-1">
+                        <p className="px-3 text-xs font-bold mok-muted">
+                          {locale === 'fa' ? 'اخبار ذخیره‌شده' : 'Saved Articles'}
                         </p>
+                        {savedNews.map((n) => (
+                          <motion.button
+                            key={n.id}
+                            variants={subtleFadeUpVariants}
+                            type="button"
+                            onClick={() => go(`/news/${n.slug}`)}
+                            className="w-full min-h-11 px-3 py-2 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--color-surface-subtle)] transition-colors cursor-pointer"
+                          >
+                            <Newspaper className="w-4 h-4 shrink-0" strokeWidth={1.75} style={{ color: 'var(--color-accent)' }} />
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium truncate">{t(n.title, locale)}</p>
+                              <p className="text-xs mok-muted truncate tabular-nums">{n.publishedAt}</p>
+                            </div>
+                          </motion.button>
+                        ))}
                       </div>
-                    </button>
-                  ))}
-                </div>
-              )}
+                    )}
+                  </motion.div>
+                )
+              ) : (
+                <motion.div
+                  key={`results-${query}`}
+                  variants={tightStaggerVariants}
+                  initial="hidden"
+                  animate="visible"
+                  className="space-y-4"
+                >
+                  {results.apks.length > 0 && (
+                    <div className="space-y-1">
+                      <p className="px-3 text-xs font-bold mok-muted">
+                        {locale === 'fa' ? 'نسخه‌های اندروید' : 'Android Releases'}
+                      </p>
+                      {results.apks.slice(0, 3).map((a) => (
+                        <motion.button
+                          key={a.id}
+                          variants={subtleFadeUpVariants}
+                          type="button"
+                          onClick={() => go('/download')}
+                          className="w-full min-h-11 px-3 py-2 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--color-surface-subtle)] transition-colors cursor-pointer"
+                        >
+                          <Download className="w-4 h-4 shrink-0" strokeWidth={1.75} style={{ color: 'var(--color-accent)' }} />
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium truncate">
+                              MOK Android v{a.version}
+                            </p>
+                            <p className="text-xs mok-muted truncate tabular-nums">
+                              {a.fileSize} · {a.minAndroid}
+                            </p>
+                          </div>
+                        </motion.button>
+                      ))}
+                    </div>
+                  )}
 
-              {results.videos.length > 0 && (
-                <div className="space-y-1">
-                  <p className="px-2 text-xs font-semibold opacity-55">
-                    {locale === 'fa' ? 'ویدیوها' : 'Videos'}
-                  </p>
-                  {results.videos.slice(0, 4).map((v) => (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() => {
-                        onPlayVideo(v);
-                        onClose();
-                      }}
-                      className="w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--mok-surface-subtle)] transition-colors cursor-pointer"
-                    >
-                      <Play className="w-4 h-4 shrink-0" style={{ color: 'var(--mok-accent)' }} />
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium truncate">{t(v.title, locale)}</p>
-                        <p className="text-xs opacity-60 truncate">
-                          {t(v.category, locale)} · {v.duration}
-                        </p>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
+                  {results.videos.length > 0 && (
+                    <div className="space-y-1">
+                      <p className="px-3 text-xs font-bold mok-muted">
+                        {locale === 'fa' ? 'ویدیوها' : 'Videos'}
+                      </p>
+                      {results.videos.slice(0, 4).map((v) => (
+                        <motion.button
+                          key={v.id}
+                          variants={subtleFadeUpVariants}
+                          type="button"
+                          onClick={() => {
+                            onPlayVideo(v);
+                            onClose();
+                          }}
+                          className="w-full min-h-11 px-3 py-2 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--color-surface-subtle)] transition-colors cursor-pointer"
+                        >
+                          <Play className="w-4 h-4 shrink-0" strokeWidth={1.75} style={{ color: 'var(--color-accent)' }} />
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium truncate">{t(v.title, locale)}</p>
+                            <p className="text-xs mok-muted truncate tabular-nums">
+                              {t(v.category, locale)} · {v.duration}
+                            </p>
+                          </div>
+                        </motion.button>
+                      ))}
+                    </div>
+                  )}
 
-              {results.news.length > 0 && (
-                <div className="space-y-1">
-                  <p className="px-2 text-xs font-semibold opacity-55">
-                    {locale === 'fa' ? 'اخبار و اطلاعیه‌ها' : 'News & Announcements'}
-                  </p>
-                  {results.news.slice(0, 4).map((n) => (
-                    <button
-                      key={n.id}
-                      type="button"
-                      onClick={() => go(`/news/${n.slug}`)}
-                      className="w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--mok-surface-subtle)] transition-colors cursor-pointer"
-                    >
-                      <Newspaper className="w-4 h-4 shrink-0" style={{ color: 'var(--mok-accent)' }} />
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium truncate">{t(n.title, locale)}</p>
-                        <p className="text-xs opacity-60 truncate">{t(n.excerpt, locale)}</p>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
+                  {results.news.length > 0 && (
+                    <div className="space-y-1">
+                      <p className="px-3 text-xs font-bold mok-muted">
+                        {locale === 'fa' ? 'اخبار و اطلاعیه‌ها' : 'News & Announcements'}
+                      </p>
+                      {results.news.slice(0, 4).map((n) => (
+                        <motion.button
+                          key={n.id}
+                          variants={subtleFadeUpVariants}
+                          type="button"
+                          onClick={() => go(`/news/${n.slug}`)}
+                          className="w-full min-h-11 px-3 py-2 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--color-surface-subtle)] transition-colors cursor-pointer"
+                        >
+                          <Newspaper className="w-4 h-4 shrink-0" strokeWidth={1.75} style={{ color: 'var(--color-accent)' }} />
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium truncate">{t(n.title, locale)}</p>
+                            <p className="text-xs mok-muted truncate">{t(n.excerpt, locale)}</p>
+                          </div>
+                        </motion.button>
+                      ))}
+                    </div>
+                  )}
 
-              {results.faqs.length > 0 && (
-                <div className="space-y-1">
-                  <p className="px-2 text-xs font-semibold opacity-55">
-                    {locale === 'fa' ? 'پرسش‌های متداول' : 'FAQ'}
-                  </p>
-                  {results.faqs.slice(0, 4).map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => go('/faq')}
-                      className="w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--mok-surface-subtle)] transition-colors cursor-pointer"
-                    >
-                      <HelpCircle className="w-4 h-4 shrink-0 opacity-70" />
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium truncate">{t(f.question, locale)}</p>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
+                  {results.faqs.length > 0 && (
+                    <div className="space-y-1">
+                      <p className="px-3 text-xs font-bold mok-muted">
+                        {locale === 'fa' ? 'پرسش‌های متداول' : 'FAQ'}
+                      </p>
+                      {results.faqs.slice(0, 4).map((f) => (
+                        <motion.button
+                          key={f.id}
+                          variants={subtleFadeUpVariants}
+                          type="button"
+                          onClick={() => go('/faq')}
+                          className="w-full min-h-11 px-3 py-2 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--color-surface-subtle)] transition-colors cursor-pointer"
+                        >
+                          <HelpCircle className="w-4 h-4 shrink-0 mok-muted" strokeWidth={1.75} />
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium truncate">{t(f.question, locale)}</p>
+                          </div>
+                        </motion.button>
+                      ))}
+                    </div>
+                  )}
 
-              {results.pages.length > 0 && (
-                <div className="space-y-1">
-                  <p className="px-2 text-xs font-semibold opacity-55">
-                    {locale === 'fa' ? 'صفحات' : 'Pages'}
-                  </p>
-                  {results.pages.slice(0, 4).map((p) => (
-                    <button
-                      key={p.slug}
-                      type="button"
-                      onClick={() => go(p.slug === 'home' ? '/' : `/${p.slug}`)}
-                      className="w-full px-3 py-2 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--mok-surface-subtle)] transition-colors cursor-pointer"
-                    >
-                      <FileText className="w-4 h-4 shrink-0 opacity-60" />
-                      <span className="text-sm font-medium">{t(p.title, locale)}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
+                  {results.pages.length > 0 && (
+                    <div className="space-y-1">
+                      <p className="px-3 text-xs font-bold mok-muted">
+                        {locale === 'fa' ? 'صفحات' : 'Pages'}
+                      </p>
+                      {results.pages.slice(0, 4).map((p) => (
+                        <motion.button
+                          key={p.slug}
+                          variants={subtleFadeUpVariants}
+                          type="button"
+                          onClick={() => go(p.slug === 'home' ? '/' : `/${p.slug}`)}
+                          className="w-full min-h-11 px-3 py-2 rounded-lg flex items-center gap-3 text-start hover:bg-[var(--color-surface-subtle)] transition-colors cursor-pointer"
+                        >
+                          <FileText className="w-4 h-4 shrink-0 mok-muted" strokeWidth={1.75} />
+                          <span className="text-sm font-medium">{t(p.title, locale)}</span>
+                        </motion.button>
+                      ))}
+                    </div>
+                  )}
 
-              {results.apks.length === 0 &&
-                results.videos.length === 0 &&
-                results.news.length === 0 &&
-                results.faqs.length === 0 &&
-                results.pages.length === 0 && (
-                  <p className="py-12 text-center text-sm opacity-60">
-                    {locale === 'fa' ? 'نتیجه‌ای برای این عبارت یافت نشد.' : 'No matching items found.'}
-                  </p>
-                )}
-            </>
-          )}
-        </div>
-      </div>
-    </div>
+                  {results.apks.length === 0 &&
+                    results.videos.length === 0 &&
+                    results.news.length === 0 &&
+                    results.faqs.length === 0 &&
+                    results.pages.length === 0 && (
+                      <p className="py-12 text-center text-sm mok-muted">
+                        {locale === 'fa' ? 'نتیجه‌ای برای این عبارت یافت نشد.' : 'No matching items found.'}
+                      </p>
+                    )}
+                </motion.div>
+              )}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

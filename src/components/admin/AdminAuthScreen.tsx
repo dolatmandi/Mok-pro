@@ -161,7 +161,7 @@ export function AdminAuthScreen({
                   dir="ltr"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@mokplus.ir"
+                  placeholder="admin@mokpro.ir"
                   className="w-full h-11 px-3.5 rounded-lg bg-[#070E1A] border border-white/15 text-sm text-white transition-colors hover:border-white/25 focus-visible:outline-none focus-visible:border-[#C9A24B]"
                 />
               </label>

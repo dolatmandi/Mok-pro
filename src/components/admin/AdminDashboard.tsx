@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   BarChart3,
   Building2,
@@ -42,6 +43,8 @@ import type {
   VideoItem,
 } from '../../types/cms';
 import { api, setAuthToken } from '../../lib/api';
+import { MOK_EASE, toastVariants } from '../../lib/motion';
+import { MorphIndicator, SpringButton } from '../motion/MokMotion';
 import { MokBrandMark } from '../shared/MokBrandMark';
 import { AdminOverview, AdminAnalytics } from './AdminOverviewAnalytics';
 import { ThemeManagerModule, VisualBuilderModule } from './AdminBuilderAndTheme';
@@ -438,14 +441,20 @@ export function AdminDashboard({
                       setActiveTab(item.id);
                       setSidebarOpen(false);
                     }}
-                    className={`w-full flex items-center gap-3 px-3 min-h-[38px] rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                    className={`relative w-full flex items-center gap-3 px-3 min-h-[38px] rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#7138F5] text-white font-semibold shadow-sm'
+                        ? 'text-white font-semibold'
                         : 'text-[#AAAAC4] hover:bg-white/8 hover:text-[#F8F7FF]'
                     }`}
                   >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <span className="truncate">{locale === 'fa' ? item.fa : item.en}</span>
+                    {active && (
+                      <MorphIndicator
+                        layoutId="admin-active-nav"
+                        className="absolute inset-0 rounded-lg bg-[#7138F5] shadow-sm"
+                      />
+                    )}
+                    <Icon className="relative z-10 w-4 h-4 shrink-0" />
+                    <span className="relative z-10 truncate">{locale === 'fa' ? item.fa : item.en}</span>
                   </button>
                 );
               })}
@@ -469,12 +478,19 @@ export function AdminDashboard({
         </div>
       </aside>
 
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-black/50 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <motion.div
+            key="admin-sidebar-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: MOK_EASE.out }}
+            className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Main Workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
@@ -579,24 +595,24 @@ export function AdminDashboard({
             </button>
             {canEdit && (
               <>
-                <button
-                  type="button"
+                <SpringButton
+                  data-motion-spring="true"
                   disabled={saving}
                   onClick={handleSaveDraft}
                   className="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#BCA4FF]/25 hover:bg-white/8 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">{saving ? '...' : locale === 'fa' ? 'ذخیره پیش‌نویس' : 'Save Draft'}</span>
-                </button>
-                <button
-                  type="button"
+                </SpringButton>
+                <SpringButton
+                  data-motion-spring="true"
                   disabled={publishing}
                   onClick={handlePublish}
-                  className="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold rounded-lg bg-[#7138F5] text-white hover:bg-[#963BFF] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold rounded-lg bg-[#7138F5] text-white hover:bg-[#963BFF] cursor-pointer disabled:opacity-50 whitespace-nowrap"
                 >
                   <Rocket className="w-3.5 h-3.5" />
                   <span>{publishing ? '...' : locale === 'fa' ? 'انتشار' : 'Publish'}</span>
-                </button>
+                </SpringButton>
               </>
             )}
             <button
@@ -612,6 +628,13 @@ export function AdminDashboard({
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0, transition: { duration: 0.2, ease: MOK_EASE.out } }}
+              exit={{ opacity: 0, transition: { duration: 0.1 } }}
+            >
           {activeTab === 'overview' && (
             <AdminOverview payload={payload} locale={locale} onNavigateTab={(t) => setActiveTab(t as AdminTab)} />
           )}
@@ -675,21 +698,30 @@ export function AdminDashboard({
           {activeTab === 'logs' && (
             <ActivityLogsModule payload={payload} locale={locale} />
           )}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
 
-      {toast && (
-        <div
-          role={toast.isError ? 'alert' : 'status'}
-          className={`mok-toast-enter fixed bottom-5 end-5 z-[70] px-4 py-3 rounded-xl text-xs font-medium border max-w-sm ${
-            toast.isError
-              ? 'bg-red-950 text-red-100 border-red-700'
-              : 'bg-[#0B1230] text-[#F8F7FF] border-[#7138F5]/60'
-          }`}
-        >
-          {toast.msg}
-        </div>
-      )}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            key="admin-toast"
+            role={toast.isError ? 'alert' : 'status'}
+            variants={toastVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className={`fixed bottom-5 end-5 z-[70] px-4 py-3 rounded-xl text-xs font-medium border max-w-sm shadow-lg ${
+              toast.isError
+                ? 'bg-red-950 text-red-100 border-red-700'
+                : 'bg-[#0B1230] text-[#F8F7FF] border-[#7138F5]/60'
+            }`}
+          >
+            {toast.msg}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

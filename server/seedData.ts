@@ -1,7 +1,7 @@
 import type { CmsState, ThemeConfig, AnalyticsSummary, ContactInfo, QuickAccessItem } from '../src/types/cms.ts';
 
 export const OFFICIAL_LOGO_URL = '/assets/aistudio/Picsart_26-12-14_21-08-56-136_6939cd85.png';
-export const HERO_ARTWORK_URL = '/assets/aistudio/file_00000000a8ec92129dc95672bb514c0b_5e791153.png';
+export const HERO_ARTWORK_URL = '/assets/aistudio/mokpro_hero_taq_bostan_enhanced.png';
 
 export const BUILT_IN_IMAGES = {
   logo: OFFICIAL_LOGO_URL,
@@ -57,8 +57,8 @@ export const DEFAULT_CONTACT_INFO: ContactInfo = {
   secondaryPhone: '',
   supportPhone: '',
   whatsappNumber: '+989000000000',
-  primaryEmail: 'info@mokplus.ir',
-  supportEmail: 'support@mokplus.ir',
+  primaryEmail: 'info@mokpro.ir',
+  supportEmail: 'support@mokpro.ir',
   address: {
     fa: 'کرمانشاه — خانه تشکل‌های موسیقی و فرهنگ استان کرمانشاه',
     en: 'Kermanshah — House of Music Organizations, Kermanshah Province',
@@ -69,9 +69,9 @@ export const DEFAULT_CONTACT_INFO: ContactInfo = {
     en: 'Kermanshah, Kermanshah Province',
   },
   googleMapsUrl: 'https://maps.google.com/?q=Taq+Bostan,+Kermanshah,+Iran',
-  telegramUrl: 'https://t.me/mokplus',
-  instagramUrl: 'https://instagram.com/mokplus.ir',
-  youtubeUrl: 'https://youtube.com/@mokplus',
+  telegramUrl: 'https://t.me/mokpro',
+  instagramUrl: 'https://instagram.com/mokpro.ir',
+  youtubeUrl: 'https://youtube.com/@mokpro',
 };
 
 export const DEFAULT_THEMES: ThemeConfig[] = [
@@ -250,7 +250,7 @@ export function createInitialCmsState(): CmsState {
         fa: 'MOKPRO (Music Organizations of Kermanshah) پلتفرم رسمی گردهمایی انجمن‌ها، گروه‌ها، آموزشگاه‌ها و کنشگران موسیقی کرمانشاه است؛ پلی میان میراث کهن طاق‌بستان و آینده روشن موسیقی ایران.',
         en: 'MOKPRO (Music Organizations of Kermanshah) brings together associations, ensembles, academies, and artists across Kermanshah, bridging cultural heritage with modern musical collaboration.',
       },
-      domain: 'https://mokplus.ir',
+      domain: 'https://mokpro.ir',
       defaultLang: 'fa',
       logoUrl: OFFICIAL_LOGO_URL,
       altLogoUrl: HERO_ARTWORK_URL,
@@ -259,8 +259,8 @@ export function createInitialCmsState(): CmsState {
       analyticsId: '',
       contactFormEnabled: true,
       newsletterEnabled: true,
-      appPackageName: 'ir.mokplus.android',
-      supportEmail: 'support@mokplus.ir',
+      appPackageName: 'ir.mokpro.android',
+      supportEmail: 'support@mokpro.ir',
       supportHours: {
         fa: 'شنبه تا پنجشنبه، ساعت ۹ تا ۱۸',
         en: 'Saturday to Thursday, 09:00 – 18:00 IRST',
@@ -288,13 +288,13 @@ export function createInitialCmsState(): CmsState {
         en: 'Official portal for Music Organizations of Kermanshah (MOKPRO). Explore associations, concerts, music education, media archive, artist support, and the official Android APK.',
       },
       keywords: {
-        fa: 'MOKPRO, MOK, موسیقی کرمانشاه, تشکل‌های موسیقی کرمانشاه, طاق‌بستان, کنسرت کرمانشاه, دانلود اپلیکیشن MOK, mokplus',
+        fa: 'MOKPRO, MOK, موسیقی کرمانشاه, تشکل‌های موسیقی کرمانشاه, طاق‌بستان, کنسرت کرمانشاه, دانلود اپلیکیشن MOK, mokpro',
         en: 'MOKPRO, Music Organizations of Kermanshah, Kermanshah music, Taq Bostan, concerts, music education, Android APK',
       },
       ogImage: HERO_ARTWORK_URL,
       faviconUrl: OFFICIAL_LOGO_URL,
-      canonicalUrl: 'https://mokplus.ir',
-      robotsTxt: 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/admin\nSitemap: https://mokplus.ir/sitemap.xml\n',
+      canonicalUrl: 'https://mokpro.ir',
+      robotsTxt: 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/admin\nSitemap: https://mokpro.ir/sitemap.xml\n',
       sitemapEnabled: true,
       noIndex: false,
     },
@@ -332,8 +332,8 @@ export function createInitialCmsState(): CmsState {
         en: 'MOKPRO — Music Organizations of Kermanshah. Beyond music, a network for building the future of music.',
       },
       copyright: {
-        fa: '© ۲۰۲۵ تمامی حقوق این وب‌سایت متعلق به MOKPRO (mokplus.ir) است.',
-        en: '© 2025 MOKPRO (mokplus.ir). All rights reserved.',
+        fa: '© ۲۰۲۵ تمامی حقوق این وب‌سایت متعلق به MOKPRO (mokpro.ir) است.',
+        en: '© 2025 MOKPRO (mokpro.ir). All rights reserved.',
       },
       contactEmail: DEFAULT_CONTACT_INFO.supportEmail,
       contactPhone: DEFAULT_CONTACT_INFO.primaryPhone,
@@ -474,7 +474,7 @@ export function createInitialCmsState(): CmsState {
         },
         subtitle: {
           fa: 'همیشه به آخرین نسخه منتشرشده، اطلاعیه‌های زنده و آرشیو رسانه‌ای از سرور رسمی دسترسی داشته باشید.',
-          en: 'Stay connected to official releases, live cultural updates, and media archives straight from mokplus.ir.',
+          en: 'Stay connected to official releases, live cultural updates, and media archives straight from mokpro.ir.',
         },
         body: {
           fa: 'تمامی تصاویر، لوگوها، متون و بخش‌های نمایشی این وب‌سایت به‌طور کامل از طریق پنل مدیریت پیشرفته قابل ویرایش و جایگزینی هستند.',
@@ -567,8 +567,8 @@ export function createInitialCmsState(): CmsState {
           en: 'Be part of the future of music in Kermanshah',
         },
         subtitle: {
-          fa: 'نسخه رسمی اپلیکیشن MOKPRO را مستقیماً از دامنه mokplus.ir دریافت کنید و با جامعه هنری همراه شوید.',
-          en: 'Download the verified MOKPRO Android release directly from mokplus.ir and join our artistic community.',
+          fa: 'نسخه رسمی اپلیکیشن MOKPRO را مستقیماً از دامنه mokpro.ir دریافت کنید و با جامعه هنری همراه شوید.',
+          en: 'Download the verified MOKPRO Android release directly from mokpro.ir and join our artistic community.',
         },
         ctaLabel: { fa: 'ورود به صفحه دانلود', en: 'Go to Download Page' },
         ctaUrl: '/download',
@@ -783,8 +783,8 @@ export function createInitialCmsState(): CmsState {
         slug: 'download',
         title: { fa: 'دانلود اپلیکیشن اندروید MOKPRO', en: 'Download MOKPRO for Android' },
         subtitle: {
-          fa: 'دریافت مستقیم و بدون واسطه جدیدترین فایل رسمی APK از سرورهای mokplus.ir',
-          en: 'Direct, verified download of the latest official APK hosted on mokplus.ir',
+          fa: 'دریافت مستقیم و بدون واسطه جدیدترین فایل رسمی APK از سرورهای mokpro.ir',
+          en: 'Direct, verified download of the latest official APK hosted on mokpro.ir',
         },
         metaDescription: {
           fa: 'آخرین نسخه اپلیکیشن اندروید MOKPRO همراه با یادداشت انتشار و راهنمای نصب.',
@@ -892,8 +892,8 @@ export function createInitialCmsState(): CmsState {
             id: 'tm-b1',
             type: 'paragraph',
             text: {
-              fa: 'تمامی محتوای متنی، ویدیویی و فایل‌های نصب ارائه شده در دامنه mokplus.ir صرفاً از طریق این وب‌سایت رسمی منتشر می‌شوند. کاربران موظف به استفاده از آخرین نسخه رسمی جهت حفظ امنیت دستگاه خود هستند.',
-              en: 'All written materials, videos, and APK packages on mokplus.ir are published exclusively through this official website. Users should install only the latest verified release.',
+              fa: 'تمامی محتوای متنی، ویدیویی و فایل‌های نصب ارائه شده در دامنه mokpro.ir صرفاً از طریق این وب‌سایت رسمی منتشر می‌شوند. کاربران موظف به استفاده از آخرین نسخه رسمی جهت حفظ امنیت دستگاه خود هستند.',
+              en: 'All written materials, videos, and APK packages on mokpro.ir are published exclusively through this official website. Users should install only the latest verified release.',
             },
           },
         ],
@@ -1092,8 +1092,8 @@ export function createInitialCmsState(): CmsState {
           en: 'Unveiling the new MOKPRO Kermanshah visual identity & portal',
         },
         excerpt: {
-          fa: 'وب‌سایت جدید mokplus.ir با هویت بصری اختصاصی، صفحات تشکل‌ها، رویدادها، آموزش و سیستم مدیریت محتوای پیشرفته راه‌اندازی شد.',
-          en: 'The redesigned mokplus.ir portal launches with our official visual identity, organization pages, event hub, and dynamic CMS.',
+          fa: 'وب‌سایت جدید mokpro.ir با هویت بصری اختصاصی، صفحات تشکل‌ها، رویدادها، آموزش و سیستم مدیریت محتوای پیشرفته راه‌اندازی شد.',
+          en: 'The redesigned mokpro.ir portal launches with our official visual identity, organization pages, event hub, and dynamic CMS.',
         },
         category: { fa: 'اطلاعیه رسمی', en: 'Official Notice' },
         featuredImage: BUILT_IN_IMAGES.newsRelease,
@@ -1105,7 +1105,7 @@ export function createInitialCmsState(): CmsState {
             id: 'n1-b1',
             type: 'paragraph',
             text: {
-              fa: 'نسخه جدید وب‌سایت رسمی MOKPRO (Music Organizations of Kermanshah) در دامنه mokplus.ir با الهام از طاق‌بستان و زیبایی‌شناسی مدرن موسیقی راه‌اندازی شده است.',
+              fa: 'نسخه جدید وب‌سایت رسمی MOKPRO (Music Organizations of Kermanshah) در دامنه mokpro.ir با الهام از طاق‌بستان و زیبایی‌شناسی مدرن موسیقی راه‌اندازی شده است.',
               en: 'The rebuilt MOKPRO portal brings together the cultural heritage of Taq Bostan with a modern dark-navy and electric-violet digital experience.',
             },
           },
@@ -1185,12 +1185,12 @@ export function createInitialCmsState(): CmsState {
       {
         id: 'faq-3',
         question: {
-          fa: 'آیا نصب فایل APK از دامنه mokplus.ir امن است؟',
-          en: 'Is installing the APK from mokplus.ir safe?',
+          fa: 'آیا نصب فایل APK از دامنه mokpro.ir امن است؟',
+          en: 'Is installing the APK from mokpro.ir safe?',
         },
         answer: {
-          fa: 'بله، تنها فایل‌های منتشرشده روی دامنه رسمی mokplus.ir مورد تایید تیم MOKPRO هستند. در صفحه دانلود می‌توانید شماره نسخه و کد بررسی SHA-256 را مشاهده کنید.',
-          en: 'Yes. Only APK packages published directly on mokplus.ir are official releases. You can verify the version code and SHA-256 checksum right on the Download page.',
+          fa: 'بله، تنها فایل‌های منتشرشده روی دامنه رسمی mokpro.ir مورد تایید تیم MOKPRO هستند. در صفحه دانلود می‌توانید شماره نسخه و کد بررسی SHA-256 را مشاهده کنید.',
+          en: 'Yes. Only APK packages published directly on mokpro.ir are official releases. You can verify the version code and SHA-256 checksum right on the Download page.',
         },
         category: { fa: 'امنیت', en: 'Security' },
         order: 2,

@@ -1,5 +1,5 @@
 [Unit]
-Description=MOK Official Website & CMS (mokplus.ir)
+Description=MOK Official Website & CMS (mokpro.ir)
 After=network.target
 
 [Service]

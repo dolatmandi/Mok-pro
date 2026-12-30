@@ -24,7 +24,7 @@ function upsertMeta(selector: string, attrs: Record<string, string>) {
 
 export function SeoHead({ state, locale, currentPath }: SeoHeadProps) {
   useEffect(() => {
-    const baseUrl = (state.seo.canonicalUrl || 'https://mokplus.ir').replace(/\/$/, '');
+    const baseUrl = (state.seo.canonicalUrl || 'https://mokpro.ir').replace(/\/$/, '');
     const cleanPath = currentPath.startsWith('/admin') ? '/' : currentPath;
     const canonicalHref = `${baseUrl}${cleanPath === '/' ? '' : cleanPath}`;
 

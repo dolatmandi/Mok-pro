@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import type { AdminRole, CmsState, Locale, VideoItem } from './types/cms';
 import { api } from './lib/api';
 import { applyDocumentTheme } from './lib/theme';
+import { pageTransitionVariants } from './lib/motion';
+import { MokMotionProvider } from './components/motion/MokMotion';
 import { PublicShell } from './components/public/PublicShell';
 import { HomeSections } from './components/public/HomeSections';
 import {
@@ -19,6 +22,7 @@ import {
 import { VideoPlayerModal } from './components/public/VideoPlayerModal';
 import { GlobalSearchModal, type VisitorBookmarks } from './components/public/GlobalSearchModal';
 import { SeoHead } from './components/shared/SeoHead';
+import { FeedbackNotice } from './components/shared/UiPrimitives';
 import { AdminAuthScreen } from './components/admin/AdminAuthScreen';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 
@@ -159,17 +163,19 @@ export default function App() {
   if (currentPath.startsWith('/admin') && !previewDraft) {
     if (!adminUser) {
       return (
-        <AdminAuthScreen
-          locale={locale}
-          onToggleLocale={setLocale}
-          onAuthenticated={(u) => setAdminUser(u)}
-          onBackHome={() => navigate('/')}
-        />
+        <MokMotionProvider>
+          <AdminAuthScreen
+            locale={locale}
+            onToggleLocale={setLocale}
+            onAuthenticated={(u) => setAdminUser(u)}
+            onBackHome={() => navigate('/')}
+          />
+        </MokMotionProvider>
       );
     }
 
     return (
-      <>
+      <MokMotionProvider>
         <AdminDashboard
           user={adminUser}
           locale={locale}
@@ -193,30 +199,28 @@ export default function App() {
           locale={locale}
           onClose={() => setActiveVideo(null)}
         />
-      </>
+      </MokMotionProvider>
     );
   }
 
   if (loadError) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-[#05091B] text-[#F8F7FF]">
-        <div
-          className="space-y-5 max-w-md w-full text-center p-8 rounded-2xl border"
-          style={{
-            backgroundColor: 'rgba(11,18,48,0.85)',
-            borderColor: 'rgba(188,164,255,0.18)',
-            boxShadow: '0 24px 60px rgba(2,4,16,0.65)',
-          }}
-        >
-          <p className="text-xs font-semibold tracking-widest uppercase text-[#BCA4FF]">MOKPRO</p>
-          <h1 className="text-xl font-bold mok-headline">
+      <div
+        className="min-h-screen flex items-center justify-center p-6"
+        style={{ backgroundColor: 'var(--color-bg)', color: 'var(--color-text)' }}
+      >
+        <div className="mok-card space-y-6 max-w-md w-full text-center p-8">
+          <p className="mok-eyebrow">MOKPRO</p>
+          <h1 className="mok-h3 mok-headline">
             {locale === 'fa' ? 'خطا در بارگذاری اطلاعات' : 'Unable to load website'}
           </h1>
-          <p className="text-sm text-[#AAAAC4] leading-relaxed">{loadError}</p>
+          <FeedbackNotice tone="error" className="text-start">
+            {loadError}
+          </FeedbackNotice>
           <button
             type="button"
             onClick={loadPublicSite}
-            className="mok-btn-accent h-11 px-6 text-sm"
+            className="mok-btn-primary px-6"
           >
             {locale === 'fa' ? 'تلاش مجدد' : 'Retry'}
           </button>
@@ -228,30 +232,63 @@ export default function App() {
   if (!effectiveState) {
     return (
       <div
-        className="min-h-screen bg-[#05091B] text-[#F8F7FF] flex flex-col"
+        className="min-h-screen flex flex-col"
+        style={{ backgroundColor: 'var(--color-bg)', color: 'var(--color-text)' }}
         aria-busy="true"
         aria-live="polite"
       >
-        <div className="h-16 border-b border-[#BCA4FF]/15 bg-[#05091B]/95 px-4 sm:px-6 lg:px-8 flex items-center justify-between max-w-7xl mx-auto w-full">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-[#0E173B] animate-pulse" />
-            <div className="w-24 h-3.5 rounded bg-[#0E173B] animate-pulse" />
+        <div
+          className="h-16 border-b"
+          style={{
+            borderColor: 'var(--color-border)',
+            backgroundColor: 'var(--color-surface)',
+          }}
+        >
+          <div className="mok-container h-full flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div
+                className="w-9 h-9 rounded-lg animate-pulse"
+                style={{ backgroundColor: 'var(--color-surface-overlay)' }}
+              />
+              <div
+                className="w-24 h-4 rounded animate-pulse"
+                style={{ backgroundColor: 'var(--color-surface-overlay)' }}
+              />
+            </div>
+            <div className="hidden lg:flex items-center gap-6">
+              <div className="w-12 h-3 rounded animate-pulse" style={{ backgroundColor: 'var(--color-surface-overlay)' }} />
+              <div className="w-16 h-3 rounded animate-pulse" style={{ backgroundColor: 'var(--color-surface-overlay)' }} />
+              <div className="w-12 h-3 rounded animate-pulse" style={{ backgroundColor: 'var(--color-surface-overlay)' }} />
+              <div className="w-16 h-3 rounded animate-pulse" style={{ backgroundColor: 'var(--color-surface-overlay)' }} />
+            </div>
+            <div
+              className="w-28 h-11 rounded-lg animate-pulse"
+              style={{ backgroundColor: 'var(--color-accent-soft)' }}
+            />
           </div>
-          <div className="hidden md:flex items-center gap-5">
-            <div className="w-12 h-3 rounded bg-[#0E173B] animate-pulse" />
-            <div className="w-14 h-3 rounded bg-[#0E173B] animate-pulse" />
-            <div className="w-12 h-3 rounded bg-[#0E173B] animate-pulse" />
-            <div className="w-16 h-3 rounded bg-[#0E173B] animate-pulse" />
-          </div>
-          <div className="w-28 h-9 rounded-lg bg-[#7138F5]/30 animate-pulse" />
         </div>
-        <div className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-28 flex flex-col items-center space-y-6">
-          <div className="w-24 h-24 rounded-2xl bg-[#0E173B] animate-pulse" />
-          <div className="w-64 h-12 rounded-lg bg-[#0E173B] animate-pulse" />
-          <div className="w-96 max-w-full h-5 rounded bg-[#0E173B]/80 animate-pulse" />
-          <div className="flex gap-3 pt-2">
-            <div className="w-36 h-11 rounded-lg bg-[#7138F5]/35 animate-pulse" />
-            <div className="w-36 h-11 rounded-lg bg-[#0E173B] animate-pulse" />
+        <div className="flex-1 mok-container mok-section flex flex-col items-center justify-center space-y-6">
+          <div
+            className="w-24 h-24 rounded-xl animate-pulse"
+            style={{ backgroundColor: 'var(--color-surface-overlay)' }}
+          />
+          <div
+            className="w-64 h-12 rounded-lg animate-pulse"
+            style={{ backgroundColor: 'var(--color-surface-overlay)' }}
+          />
+          <div
+            className="w-96 max-w-full h-5 rounded animate-pulse"
+            style={{ backgroundColor: 'var(--color-surface-raised)' }}
+          />
+          <div className="flex gap-4 pt-2">
+            <div
+              className="w-36 h-11 rounded-lg animate-pulse"
+              style={{ backgroundColor: 'var(--color-accent-soft)' }}
+            />
+            <div
+              className="w-36 h-11 rounded-lg animate-pulse"
+              style={{ backgroundColor: 'var(--color-surface-overlay)' }}
+            />
           </div>
         </div>
       </div>
@@ -349,68 +386,94 @@ export default function App() {
         : '';
 
   return (
-    <div className={previewDraft && previewDevice !== 'desktop' ? 'bg-slate-900 min-h-screen' : ''}>
-      <SeoHead state={effectiveState} locale={locale} currentPath={currentPath} />
-      {previewDraft && (
-        <div
-          className="px-4 py-1.5 text-xs flex items-center justify-center gap-2 border-b bg-[#040716] text-[#F8F7FF]"
-          style={{ borderColor: 'rgba(113,56,245,0.38)' }}
-        >
-          {(['desktop', 'tablet', 'mobile'] as const).map((dev) => (
-            <button
-              key={dev}
-              type="button"
-              onClick={() => setPreviewDevice(dev)}
-              className={`px-2.5 py-1 rounded cursor-pointer capitalize ${
-                previewDevice === dev ? 'bg-[#7138F5] text-white font-semibold' : 'opacity-70 hover:opacity-100'
-              }`}
-            >
-              {dev}
-            </button>
-          ))}
+    <MokMotionProvider>
+      <div
+        className={previewDraft && previewDevice !== 'desktop' ? 'min-h-screen' : ''}
+        style={previewDraft && previewDevice !== 'desktop' ? { backgroundColor: 'var(--color-media-base)' } : undefined}
+      >
+        <SeoHead state={effectiveState} locale={locale} currentPath={currentPath} />
+        {previewDraft && (
+          <div
+            className="px-4 py-2 text-xs flex items-center justify-center gap-2 border-b"
+            style={{
+              backgroundColor: 'var(--mok-footer-bg)',
+              color: 'var(--mok-hero-text, #f8f7ff)',
+              borderColor: 'var(--color-border)',
+            }}
+          >
+            {(['desktop', 'tablet', 'mobile'] as const).map((dev) => (
+              <button
+                key={dev}
+                type="button"
+                onClick={() => setPreviewDevice(dev)}
+                className="min-h-11 px-3 rounded-lg cursor-pointer capitalize transition-colors"
+                style={
+                  previewDevice === dev
+                    ? {
+                        backgroundColor: 'var(--color-primary)',
+                        color: 'var(--color-primary-text)',
+                        fontWeight: 700,
+                      }
+                    : { color: 'var(--color-hero-muted)' }
+                }
+              >
+                {dev}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className={previewWidthClass} style={previewWidthClass ? { borderColor: 'var(--color-border)' } : undefined}>
+          <PublicShell
+            state={effectiveState}
+            locale={locale}
+            currentPath={currentPath}
+            onNavigate={navigate}
+            onToggleLocale={setLocale}
+            onOpenSearch={() => setSearchOpen(true)}
+            previewBanner={
+              previewDraft
+                ? {
+                    onExitPreview: () => {
+                      setPreviewDraft(null);
+                      setPreviewDevice('desktop');
+                      setCurrentPath('/admin');
+                    },
+                  }
+                : undefined
+            }
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={currentPath}
+                variants={pageTransitionVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+              >
+                {renderPage()}
+              </motion.div>
+            </AnimatePresence>
+          </PublicShell>
         </div>
-      )}
-      <div className={previewWidthClass} style={previewWidthClass ? { borderColor: 'rgba(188,164,255,0.2)' } : undefined}>
-        <PublicShell
+        <GlobalSearchModal
+          open={searchOpen}
           state={effectiveState}
           locale={locale}
-          currentPath={currentPath}
+          bookmarks={bookmarks}
+          onClose={() => setSearchOpen(false)}
           onNavigate={navigate}
-          onToggleLocale={setLocale}
-          onOpenSearch={() => setSearchOpen(true)}
-          previewBanner={
-            previewDraft
-              ? {
-                  onExitPreview: () => {
-                    setPreviewDraft(null);
-                    setPreviewDevice('desktop');
-                    setCurrentPath('/admin');
-                  },
-                }
-              : undefined
-          }
-        >
-          {renderPage()}
-        </PublicShell>
+          onPlayVideo={(vid) => setActiveVideo(vid)}
+        />
+        <VideoPlayerModal
+          video={activeVideo}
+          allVideos={effectiveState.videos}
+          locale={locale}
+          isBookmarked={activeVideo ? bookmarks.videoIds.includes(activeVideo.id) : false}
+          onToggleBookmark={toggleBookmarkVideo}
+          onSelectVideo={(rv) => setActiveVideo(rv)}
+          onClose={() => setActiveVideo(null)}
+        />
       </div>
-      <GlobalSearchModal
-        open={searchOpen}
-        state={effectiveState}
-        locale={locale}
-        bookmarks={bookmarks}
-        onClose={() => setSearchOpen(false)}
-        onNavigate={navigate}
-        onPlayVideo={(vid) => setActiveVideo(vid)}
-      />
-      <VideoPlayerModal
-        video={activeVideo}
-        allVideos={effectiveState.videos}
-        locale={locale}
-        isBookmarked={activeVideo ? bookmarks.videoIds.includes(activeVideo.id) : false}
-        onToggleBookmark={toggleBookmarkVideo}
-        onSelectVideo={(rv) => setActiveVideo(rv)}
-        onClose={() => setActiveVideo(null)}
-      />
-    </div>
+    </MokMotionProvider>
   );
 }

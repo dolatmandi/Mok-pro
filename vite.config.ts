@@ -17,7 +17,7 @@ export default defineConfig(() => {
           id: '/',
           name: 'MOK — Music Of Knowledge',
           short_name: 'MOK',
-          description: 'Official bilingual website and Android APK download platform for MOK (mokplus.ir).',
+          description: 'Official bilingual website and Android APK download platform for MOK (mokpro.ir).',
           theme_color: '#0B172A',
           background_color: '#0B172A',
           display: 'standalone',

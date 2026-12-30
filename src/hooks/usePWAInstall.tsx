@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Check, Download, Share, WifiOff, X } from 'lucide-react';
 import type { Locale } from '../types/cms';
+import { MOK_EASE, modalBackdropVariants, modalPanelVariants } from '../lib/motion';
+import { SpringButton } from '../components/motion/MokMotion';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -79,8 +82,8 @@ export function PWAInstallButton({ locale }: { locale: Locale }) {
 
   if (isInstalled) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs opacity-70">
-        <Check className="w-3.5 h-3.5" />
+      <span className="inline-flex items-center gap-2 text-xs text-[var(--mok-footer-text)]">
+        <Check className="w-4 h-4" strokeWidth={1.75} />
         <span>{locale === 'fa' ? 'نصب‌شده روی دستگاه' : 'Installed as app'}</span>
       </span>
     );
@@ -90,76 +93,110 @@ export function PWAInstallButton({ locale }: { locale: Locale }) {
 
   return (
     <>
-      <button
-        type="button"
+      <SpringButton
+        data-motion-spring="true"
         onClick={() => (isIOS ? setShowIosGuide(true) : void install())}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-medium cursor-pointer hover:opacity-100 opacity-85 transition-opacity"
-        style={{ borderColor: 'rgba(255,255,255,0.22)' }}
+        className="mok-btn-secondary px-4 text-xs"
+        style={{
+          backgroundColor: 'transparent',
+          borderColor: 'var(--color-border-strong)',
+          color: 'var(--mok-footer-text)',
+        }}
       >
-        <Download className="w-3.5 h-3.5" />
+        <Download className="w-4 h-4" strokeWidth={1.75} />
         <span>{locale === 'fa' ? 'نصب وب‌اپ MOK' : 'Install MOK App'}</span>
-      </button>
+      </SpringButton>
 
-      {showIosGuide && (
-        <div
-          className="mok-modal-backdrop fixed inset-0 z-[60] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setShowIosGuide(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={locale === 'fa' ? 'افزودن به صفحه اصلی (iOS)' : 'Install on iPhone / iPad'}
-            className="mok-modal-panel w-full max-w-sm rounded-2xl p-6 space-y-4 border"
-            style={{ backgroundColor: '#0B172A', borderColor: 'rgba(255,255,255,0.14)', color: '#F8FAFC' }}
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {showIosGuide && (
+          <motion.div
+            key="ios-guide-backdrop"
+            variants={modalBackdropVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 bg-[var(--color-backdrop)]"
+            onClick={() => setShowIosGuide(false)}
           >
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold">
-                {locale === 'fa' ? 'افزودن به صفحه اصلی (iOS)' : 'Install on iPhone / iPad'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowIosGuide(false)}
-                className="p-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
-                aria-label="Close"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-xs leading-6 opacity-80">
-              {locale === 'fa'
-                ? 'در مرورگر Safari دکمه اشتراک‌گذاری (Share) را لمس کنید و گزینه «Add to Home Screen» را انتخاب نمایید.'
-                : 'Tap the Share button in Safari, then choose "Add to Home Screen" to install MOK.'}
-            </p>
-            <div className="flex items-center gap-2 text-xs opacity-75">
-              <Share className="w-4 h-4" />
-              <span>Share → Add to Home Screen</span>
-            </div>
-          </div>
-        </div>
-      )}
+            <motion.div
+              key="ios-guide-panel"
+              role="dialog"
+              aria-modal="true"
+              aria-label={locale === 'fa' ? 'افزودن به صفحه اصلی (iOS)' : 'Install on iPhone / iPad'}
+              variants={modalPanelVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="w-full max-w-sm p-6 space-y-4 border shadow-[var(--shadow-lg)]"
+              style={{
+                backgroundColor: 'var(--color-surface-raised)',
+                borderColor: 'var(--color-border-strong)',
+                color: 'var(--color-text)',
+                borderRadius: 'var(--radius-modal)',
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between gap-4">
+                <h3 className="text-base font-bold">
+                  {locale === 'fa' ? 'افزودن به صفحه اصلی (iOS)' : 'Install on iPhone / iPad'}
+                </h3>
+                <SpringButton
+                  data-motion-spring="true"
+                  onClick={() => setShowIosGuide(false)}
+                  className="mok-btn-ghost w-11 h-11 p-0 -me-2"
+                  aria-label="Close"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.75} />
+                </SpringButton>
+              </div>
+              <p className="text-sm mok-body mok-muted">
+                {locale === 'fa'
+                  ? 'در مرورگر Safari دکمه اشتراک‌گذاری (Share) را لمس کنید و گزینه «Add to Home Screen» را انتخاب نمایید.'
+                  : 'Tap the Share button in Safari, then choose "Add to Home Screen" to install MOK.'}
+              </p>
+              <div className="flex items-center gap-2 text-xs mok-muted">
+                <Share className="w-4 h-4" strokeWidth={1.75} />
+                <span>Share → Add to Home Screen</span>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
 
 export function OfflineIndicator({ locale }: { locale: Locale }) {
   const online = useOnlineStatus();
-  if (online) return null;
   return (
-    <div
-      className="px-4 py-2 text-xs flex items-center justify-center gap-2 border-b"
-      style={{
-        backgroundColor: '#1E293B',
-        color: '#F8FAFC',
-        borderColor: 'rgba(255,255,255,0.12)',
-      }}
-    >
-      <WifiOff className="w-3.5 h-3.5" />
-      <span>
-        {locale === 'fa'
-          ? 'اتصال اینترنت قطع است — محتوای ذخیره‌شده نمایش داده می‌شود.'
-          : 'You are currently offline — showing cached content.'}
-      </span>
-    </div>
+    <AnimatePresence initial={false}>
+      {!online && (
+        <motion.div
+          key="offline-bar"
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          exit={{ opacity: 0, height: 0 }}
+          transition={{ duration: 0.24, ease: MOK_EASE.out }}
+          className="overflow-hidden"
+        >
+          <div
+            role="status"
+            className="px-4 py-3 text-xs flex items-center justify-center gap-2 border-b"
+            style={{
+              backgroundColor: 'var(--color-warning-soft)',
+              color: 'var(--color-text)',
+              borderColor: 'var(--color-warning)',
+            }}
+          >
+            <WifiOff className="w-4 h-4 shrink-0" strokeWidth={1.75} style={{ color: 'var(--color-warning)' }} />
+            <span>
+              {locale === 'fa'
+                ? 'اتصال اینترنت قطع است — محتوای ذخیره‌شده نمایش داده می‌شود.'
+                : 'You are currently offline — showing cached content.'}
+            </span>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

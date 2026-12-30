@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -23,7 +24,31 @@ import type {
   VideoItem,
 } from '../../types/cms';
 import { safeUrl, t } from '../../lib/utils';
-import { MokBrandMark, OFFICIAL_MOKPRO_HERO_URL, SafeImage } from '../shared/MokBrandMark';
+import {
+  MOK_SPRINGS,
+  VIEWPORT_ONCE,
+  fadeUpVariants,
+  heroItemVariants,
+  heroLogoVariants,
+  subtleFadeUpVariants,
+} from '../../lib/motion';
+import {
+  AnimatedCollapse,
+  HeroParallaxLayer,
+  SpringButton,
+  SpringLink,
+  StaggerGroup,
+  StaggerItem,
+  TiltCard,
+  TiltLayer,
+} from '../motion/MokMotion';
+import {
+  isHeritageHeroImage,
+  MokBrandMark,
+  OFFICIAL_MOKPRO_HERO_URL,
+  resolveHeritageImageUrl,
+  SafeImage,
+} from '../shared/MokBrandMark';
 
 interface HomeSectionsProps {
   state: CmsState;
@@ -49,12 +74,12 @@ function renderHeroWordmark(rawTitle: string, isDefaultBrand: boolean) {
   const upper = rawTitle.trim().toUpperCase();
   if (isDefaultBrand || upper === 'MOKPRO') {
     return (
-      <span dir="ltr" className="inline-flex items-baseline justify-center font-extrabold tracking-[0.06em]">
+      <span dir="ltr" className="inline-flex items-baseline justify-center font-bold">
         <span className="text-[#F8F7FF]">MOK</span>
         <span
           className="bg-clip-text text-transparent"
           style={{
-            backgroundImage: 'linear-gradient(135deg, #963BFF 0%, #7138F5 45%, #BCA4FF 100%)',
+            backgroundImage: 'linear-gradient(135deg, #963BFF 0%, #7138F5 45%, #C4B0FF 100%)',
           }}
         >
           PRO
@@ -66,6 +91,7 @@ function renderHeroWordmark(rawTitle: string, isDefaultBrand: boolean) {
 }
 
 export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSectionsProps) {
+  const heroRef = useRef<HTMLElement>(null);
   const [openFaqId, setOpenFaqId] = useState<string | null>(
     state.faqs.find((f) => f.status === 'published')?.id || null
   );
@@ -98,10 +124,10 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
 
     const customBgStyle = section.bgColor ? { backgroundColor: section.bgColor } : undefined;
     const customTextStyle = section.textColor ? { color: section.textColor } : undefined;
-    const padY = section.paddingY || 80;
 
     if (section.type === 'hero') {
-      const heroBg = section.bgImage || OFFICIAL_MOKPRO_HERO_URL;
+      const heroBg = resolveHeritageImageUrl(section.bgImage) || OFFICIAL_MOKPRO_HERO_URL;
+      const isHeritageBg = isHeritageHeroImage(heroBg);
       const heroLogo = section.heroLogoUrl || section.foregroundImage || state.settings.logoUrl;
       const heroTitle = t(section.title, locale, state.settings.siteName || 'MOKPRO');
       const englishSub =
@@ -117,26 +143,15 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
 
       return (
         <section
+          ref={heroRef}
           key={section.id}
-          className="relative overflow-hidden flex flex-col justify-between min-h-[640px] lg:min-h-[700px]"
+          className="relative overflow-hidden flex flex-col justify-between min-h-[640px] lg:min-h-[700px] pt-12 lg:pt-16"
           style={{
-            backgroundColor: section.bgColor || '#05091B',
-            color: section.textColor || '#F8F7FF',
-            paddingTop: `${Math.max(48, Math.min(padY, 88))}px`,
-            paddingBottom: '0px',
+            backgroundColor: section.bgColor || 'var(--color-hero-bg)',
+            color: section.textColor || 'var(--color-hero-text)',
           }}
         >
-          {/* Ambient radial lighting inspired by Reference Image 1 */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 55% 60% at 15% 42%, rgba(113,56,245,0.34) 0%, rgba(5,9,27,0) 70%), radial-gradient(ellipse 50% 55% at 86% 32%, rgba(150,59,255,0.28) 0%, rgba(5,9,27,0) 72%), radial-gradient(ellipse 80% 35% at 50% 96%, rgba(113,56,245,0.32) 0%, rgba(5,9,27,0) 72%)',
-            }}
-          />
-
-          {/* Background artwork / video with soft vignette so text never collides */}
+          {/* Background artwork / video with natural heritage exposure (no purple blend haze) */}
           {section.bgVideoUrl ? (
             <video
               autoPlay
@@ -145,7 +160,7 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
               playsInline
               poster={heroBg || undefined}
               src={section.bgVideoUrl}
-              className="absolute inset-0 w-full h-full object-cover opacity-30"
+              className="absolute inset-0 w-full h-full object-cover opacity-75 mok-hero-heritage-bg"
               style={{ objectPosition: section.imagePosition || 'center' }}
             />
           ) : heroBg ? (
@@ -154,117 +169,127 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
               alt=""
               aria-hidden="true"
               referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover opacity-35 mix-blend-lighten"
-              style={{ objectPosition: section.imagePosition || 'center' }}
+              className="absolute inset-0 w-full h-full object-cover mok-hero-heritage-bg"
+              style={{
+                objectPosition: isHeritageBg
+                  ? 'center 18%'
+                  : section.imagePosition || 'center',
+              }}
             />
           ) : null}
 
-          {/* Multi-layer deep midnight vignette keeping center ultra-legible */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(5,9,27,0.74) 0%, rgba(5,9,27,0.58) 42%, rgba(5,9,27,0.78) 78%, #05091B 100%), radial-gradient(ellipse 68% 64% at 50% 44%, rgba(5,9,27,0.82) 0%, rgba(5,9,27,0.35) 68%, rgba(5,9,27,0.18) 100%)',
-            }}
-          />
+          {/* Ambient purple identity glow kept on the LEFT (treble clef) and bottom horizon */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 mok-hero-ambient" />
 
-          {/* Subtle responsive vector flowing musical staff lines */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 1440 420"
-            fill="none"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-x-0 top-12 w-full h-[360px] opacity-35"
+          {/* Localized center text-readability scrim leaving Taq Bostan on the right clear */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 mok-hero-scrim" />
+
+          {/* Subtle responsive vector flowing musical staff lines (decorative left side ONLY — gentle scroll parallax) */}
+          <HeroParallaxLayer
+            targetRef={heroRef}
+            offsetY={28}
+            className="pointer-events-none absolute inset-x-0 top-12 w-full h-[360px]"
           >
-            <defs>
-              <linearGradient id="mokproStaffLeft" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#963BFF" stopOpacity="0.85" />
-                <stop offset="45%" stopColor="#7138F5" stopOpacity="0.32" />
-                <stop offset="100%" stopColor="#BCA4FF" stopOpacity="0" />
-              </linearGradient>
-              <linearGradient id="mokproStaffRight" x1="1" y1="0" x2="0" y2="0">
-                <stop offset="0%" stopColor="#BCA4FF" stopOpacity="0.55" />
-                <stop offset="50%" stopColor="#7138F5" stopOpacity="0.18" />
-                <stop offset="100%" stopColor="#963BFF" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            {[0, 14, 28, 42, 56].map((offset) => (
-              <path
-                key={`sl-${offset}`}
-                d={`M-40 ${250 + offset} C 180 ${120 + offset}, 340 ${340 + offset}, 620 ${190 + offset}`}
-                stroke="url(#mokproStaffLeft)"
-                strokeWidth="1.2"
-              />
-            ))}
-            {[0, 15, 30, 45].map((offset) => (
-              <path
-                key={`sr-${offset}`}
-                d={`M1480 ${230 + offset} C 1220 ${110 + offset}, 1060 ${330 + offset}, 820 ${175 + offset}`}
-                stroke="url(#mokproStaffRight)"
-                strokeWidth="1"
-              />
-            ))}
-          </svg>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 1440 420"
+              fill="none"
+              preserveAspectRatio="none"
+              className="w-full h-full opacity-28"
+            >
+              <defs>
+                <linearGradient id="mokproStaffLeft" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#963BFF" stopOpacity="0.82" />
+                  <stop offset="45%" stopColor="#7138F5" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#BCA4FF" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              {[0, 14, 28, 42, 56].map((offset) => (
+                <path
+                  key={`sl-${offset}`}
+                  d={`M-40 ${250 + offset} C 160 ${120 + offset}, 310 ${340 + offset}, 540 ${190 + offset}`}
+                  stroke="url(#mokproStaffLeft)"
+                  strokeWidth="1.2"
+                />
+              ))}
+            </svg>
+          </HeroParallaxLayer>
 
-          {/* Main hero center lockup */}
-          <div className="relative z-10 mok-container flex-1 flex flex-col items-center justify-center text-center pt-4 pb-10 lg:pb-12">
+          {/* Main hero center lockup — coordinated sequential entrance */}
+          <StaggerGroup
+            immediate
+            delay={0.04}
+            className="relative z-10 mok-container flex-1 flex flex-col items-center justify-center text-center pt-4 pb-12 mok-hero-text-shadow"
+          >
             {/* Official preserved MOKPRO logo */}
-            <div
-              className="mb-5 p-2 rounded-[22px] border border-[#BCA4FF]/25 bg-[#05091B]/75 backdrop-blur-sm"
+            <motion.div
+              variants={heroLogoVariants}
+              className="mb-6 p-2 border bg-[#05091B]/75 backdrop-blur-sm"
               style={{
-                boxShadow:
-                  '0 0 0 1px rgba(113,56,245,0.22), 0 18px 48px rgba(113,56,245,0.28)',
+                borderRadius: 'var(--radius-card)',
+                borderColor: 'rgba(196,176,255,0.28)',
+                boxShadow: 'var(--shadow-md)',
               }}
             >
               <MokBrandMark
                 logoUrl={heroLogo}
                 size={88}
                 alt="MOKPRO official logo"
-                className="rounded-[14px]"
+                className="rounded-lg"
               />
-            </div>
+            </motion.div>
 
-            <h1
-              className="font-extrabold mok-headline leading-none mb-3"
-              style={{ fontSize: 'clamp(2.6rem, 6vw, 4.75rem)' }}
+            <motion.h1
+              variants={heroItemVariants}
+              className="font-bold mok-headline leading-none mb-3"
+              style={{ fontSize: 'clamp(2.5rem, 6vw, 4.5rem)' }}
             >
               {renderHeroWordmark(heroTitle, heroTitle.trim().toUpperCase() === 'MOKPRO')}
-            </h1>
+            </motion.h1>
 
             {englishSub && (
-              <p
+              <motion.p
+                variants={heroItemVariants}
                 dir="ltr"
-                className="text-xs sm:text-sm font-medium tracking-[0.26em] uppercase text-[#F8F7FF]/90 mb-6"
+                className="text-xs sm:text-sm font-medium uppercase text-[#F8F7FF] mb-6"
               >
                 {englishSub}
-              </p>
+              </motion.p>
             )}
 
             {/* Divider-flanked Persian brand slogan */}
             {sloganText && (
-              <div className="flex items-center justify-center gap-4 w-full max-w-2xl mb-5">
-                <span className="hidden sm:block h-px flex-1 bg-gradient-to-l from-[#BCA4FF]/65 to-transparent" />
+              <motion.div
+                variants={heroItemVariants}
+                className="flex items-center justify-center gap-4 w-full max-w-2xl mb-4"
+              >
+                <span className="hidden sm:block h-px flex-1 bg-gradient-to-l from-[#C4B0FF]/65 to-transparent" />
                 <p className="text-base sm:text-lg lg:text-xl font-medium text-[#F8F7FF] mok-headline">
                   {sloganText}
                 </p>
-                <span className="hidden sm:block h-px flex-1 bg-gradient-to-r from-[#BCA4FF]/65 to-transparent" />
-              </div>
+                <span className="hidden sm:block h-px flex-1 bg-gradient-to-r from-[#C4B0FF]/65 to-transparent" />
+              </motion.div>
             )}
 
             {t(section.subtitle, locale) && (
-              <p className="text-sm sm:text-base text-[#AAAAC4] max-w-2xl mok-body mb-7">
+              <motion.p
+                variants={heroItemVariants}
+                className="text-sm sm:text-base text-[#D2CFE8] mok-body mx-auto mb-8"
+              >
                 {t(section.subtitle, locale)}
-              </p>
+              </motion.p>
             )}
 
-            <div className="flex flex-wrap items-center justify-center gap-3.5">
-              <button
-                type="button"
+            <motion.div
+              variants={heroItemVariants}
+              className="flex flex-wrap items-center justify-center gap-4"
+            >
+              <SpringButton
+                data-motion-spring="true"
                 onClick={() => onNavigate(section.ctaUrl || '/download')}
-                className="mok-btn-accent h-12 px-7 text-sm font-semibold"
+                className="mok-btn-primary px-6 text-sm"
               >
-                <Download className="w-4 h-4" />
+                <Download className="w-4 h-4" strokeWidth={1.75} />
                 <span>
                   {t(
                     section.ctaLabel,
@@ -272,27 +297,29 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
                     locale === 'fa' ? 'دانلود اپلیکیشن' : 'Download App'
                   )}
                 </span>
-              </button>
+              </SpringButton>
               {t(section.secondaryCtaLabel, locale) && (
-                <button
-                  type="button"
+                <SpringButton
+                  data-motion-spring="true"
                   onClick={() => onNavigate(section.secondaryCtaUrl || '/events')}
-                  className="inline-flex items-center justify-center gap-2 h-12 px-6 text-sm font-medium border transition-colors hover:bg-[#7138F5]/20 cursor-pointer whitespace-nowrap shrink-0"
+                  className="mok-btn-secondary px-6 text-sm"
                   style={{
-                    borderColor: 'rgba(188,164,255,0.34)',
+                    borderColor: 'rgba(196,176,255,0.42)',
                     color: '#F8F7FF',
-                    backgroundColor: 'rgba(11,18,48,0.62)',
-                    borderRadius: 'var(--mok-btn-radius)',
+                    backgroundColor: 'rgba(11,18,48,0.72)',
                   }}
                 >
-                  <Calendar className="w-4 h-4 text-[#BCA4FF]" />
+                  <Calendar className="w-4 h-4 text-[#C4B0FF]" strokeWidth={1.75} />
                   <span>{t(section.secondaryCtaLabel, locale)}</span>
-                </button>
+                </SpringButton>
               )}
-            </div>
+            </motion.div>
 
             {latestApk && (
-              <div className="flex flex-wrap items-center justify-center gap-3 mt-6 text-xs text-[#AAAAC4] tabular-nums">
+              <motion.div
+                variants={heroItemVariants}
+                className="flex flex-wrap items-center justify-center gap-3 mt-6 text-xs text-[#D2CFE8] tabular-nums"
+              >
                 <span>
                   {locale === 'fa'
                     ? `نسخه ${latestApk.version}`
@@ -308,19 +335,22 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
                       ? 'آماده بارگذاری فایل'
                       : 'Pending APK upload'}
                 </span>
-              </div>
+              </motion.div>
             )}
-          </div>
+          </StaggerGroup>
 
-          {/* Bottom horizon: 5 Quick-Access Shortcuts + subtle audience violet horizon */}
+          {/* Bottom horizon: Quick-Access Shortcuts — staggered coordinated reveal */}
           {quickItems.length > 0 && (
-            <div className="relative z-10 border-t border-[#BCA4FF]/15 bg-[#05091B]/72 backdrop-blur-md">
+            <div className="relative z-10 border-t border-[#C4B0FF]/18 bg-[#05091B]/78 backdrop-blur-md">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-transparent via-[#7138F5]/65 to-transparent"
               />
-              <div className="mok-container py-5">
-                <div
+              <div className="mok-container py-4">
+                <StaggerGroup
+                  immediate
+                  tight
+                  delay={0.28}
                   className={`grid gap-2 sm:gap-0 ${
                     quickItems.length >= 5
                       ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'
@@ -334,8 +364,12 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
                     const label = t(item.label, locale);
                     const href = safeUrl(item.href || '/');
                     return (
-                      <a
+                      <motion.a
                         key={item.id}
+                        variants={subtleFadeUpVariants}
+                        whileHover={{ y: -2 }}
+                        whileTap={{ scale: 0.97 }}
+                        transition={MOK_SPRINGS.responsive}
                         href={href}
                         onClick={(e) => {
                           if ((item.href || '/').startsWith('/')) {
@@ -343,18 +377,21 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
                             onNavigate(item.href || '/');
                           }
                         }}
-                        className={`group flex flex-col items-center justify-center gap-2.5 min-h-[78px] px-4 py-3 text-center transition-colors rounded-lg hover:bg-[#7138F5]/14 ${
-                          idx > 0 ? 'lg:border-s lg:border-[#BCA4FF]/18' : ''
+                        className={`group flex flex-col items-center justify-center gap-2 min-h-[80px] px-4 py-3 text-center transition-colors rounded-lg hover:bg-[#7138F5]/16 ${
+                          idx > 0 ? 'lg:border-s lg:border-[#C4B0FF]/20' : ''
                         }`}
                       >
-                        <Icon className="w-6 h-6 text-[#BCA4FF] transition-transform duration-200 group-hover:scale-110 group-hover:text-[#F8F7FF]" />
-                        <span className="text-xs sm:text-sm font-medium text-[#F8F7FF]/92 group-hover:text-[#FFFFFF] leading-snug">
+                        <Icon
+                          strokeWidth={1.75}
+                          className="w-6 h-6 text-[#C4B0FF] transition-colors duration-200 group-hover:text-[#F8F7FF]"
+                        />
+                        <span className="text-xs sm:text-sm font-medium text-[#F8F7FF] leading-snug">
                           {label}
                         </span>
-                      </a>
+                      </motion.a>
                     );
                   })}
-                </div>
+                </StaggerGroup>
               </div>
             </div>
           )}
@@ -367,25 +404,27 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
       return (
         <section
           key={section.id}
-          style={{
-            ...customBgStyle,
-            ...customTextStyle,
-            paddingTop: `${padY}px`,
-            paddingBottom: `${padY}px`,
-          }}
+          className="mok-section"
+          style={{ ...customBgStyle, ...customTextStyle }}
         >
           <div className="mok-container">
-            <div className={`flex flex-col gap-3 max-w-2xl mb-12 ${alignClass}`}>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mok-headline">
+            <motion.div
+              variants={fadeUpVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_ONCE}
+              className={`flex flex-col gap-3 max-w-2xl mb-12 ${alignClass}`}
+            >
+              <h2 className="mok-h2 mok-headline">
                 {t(section.title, locale)}
               </h2>
-              <p className="text-base opacity-75 mok-body">{t(section.subtitle, locale)}</p>
-            </div>
-            <div
-              className={`grid gap-6 ${
+              <p className="text-base mok-muted mok-body">{t(section.subtitle, locale)}</p>
+            </motion.div>
+            <StaggerGroup
+              className={`grid gap-4 lg:gap-6 ${
                 section.layout === 'bento'
                   ? 'grid-cols-1 md:grid-cols-12'
-                  : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4'
+                  : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
               }`}
             >
               {items.map((item, idx) => {
@@ -404,75 +443,74 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
                 const cardBody = (
                   <>
                     {item.imageUrl && (
-                      <div className="mb-4 -mx-6 -mt-6 sm:-mx-7 sm:-mt-7 aspect-[16/9] overflow-hidden rounded-t-[calc(var(--mok-radius-lg)-1px)]">
+                      <div className="mb-4 -mx-6 -mt-6 aspect-[16/9] overflow-hidden rounded-t-[11px]">
                         <SafeImage
                           src={item.imageUrl}
                           alt={t(item.title, locale)}
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                         />
                       </div>
                     )}
-                    <div className="space-y-2.5 flex-1">
+                    <div className="space-y-2 flex-1">
                       {t(item.meta, locale) && (
-                        <p
-                          className="text-xs font-semibold tabular-nums"
-                          style={{ color: 'var(--mok-accent)' }}
-                        >
-                          {t(item.meta, locale)}
-                        </p>
+                        <TiltLayer>
+                          <p
+                            className="text-xs font-medium tabular-nums"
+                            style={{ color: 'var(--color-accent)' }}
+                          >
+                            {t(item.meta, locale)}
+                          </p>
+                        </TiltLayer>
                       )}
-                      <h3 className="text-lg sm:text-xl font-semibold tracking-tight mok-headline">
+                      <h3 className="text-xl font-bold mok-headline">
                         {t(item.title, locale)}
                       </h3>
-                      <p className="text-sm mok-body opacity-80">{t(item.description, locale)}</p>
+                      <p className="text-sm mok-body mok-muted">{t(item.description, locale)}</p>
                     </div>
                     {item.href && (
                       <div
-                        className="pt-4 mt-2 flex items-center gap-1.5 text-xs font-semibold border-t"
+                        className="pt-4 mt-2 flex items-center gap-2 text-sm font-medium border-t"
                         style={{
-                          borderColor: 'var(--mok-border)',
-                          color: 'var(--mok-accent)',
+                          borderColor: 'var(--color-border)',
+                          color: 'var(--color-accent)',
                         }}
                       >
                         <span>{locale === 'fa' ? 'مشاهده جزئیات' : 'Explore'}</span>
-                        <ArrowIcon className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                        <ArrowIcon className="w-4 h-4 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} />
                       </div>
                     )}
                   </>
                 );
 
-                if (item.href) {
-                  return (
-                    <a
-                      key={item.id}
-                      href={safeUrl(item.href)}
-                      onClick={(e) => {
-                        if (item.href!.startsWith('/')) {
-                          e.preventDefault();
-                          onNavigate(item.href!);
-                        }
-                      }}
-                      className={`mok-card-interactive group p-6 sm:p-7 flex flex-col justify-between gap-2 text-start ${
-                        section.layout === 'bento' ? bentoSpan : ''
-                      }`}
-                    >
-                      {cardBody}
-                    </a>
-                  );
-                }
-
                 return (
-                  <div
+                  <StaggerItem
                     key={item.id}
-                    className={`mok-card-interactive group p-6 sm:p-7 flex flex-col justify-between gap-2 ${
-                      section.layout === 'bento' ? bentoSpan : ''
-                    }`}
+                    className={section.layout === 'bento' ? bentoSpan : ''}
                   >
-                    {cardBody}
-                  </div>
+                    <TiltCard className="h-full" maxRotateX={4.5} maxRotateY={4.5}>
+                      {item.href ? (
+                        <a
+                          href={safeUrl(item.href)}
+                          onClick={(e) => {
+                            if (item.href!.startsWith('/')) {
+                              e.preventDefault();
+                              onNavigate(item.href!);
+                            }
+                          }}
+                          className="mok-card-interactive group p-6 h-full flex flex-col justify-between gap-2 text-start"
+                        >
+                          {cardBody}
+                        </a>
+                      ) : (
+                        <div className="mok-card-interactive group p-6 h-full flex flex-col justify-between gap-2">
+                          {cardBody}
+                        </div>
+                      )}
+                    </TiltCard>
+                  </StaggerItem>
                 );
               })}
-            </div>
+            </StaggerGroup>
           </div>
         </section>
       );
@@ -482,53 +520,53 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
       return (
         <section
           key={section.id}
-          className="border-y"
+          className="mok-section border-y"
           style={{
-            backgroundColor: section.bgColor || 'var(--mok-surface)',
-            color: section.textColor || 'var(--mok-text)',
-            borderColor: 'var(--mok-border)',
-            paddingTop: `${padY}px`,
-            paddingBottom: `${padY}px`,
+            backgroundColor: section.bgColor || 'var(--color-surface)',
+            color: section.textColor || 'var(--color-text)',
+            borderColor: 'var(--color-border)',
           }}
         >
-          <div className="mok-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
-            <div
-              className="lg:col-span-6 overflow-hidden border"
-              style={{
-                borderRadius: 'var(--mok-radius-lg)',
-                borderColor: 'var(--mok-border)',
-                boxShadow: 'var(--mok-shadow-md)',
-              }}
-            >
-              <SafeImage
-                src={section.foregroundImage || section.bgImage}
-                alt={t(section.title, locale)}
-                objectPosition={section.imagePosition}
-                className="w-full h-72 lg:h-full min-h-[340px] object-cover"
-              />
-            </div>
-            <div className="lg:col-span-6 flex flex-col justify-center space-y-5">
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mok-headline">
+          <StaggerGroup className="mok-container grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+            <StaggerItem className="lg:col-span-6">
+              <div
+                className="h-full overflow-hidden border"
+                style={{
+                  borderRadius: 'var(--radius-card)',
+                  borderColor: 'var(--color-border)',
+                  boxShadow: 'var(--shadow-md)',
+                }}
+              >
+                <SafeImage
+                  src={section.foregroundImage || section.bgImage}
+                  alt={t(section.title, locale)}
+                  objectPosition={section.imagePosition}
+                  className="w-full h-72 lg:h-full min-h-[340px] object-cover"
+                />
+              </div>
+            </StaggerItem>
+            <StaggerItem className="lg:col-span-6 flex flex-col justify-center space-y-4">
+              <h2 className="mok-h2 mok-headline">
                 {t(section.title, locale)}
               </h2>
-              <p className="text-base mok-body opacity-85">{t(section.subtitle, locale)}</p>
+              <p className="text-base mok-body text-[var(--color-text)]">{t(section.subtitle, locale)}</p>
               {t(section.body, locale) && (
-                <p className="text-sm mok-body opacity-75">{t(section.body, locale)}</p>
+                <p className="text-sm mok-body mok-muted">{t(section.body, locale)}</p>
               )}
               {t(section.ctaLabel, locale) && (
                 <div className="pt-2">
-                  <button
-                    type="button"
+                  <SpringButton
+                    data-motion-spring="true"
                     onClick={() => onNavigate(section.ctaUrl || '/download')}
-                    className="mok-btn-accent h-11 px-6 text-sm"
+                    className="mok-btn-primary px-6 text-sm"
                   >
                     <span>{t(section.ctaLabel, locale)}</span>
-                    <ArrowIcon className="w-4 h-4" />
-                  </button>
+                    <ArrowIcon className="w-4 h-4" strokeWidth={1.75} />
+                  </SpringButton>
                 </div>
               )}
-            </div>
-          </div>
+            </StaggerItem>
+          </StaggerGroup>
         </section>
       );
     }
@@ -537,77 +575,90 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
       return (
         <section
           key={section.id}
-          style={{
-            ...customBgStyle,
-            ...customTextStyle,
-            paddingTop: `${padY}px`,
-            paddingBottom: `${padY}px`,
-          }}
+          className="mok-section"
+          style={{ ...customBgStyle, ...customTextStyle }}
         >
           <div className="mok-container">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <motion.div
+              variants={fadeUpVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_ONCE}
+              className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12"
+            >
               <div className="space-y-2 max-w-xl">
-                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mok-headline">
+                <h2 className="mok-h2 mok-headline">
                   {t(section.title, locale)}
                 </h2>
-                <p className="text-sm sm:text-base opacity-75 mok-body">
+                <p className="text-base mok-muted mok-body">
                   {t(section.subtitle, locale)}
                 </p>
               </div>
               {t(section.ctaLabel, locale) && (
-                <button
-                  type="button"
+                <SpringButton
+                  data-motion-spring="true"
                   onClick={() => onNavigate(section.ctaUrl || '/videos')}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold cursor-pointer whitespace-nowrap shrink-0 hover:opacity-80 transition-opacity rounded-xs"
-                  style={{ color: 'var(--mok-accent)' }}
+                  className="mok-btn-ghost px-3 text-sm font-medium"
+                  style={{ color: 'var(--color-accent)' }}
                 >
                   <span>{t(section.ctaLabel, locale)}</span>
-                  <ArrowIcon className="w-4 h-4" />
-                </button>
+                  <ArrowIcon className="w-4 h-4" strokeWidth={1.75} />
+                </SpringButton>
               )}
-            </div>
+            </motion.div>
 
             {publishedVideos.length === 0 ? (
-              <div className="mok-card p-10 text-center text-sm opacity-70">
+              <div className="mok-card p-8 text-center text-sm mok-muted">
                 {locale === 'fa' ? 'هنوز ویدیویی منتشر نشده است.' : 'No videos published yet.'}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
                 {publishedVideos.map((video) => (
-                  <button
-                    key={video.id}
-                    type="button"
-                    onClick={() => onPlayVideo(video)}
-                    className="mok-card-interactive overflow-hidden text-start group cursor-pointer flex flex-col"
-                  >
-                    <div className="relative aspect-video overflow-hidden bg-[#05091B]">
-                      <SafeImage
-                        src={video.thumbnailUrl}
-                        alt={t(video.title, locale)}
-                        className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#05091B]/80 via-[#05091B]/20 to-transparent flex items-center justify-center">
-                        <span className="w-12 h-12 rounded-full bg-[#7138F5] text-white flex items-center justify-center shadow-lg transition-transform duration-200 ease-out group-hover:scale-110 group-hover:bg-[#963BFF]">
-                          <Play className="w-5 h-5 fill-current ms-0.5" />
-                        </span>
-                      </div>
-                    </div>
-                    <div className="p-5 sm:p-6 space-y-2 flex-1 flex flex-col">
-                      <div className="text-xs opacity-65 flex items-center gap-2 tabular-nums">
-                        <span>{t(video.category, locale)}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{video.duration}</span>
-                      </div>
-                      <h3 className="text-base font-semibold leading-snug">
-                        {t(video.title, locale)}
-                      </h3>
-                      <p className="text-sm opacity-75 line-clamp-2 mok-body">
-                        {t(video.description, locale)}
-                      </p>
-                    </div>
-                  </button>
+                  <StaggerItem key={video.id}>
+                    <TiltCard className="h-full" maxRotateX={5} maxRotateY={5}>
+                      <button
+                        type="button"
+                        onClick={() => onPlayVideo(video)}
+                        className="mok-card-interactive w-full h-full overflow-hidden text-start group cursor-pointer flex flex-col"
+                      >
+                        <div
+                          className="relative aspect-video overflow-hidden"
+                          style={{ backgroundColor: 'var(--color-media-base)' }}
+                        >
+                          <SafeImage
+                            src={video.thumbnailUrl}
+                            alt={t(video.title, locale)}
+                            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#05091B]/52 via-transparent to-transparent flex items-center justify-center">
+                            <TiltLayer>
+                              <span
+                                className="w-12 h-12 rounded-full text-white flex items-center justify-center transition-transform duration-200 ease-out group-hover:scale-108"
+                                style={{ backgroundColor: 'var(--color-primary)', boxShadow: 'var(--shadow-md)' }}
+                              >
+                                <Play className="w-5 h-5 fill-current ms-0.5" strokeWidth={1.75} />
+                              </span>
+                            </TiltLayer>
+                          </div>
+                        </div>
+                        <div className="p-6 space-y-2 flex-1 flex flex-col">
+                          <div className="text-xs mok-muted flex items-center gap-2 tabular-nums">
+                            <span>{t(video.category, locale)}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{video.duration}</span>
+                          </div>
+                          <h3 className="text-base font-bold leading-snug">
+                            {t(video.title, locale)}
+                          </h3>
+                          <p className="text-sm mok-muted line-clamp-2 mok-body">
+                            {t(video.description, locale)}
+                          </p>
+                        </div>
+                      </button>
+                    </TiltCard>
+                  </StaggerItem>
                 ))}
-              </div>
+              </StaggerGroup>
             )}
           </div>
         </section>
@@ -618,81 +669,91 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
       return (
         <section
           key={section.id}
-          className="border-t"
+          className="mok-section border-t"
           style={{
-            backgroundColor: section.bgColor || 'var(--mok-surface)',
-            color: section.textColor || 'var(--mok-text)',
-            borderColor: 'var(--mok-border)',
-            paddingTop: `${padY}px`,
-            paddingBottom: `${padY}px`,
+            backgroundColor: section.bgColor || 'var(--color-surface)',
+            color: section.textColor || 'var(--color-text)',
+            borderColor: 'var(--color-border)',
           }}
         >
           <div className="mok-container">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <motion.div
+              variants={fadeUpVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_ONCE}
+              className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12"
+            >
               <div className="space-y-2 max-w-xl">
-                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mok-headline">
+                <h2 className="mok-h2 mok-headline">
                   {t(section.title, locale)}
                 </h2>
-                <p className="text-sm sm:text-base opacity-75 mok-body">
+                <p className="text-base mok-muted mok-body">
                   {t(section.subtitle, locale)}
                 </p>
               </div>
               {t(section.ctaLabel, locale) && (
-                <button
-                  type="button"
+                <SpringButton
+                  data-motion-spring="true"
                   onClick={() => onNavigate(section.ctaUrl || '/news')}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold cursor-pointer whitespace-nowrap shrink-0 hover:opacity-80 transition-opacity rounded-xs"
-                  style={{ color: 'var(--mok-accent)' }}
+                  className="mok-btn-ghost px-3 text-sm font-medium"
+                  style={{ color: 'var(--color-accent)' }}
                 >
                   <span>{t(section.ctaLabel, locale)}</span>
-                  <ArrowIcon className="w-4 h-4" />
-                </button>
+                  <ArrowIcon className="w-4 h-4" strokeWidth={1.75} />
+                </SpringButton>
               )}
-            </div>
+            </motion.div>
 
             {publishedNews.length === 0 ? (
-              <div className="mok-card p-10 text-center text-sm opacity-70">
+              <div className="mok-card p-8 text-center text-sm mok-muted">
                 {locale === 'fa' ? 'هنوز خبری منتشر نشده است.' : 'No announcements published yet.'}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
                 {publishedNews.map((article) => (
-                  <article
-                    key={article.id}
-                    role="link"
-                    tabIndex={0}
-                    onClick={() => onNavigate(`/news/${article.slug}`)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        onNavigate(`/news/${article.slug}`);
-                      }
-                    }}
-                    className="mok-card-interactive overflow-hidden cursor-pointer flex flex-col group"
-                  >
-                    <div className="aspect-[4/3] overflow-hidden bg-[#05091B]">
-                      <SafeImage
-                        src={article.featuredImage}
-                        alt={t(article.title, locale)}
-                        className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
-                      />
-                    </div>
-                    <div className="p-5 sm:p-6 space-y-2.5 flex-1 flex flex-col">
-                      <div className="text-xs opacity-65 flex items-center gap-2 tabular-nums">
-                        <span>{t(article.category, locale)}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{article.publishedAt}</span>
-                      </div>
-                      <h3 className="text-lg font-semibold leading-snug">
-                        {t(article.title, locale)}
-                      </h3>
-                      <p className="text-sm opacity-75 mok-body line-clamp-2">
-                        {t(article.excerpt, locale)}
-                      </p>
-                    </div>
-                  </article>
+                  <StaggerItem key={article.id}>
+                    <TiltCard className="h-full" maxRotateX={4.5} maxRotateY={4.5}>
+                      <article
+                        role="link"
+                        tabIndex={0}
+                        onClick={() => onNavigate(`/news/${article.slug}`)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            onNavigate(`/news/${article.slug}`);
+                          }
+                        }}
+                        className="mok-card-interactive h-full overflow-hidden cursor-pointer flex flex-col group"
+                      >
+                        <div
+                          className="aspect-[4/3] overflow-hidden"
+                          style={{ backgroundColor: 'var(--color-media-base)' }}
+                        >
+                          <SafeImage
+                            src={article.featuredImage}
+                            alt={t(article.title, locale)}
+                            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                          />
+                        </div>
+                        <div className="p-6 space-y-2 flex-1 flex flex-col">
+                          <div className="text-xs mok-muted flex items-center gap-2 tabular-nums">
+                            <span>{t(article.category, locale)}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{article.publishedAt}</span>
+                          </div>
+                          <h3 className="text-lg font-bold leading-snug">
+                            {t(article.title, locale)}
+                          </h3>
+                          <p className="text-sm mok-muted mok-body line-clamp-2">
+                            {t(article.excerpt, locale)}
+                          </p>
+                        </div>
+                      </article>
+                    </TiltCard>
+                  </StaggerItem>
                 ))}
-              </div>
+              </StaggerGroup>
             )}
           </div>
         </section>
@@ -703,64 +764,75 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
       return (
         <section
           key={section.id}
-          style={{
-            ...customBgStyle,
-            ...customTextStyle,
-            paddingTop: `${padY}px`,
-            paddingBottom: `${padY}px`,
-          }}
+          className="mok-section"
+          style={{ ...customBgStyle, ...customTextStyle }}
         >
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center space-y-2 mb-10">
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mok-headline">
+          <div className="max-w-3xl mx-auto px-4 md:px-6">
+            <motion.div
+              variants={fadeUpVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_ONCE}
+              className="text-center space-y-2 mb-12"
+            >
+              <h2 className="mok-h2 mok-headline">
                 {t(section.title, locale)}
               </h2>
-              <p className="text-sm sm:text-base opacity-75 mok-body">
+              <p className="text-base mok-muted mok-body mx-auto">
                 {t(section.subtitle, locale)}
               </p>
-            </div>
-            <div className="divide-y border-y" style={{ borderColor: 'var(--mok-border)' }}>
+            </motion.div>
+            <StaggerGroup
+              tight
+              className="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]"
+            >
               {publishedFaqs.map((faq) => {
                 const isOpen = openFaqId === faq.id;
                 const panelId = `home-faq-panel-${faq.id}`;
                 return (
-                  <div key={faq.id}>
+                  <StaggerItem key={faq.id} subtle>
                     <button
                       type="button"
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
-                      className="w-full py-5 px-1 flex items-center justify-between gap-4 text-start cursor-pointer transition-colors hover:opacity-90 rounded-xs"
+                      className="w-full min-h-11 py-4 px-1 flex items-center justify-between gap-4 text-start cursor-pointer transition-colors hover:text-[var(--color-accent)] rounded"
                     >
                       <span className="font-medium text-base leading-snug">
                         {t(faq.question, locale)}
                       </span>
-                      <ChevronDown
-                        className={`w-4 h-4 shrink-0 text-[#BCA4FF] transition-transform duration-200 ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
-                      />
+                      <motion.span
+                        animate={{ rotate: isOpen ? 180 : 0 }}
+                        transition={MOK_SPRINGS.responsive}
+                        className="shrink-0 inline-flex"
+                      >
+                        <ChevronDown
+                          strokeWidth={1.75}
+                          style={{ color: 'var(--color-accent)' }}
+                          className="w-4 h-4"
+                        />
+                      </motion.span>
                     </button>
-                    {isOpen && (
-                      <div id={panelId} className="pb-5 px-1 text-sm mok-body opacity-80">
+                    <AnimatedCollapse open={isOpen}>
+                      <div id={panelId} className="pb-4 px-1 text-sm mok-body mok-muted">
                         {t(faq.answer, locale)}
                       </div>
-                    )}
-                  </div>
+                    </AnimatedCollapse>
+                  </StaggerItem>
                 );
               })}
-            </div>
+            </StaggerGroup>
             {t(section.ctaLabel, locale) && (
               <div className="mt-8 text-center">
-                <button
-                  type="button"
+                <SpringButton
+                  data-motion-spring="true"
                   onClick={() => onNavigate(section.ctaUrl || '/faq')}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold cursor-pointer hover:opacity-80 transition-opacity rounded-xs"
-                  style={{ color: 'var(--mok-accent)' }}
+                  className="mok-btn-ghost px-4 text-sm font-medium"
+                  style={{ color: 'var(--color-accent)' }}
                 >
                   <span>{t(section.ctaLabel, locale)}</span>
-                  <ArrowIcon className="w-4 h-4" />
-                </button>
+                  <ArrowIcon className="w-4 h-4" strokeWidth={1.75} />
+                </SpringButton>
               </div>
             )}
           </div>
@@ -772,31 +844,35 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
       return (
         <section
           key={section.id}
-          className="relative overflow-hidden border-t"
+          className="mok-section relative overflow-hidden border-t"
           style={{
-            borderColor: 'var(--mok-border)',
+            borderColor: 'var(--color-border)',
             background:
               section.bgColor ||
-              'radial-gradient(ellipse 70% 80% at 50% 0%, rgba(113,56,245,0.32) 0%, #0B1230 60%, #05091B 100%)',
+              'radial-gradient(ellipse 70% 80% at 50% 0%, rgba(113,56,245,0.28) 0%, #0B1230 62%, #05091B 100%)',
             color: section.textColor || '#F8F7FF',
-            paddingTop: `${padY}px`,
-            paddingBottom: `${padY}px`,
           }}
         >
-          <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mok-headline">
+          <motion.div
+            variants={fadeUpVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_ONCE}
+            className="relative z-10 mok-container max-w-4xl text-center space-y-6"
+          >
+            <h2 className="mok-h2 mok-headline">
               {t(section.title, locale)}
             </h2>
-            <p className="text-base opacity-85 max-w-2xl mx-auto mok-body">
+            <p className="text-base text-[#D2CFE8] mx-auto mok-body">
               {t(section.subtitle, locale)}
             </p>
             <div className="pt-2">
-              <button
-                type="button"
+              <SpringButton
+                data-motion-spring="true"
                 onClick={() => onNavigate(section.ctaUrl || '/download')}
-                className="mok-btn-accent h-12 px-8 text-sm"
+                className="mok-btn-primary px-8 text-sm"
               >
-                <Download className="w-4 h-4" />
+                <Download className="w-4 h-4" strokeWidth={1.75} />
                 <span>
                   {t(
                     section.ctaLabel,
@@ -804,9 +880,9 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
                     locale === 'fa' ? 'دانلود نسخه رسمی' : 'Download Official APK'
                   )}
                 </span>
-              </button>
+              </SpringButton>
             </div>
-          </div>
+          </motion.div>
         </section>
       );
     }
@@ -815,30 +891,26 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
     return (
       <section
         key={section.id}
-        style={{
-          ...customBgStyle,
-          ...customTextStyle,
-          paddingTop: `${padY}px`,
-          paddingBottom: `${padY}px`,
-        }}
+        className="mok-section"
+        style={{ ...customBgStyle, ...customTextStyle }}
       >
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mok-container">
           <div className={`flex flex-col gap-4 ${alignClass}`}>
-            <h2 className="text-3xl font-bold tracking-tight mok-headline">
+            <h2 className="mok-h2 mok-headline">
               {t(section.title, locale)}
             </h2>
-            <p className="text-base opacity-80 leading-8 max-w-3xl">
+            <p className="text-base mok-body text-[var(--color-text)]">
               {t(section.subtitle, locale)}
             </p>
             {t(section.body, locale) && (
-              <p className="text-sm opacity-75 leading-7 max-w-3xl">{t(section.body, locale)}</p>
+              <p className="text-sm mok-body mok-muted">{t(section.body, locale)}</p>
             )}
             {section.foregroundImage && (
               <div
                 className="w-full mt-4 overflow-hidden border"
                 style={{
-                  borderRadius: 'var(--mok-radius-lg)',
-                  borderColor: 'var(--mok-border)',
+                  borderRadius: 'var(--radius-card)',
+                  borderColor: 'var(--color-border)',
                 }}
               >
                 <SafeImage
@@ -851,7 +923,8 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
             )}
             {t(section.ctaLabel, locale) && (
               <div className="pt-2">
-                <a
+                <SpringLink
+                  data-motion-spring="true"
                   href={safeUrl(section.ctaUrl || '/contact')}
                   onClick={(e) => {
                     if ((section.ctaUrl || '/contact').startsWith('/')) {
@@ -859,11 +932,11 @@ export function HomeSections({ state, locale, onNavigate, onPlayVideo }: HomeSec
                       onNavigate(section.ctaUrl || '/contact');
                     }
                   }}
-                  className="mok-btn-primary inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold"
+                  className="mok-btn-primary px-6 text-sm"
                 >
                   <span>{t(section.ctaLabel, locale)}</span>
-                  <ArrowIcon className="w-4 h-4" />
-                </a>
+                  <ArrowIcon className="w-4 h-4" strokeWidth={1.75} />
+                </SpringLink>
               </div>
             )}
           </div>

@@ -85,7 +85,7 @@ export function getAuthStatus() {
   return {
     setupRequired: !envPasscodeSet && !hasUsers,
     envPasscodeActive: envPasscodeSet,
-    defaultEmailHint: envPasscodeSet ? (process.env.ADMIN_EMAIL || 'admin@mokplus.ir') : '',
+    defaultEmailHint: envPasscodeSet ? (process.env.ADMIN_EMAIL || 'admin@mokpro.ir') : '',
   };
 }
 

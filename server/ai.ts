@@ -28,7 +28,7 @@ export type AiTaskType =
 
 const TASK_INSTRUCTIONS: Record<AiTaskType, string> = {
   generate_copy:
-    'Generate polished, calm, trustworthy copy for MOK (Music Of Knowledge, mokplus.ir), a Persian/English music education and Android APK platform. Provide Persian (FA) and English (EN) versions clearly labeled. Avoid hype or clichés.',
+    'Generate polished, calm, trustworthy copy for MOK (Music Of Knowledge, mokpro.ir), a Persian/English music education and Android APK platform. Provide Persian (FA) and English (EN) versions clearly labeled. Avoid hype or clichés.',
   rewrite:
     'Rewrite and polish the supplied text to read clearly, naturally, and professionally while keeping its exact factual meaning.',
   headlines:

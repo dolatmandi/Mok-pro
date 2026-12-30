@@ -594,7 +594,7 @@ app.get('/sitemap.xml', (_req, res) => {
     res.status(404).end();
     return;
   }
-  const base = (db.published.seo.canonicalUrl || 'https://mokplus.ir').replace(/\/$/, '');
+  const base = (db.published.seo.canonicalUrl || 'https://mokpro.ir').replace(/\/$/, '');
   const staticPaths = ['', '/download', '/about', '/videos', '/faq', '/news', '/contact', '/terms', '/privacy'];
   const staticSet = new Set(staticPaths);
   const customPagePaths = (db.published.pages || [])
@@ -680,7 +680,7 @@ app.post('/api/auth/login', authLimiter, (req, res) => {
   // Env ADMIN_PASSCODE override check
   if (verifyEnvPasscode(parsed.data.password)) {
     clearFailedLogin(ip);
-    const email = (parsed.data.email || process.env.ADMIN_EMAIL || 'admin@mokplus.ir').toLowerCase();
+    const email = (parsed.data.email || process.env.ADMIN_EMAIL || 'admin@mokpro.ir').toLowerCase();
     addAuditLog(email, 'LOGIN', 'auth', 'Signed in via environment passcode');
     saveDb();
     const token = signSessionToken({

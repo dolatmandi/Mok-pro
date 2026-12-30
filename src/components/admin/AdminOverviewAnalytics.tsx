@@ -21,6 +21,13 @@ import {
 } from 'lucide-react';
 import type { AdminDashboardPayload, Locale } from '../../types/cms';
 import { formatBytes, formatNumber } from '../../lib/utils';
+import {
+  SpringButton,
+  StaggerGroup,
+  StaggerItem,
+  TiltCard,
+  TiltLayer,
+} from '../motion/MokMotion';
 
 export function AdminOverview({
   payload,
@@ -95,34 +102,39 @@ export function AdminOverview({
               : 'Live summary of MOKPRO website traffic, active Android release, and editorial updates.'}
           </p>
         </div>
-        <button
-          type="button"
+        <SpringButton
+          data-motion-spring="true"
           onClick={() => onNavigateTab('builder')}
           className="h-9 px-4 rounded-lg text-xs font-semibold bg-[#7138F5] text-white hover:bg-[#963BFF] transition-colors cursor-pointer whitespace-nowrap"
         >
           {locale === 'fa' ? 'ویرایش بصری صفحه اصلی' : 'Open Visual Builder'}
-        </button>
+        </SpringButton>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <StaggerGroup immediate tight className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {stats.map((s) => {
           const Icon = s.icon;
           return (
-            <button
-              key={s.label}
-              type="button"
-              onClick={() => onNavigateTab(s.tab)}
-              className="mok-admin-card p-5 text-start hover:border-[#7138F5] hover:-translate-y-0.5 transition-all cursor-pointer"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-slate-500 dark:text-[#AAAAC4]">{s.label}</span>
-                <Icon className="w-4 h-4 text-[#7138F5] dark:text-[#BCA4FF] shrink-0" />
-              </div>
-              <p className="text-2xl font-bold mt-2.5 font-mono-tabular">{s.value}</p>
-            </button>
+            <StaggerItem key={s.label} subtle>
+              <TiltCard className="h-full" maxRotateX={4.5} maxRotateY={4.5}>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab(s.tab)}
+                  className="mok-admin-card w-full h-full p-5 text-start hover:border-[#7138F5] transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-slate-500 dark:text-[#AAAAC4]">{s.label}</span>
+                    <TiltLayer>
+                      <Icon className="w-4 h-4 text-[#7138F5] dark:text-[#BCA4FF] shrink-0" />
+                    </TiltLayer>
+                  </div>
+                  <p className="text-2xl font-bold mt-2.5 font-mono-tabular">{s.value}</p>
+                </button>
+              </TiltCard>
+            </StaggerItem>
           );
         })}
-      </div>
+      </StaggerGroup>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="mok-admin-card lg:col-span-7 p-5 space-y-4">
@@ -161,9 +173,9 @@ export function AdminOverview({
               {locale === 'fa' ? 'هنوز فعالیتی ثبت نشده است.' : 'No activity recorded yet.'}
             </p>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            <StaggerGroup immediate tight className="divide-y divide-slate-100 dark:divide-slate-800">
               {auditLogs.slice(0, 6).map((log) => (
-                <div key={log.id} className="py-2.5 flex items-start justify-between gap-3">
+                <StaggerItem key={log.id} subtle className="py-2.5 flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-xs font-medium truncate">{log.details}</p>
                     <p className="text-[11px] text-slate-500 truncate">{log.actorEmail} · {log.action}</p>
@@ -171,9 +183,9 @@ export function AdminOverview({
                   <span className="text-[11px] text-slate-400 font-mono-tabular shrink-0">
                     {log.createdAt.slice(5, 16).replace('T', ' ')}
                   </span>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGroup>
           )}
         </div>
       </div>
@@ -347,59 +359,61 @@ export function AdminAnalytics({
         </p>
       </div>
 
-      <div className="mok-admin-card p-5 space-y-4">
-        <h3 className="text-sm font-semibold">
-          {locale === 'fa' ? 'روند روزانه بازدید و دانلود' : 'Daily Visits & Downloads'}
-        </h3>
-        <div className="h-72 w-full" dir="ltr">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={analytics.daily}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.2)" />
-              <XAxis dataKey="date" tick={{ fontSize: 11 }} tickFormatter={(v) => String(v).slice(5)} />
-              <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
-              <Tooltip />
-              <Bar dataKey="visits" fill="#BCA4FF" radius={[4, 4, 0, 0]} name="Visits" />
-              <Bar dataKey="downloads" fill="#7138F5" radius={[4, 4, 0, 0]} name="Downloads" />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="mok-admin-card p-5 space-y-3">
+      <StaggerGroup immediate tight className="space-y-6">
+        <StaggerItem subtle className="mok-admin-card p-5 space-y-4">
           <h3 className="text-sm font-semibold">
-            {locale === 'fa' ? 'بازدید به تفکیک صفحه' : 'Views by Page'}
+            {locale === 'fa' ? 'روند روزانه بازدید و دانلود' : 'Daily Visits & Downloads'}
           </h3>
-          {pageEntries.length === 0 ? (
-            <p className="text-xs text-slate-500 py-6 text-center">
-              {locale === 'fa' ? 'هنوز بازدیدی ثبت نشده است.' : 'No page views recorded yet.'}
-            </p>
-          ) : (
+          <div className="h-72 w-full" dir="ltr">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={analytics.daily}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.2)" />
+                <XAxis dataKey="date" tick={{ fontSize: 11 }} tickFormatter={(v) => String(v).slice(5)} />
+                <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
+                <Tooltip />
+                <Bar dataKey="visits" fill="#BCA4FF" radius={[4, 4, 0, 0]} name="Visits" />
+                <Bar dataKey="downloads" fill="#7138F5" radius={[4, 4, 0, 0]} name="Downloads" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </StaggerItem>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <StaggerItem subtle className="mok-admin-card p-5 space-y-3">
+            <h3 className="text-sm font-semibold">
+              {locale === 'fa' ? 'بازدید به تفکیک صفحه' : 'Views by Page'}
+            </h3>
+            {pageEntries.length === 0 ? (
+              <p className="text-xs text-slate-500 py-6 text-center">
+                {locale === 'fa' ? 'هنوز بازدیدی ثبت نشده است.' : 'No page views recorded yet.'}
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                {pageEntries.map(([path, count]) => (
+                  <div key={path} className="py-2.5 flex items-center justify-between">
+                    <span dir="ltr" className="font-mono-tabular text-xs">{path}</span>
+                    <span className="font-mono-tabular font-semibold">{formatNumber(count, locale)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </StaggerItem>
+
+          <StaggerItem subtle className="mok-admin-card p-5 space-y-3">
+            <h3 className="text-sm font-semibold">
+              {locale === 'fa' ? 'آمار دانلود بر اساس نسخه APK' : 'Downloads by APK Version'}
+            </h3>
             <div className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-              {pageEntries.map(([path, count]) => (
-                <div key={path} className="py-2.5 flex items-center justify-between">
-                  <span dir="ltr" className="font-mono-tabular text-xs">{path}</span>
-                  <span className="font-mono-tabular font-semibold">{formatNumber(count, locale)}</span>
+              {draft.apks.map((apk) => (
+                <div key={apk.id} className="py-2.5 flex items-center justify-between">
+                  <span className="font-mono-tabular text-xs">v{apk.version} ({apk.status})</span>
+                  <span className="font-mono-tabular font-semibold">{formatNumber(apk.downloadCount, locale)}</span>
                 </div>
               ))}
             </div>
-          )}
+          </StaggerItem>
         </div>
-
-        <div className="mok-admin-card p-5 space-y-3">
-          <h3 className="text-sm font-semibold">
-            {locale === 'fa' ? 'آمار دانلود بر اساس نسخه APK' : 'Downloads by APK Version'}
-          </h3>
-          <div className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-            {draft.apks.map((apk) => (
-              <div key={apk.id} className="py-2.5 flex items-center justify-between">
-                <span className="font-mono-tabular text-xs">v{apk.version} ({apk.status})</span>
-                <span className="font-mono-tabular font-semibold">{formatNumber(apk.downloadCount, locale)}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+      </StaggerGroup>
     </div>
   );
 }

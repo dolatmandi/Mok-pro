@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ChevronDown,
   Download,
@@ -14,7 +15,16 @@ import {
 import type { CmsState, Locale } from '../../types/cms';
 import { api } from '../../lib/api';
 import { safeUrl, t } from '../../lib/utils';
+import {
+  MOK_EASE,
+  MOK_SPRINGS,
+  dropdownVariants,
+  subtleFadeUpVariants,
+  tightStaggerVariants,
+} from '../../lib/motion';
+import { MorphIndicator, SpringButton, SpringLink } from '../motion/MokMotion';
 import { MokBrandMark } from '../shared/MokBrandMark';
+import { FeedbackNotice } from '../shared/UiPrimitives';
 import { OfflineIndicator, PWAInstallButton } from '../../hooks/usePWAInstall';
 
 interface PublicShellProps {
@@ -58,11 +68,20 @@ export function PublicShell({
 
   const handleNewsletter = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newsletterEmail.trim()) return;
+    const trimmed = newsletterEmail.trim();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setNewsletterStatus('error');
+      setNewsletterMsg(
+        locale === 'fa'
+          ? 'لطفاً یک نشانی ایمیل معتبر وارد کنید.'
+          : 'Please enter a valid email address.'
+      );
+      return;
+    }
     setNewsletterStatus('loading');
     setNewsletterMsg('');
     try {
-      const res = await api.subscribeNewsletter({ email: newsletterEmail.trim(), locale });
+      const res = await api.subscribeNewsletter({ email: trimmed, locale });
       setNewsletterStatus('success');
       setNewsletterEmail('');
       setNewsletterMsg(
@@ -111,15 +130,15 @@ export function PublicShell({
   return (
     <div
       className="min-h-screen flex flex-col"
-      style={{ backgroundColor: 'var(--mok-bg)', color: 'var(--mok-text)' }}
+      style={{ backgroundColor: 'var(--color-bg)', color: 'var(--color-text)' }}
     >
       {previewBanner && (
         <div
           className="px-4 py-2 text-xs flex items-center justify-between gap-4 border-b"
           style={{
-            backgroundColor: '#0B1230',
-            color: '#F8F7FF',
-            borderColor: 'rgba(113,56,245,0.45)',
+            backgroundColor: 'var(--color-surface)',
+            color: 'var(--color-text)',
+            borderColor: 'var(--color-border-strong)',
           }}
         >
           <span className="truncate">
@@ -130,8 +149,7 @@ export function PublicShell({
           <button
             type="button"
             onClick={previewBanner.onExitPreview}
-            className="px-3 py-1 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
-            style={{ backgroundColor: '#7138F5', color: '#F8F7FF' }}
+            className="mok-btn-primary px-4 text-xs"
           >
             {locale === 'fa' ? 'بازگشت به مدیریت' : 'Back to Admin'}
           </button>
@@ -140,43 +158,54 @@ export function PublicShell({
 
       <OfflineIndicator locale={locale} />
 
-      {banner && banner.enabled && !bannerDismissed && (
-        <div
-          className="px-4 py-2 text-xs flex items-center justify-center gap-3 relative"
-          style={{
-            backgroundColor: banner.bgColor || '#7138F5',
-            color: banner.textColor || '#F8F7FF',
-          }}
-        >
-          <span className="font-medium text-center">{t(banner.text, locale)}</span>
-          {t(banner.ctaLabel, locale) && banner.ctaUrl && (
-            <a
-              href={safeUrl(banner.ctaUrl)}
-              onClick={(e) => handleLink(e, banner.ctaUrl, banner.ctaUrl.startsWith('http'))}
-              className="underline underline-offset-4 font-semibold whitespace-nowrap shrink-0"
-            >
-              {t(banner.ctaLabel, locale)}
-            </a>
-          )}
-          <button
-            type="button"
-            onClick={() => setBannerDismissed(true)}
-            aria-label="Dismiss announcement"
-            className="p-1 opacity-75 hover:opacity-100 cursor-pointer shrink-0"
+      <AnimatePresence initial={false}>
+        {banner && banner.enabled && !bannerDismissed && (
+          <motion.div
+            key="announcement-banner"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.24, ease: MOK_EASE.out }}
+            className="overflow-hidden"
           >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
+            <div
+              className="px-4 py-2 text-xs flex items-center justify-center gap-3 relative"
+              style={{
+                backgroundColor: banner.bgColor || 'var(--color-primary)',
+                color: banner.textColor || 'var(--color-primary-text)',
+              }}
+            >
+              <span className="font-medium text-center">{t(banner.text, locale)}</span>
+              {t(banner.ctaLabel, locale) && banner.ctaUrl && (
+                <a
+                  href={safeUrl(banner.ctaUrl)}
+                  onClick={(e) => handleLink(e, banner.ctaUrl, banner.ctaUrl.startsWith('http'))}
+                  className="underline underline-offset-4 font-bold whitespace-nowrap shrink-0"
+                >
+                  {t(banner.ctaLabel, locale)}
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => setBannerDismissed(true)}
+                aria-label={locale === 'fa' ? 'بستن اعلان' : 'Dismiss announcement'}
+                className="inline-flex items-center justify-center w-11 h-11 -my-2 cursor-pointer shrink-0 rounded-lg hover:bg-white/10 transition-colors"
+              >
+                <X className="w-4 h-4" strokeWidth={1.75} />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Top Bar — 3-zone contract */}
       <header
-        className="sticky top-0 z-40 h-16 border-b backdrop-blur-md transition-colors"
+        className="sticky top-0 z-[var(--z-header)] h-16 border-b backdrop-blur-md transition-colors"
         style={{
           backgroundColor: 'var(--mok-nav-bg)',
-          borderColor: 'var(--mok-border)',
+          borderColor: 'var(--color-border)',
           color: 'var(--mok-nav-text)',
-          boxShadow: 'var(--mok-shadow-xs)',
+          boxShadow: 'var(--shadow-sm)',
         }}
       >
         <div className="mok-container h-full flex items-center justify-between gap-4 lg:gap-8">
@@ -184,7 +213,7 @@ export function PublicShell({
           <a
             href="/"
             onClick={(e) => handleLink(e, '/', false)}
-            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 font-extrabold text-lg tracking-wide rounded-md py-1"
+            className="flex items-center gap-3 whitespace-nowrap shrink-0 font-bold text-lg rounded-lg py-1"
             style={{ color: 'var(--mok-nav-text)' }}
           >
             <MokBrandMark
@@ -214,14 +243,18 @@ export function PublicShell({
                     rel={item.isExternal ? 'noopener noreferrer' : undefined}
                     onClick={(e) => handleLink(e, item.href, item.isExternal)}
                     aria-current={isActive ? 'page' : undefined}
-                    className="whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors rounded-xs hover:opacity-100"
+                    className="relative whitespace-nowrap shrink-0 py-2 transition-colors rounded hover:text-[var(--color-accent)]"
                     style={{
-                      color: isActive ? 'var(--mok-accent)' : 'var(--mok-nav-text)',
-                      borderColor: isActive ? 'var(--mok-primary)' : 'transparent',
-                      opacity: isActive ? 1 : 0.86,
+                      color: isActive ? 'var(--color-accent)' : 'var(--mok-nav-text)',
                     }}
                   >
                     {t(item.label, locale)}
+                    {isActive && (
+                      <MorphIndicator
+                        layoutId="public-nav-indicator"
+                        className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[var(--color-primary)]"
+                      />
+                    )}
                   </a>
                 );
               }
@@ -238,55 +271,75 @@ export function PublicShell({
                     aria-expanded={openDropdown === item.id}
                     aria-haspopup="menu"
                     onClick={() => setOpenDropdown(openDropdown === item.id ? null : item.id)}
-                    className="flex items-center gap-1 whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors cursor-pointer rounded-xs"
+                    className="relative flex items-center gap-1 whitespace-nowrap shrink-0 py-2 transition-colors cursor-pointer rounded hover:text-[var(--color-accent)]"
                     style={{
-                      color: isActive ? 'var(--mok-accent)' : 'var(--mok-nav-text)',
-                      borderColor: isActive ? 'var(--mok-primary)' : 'transparent',
-                      opacity: isActive ? 1 : 0.86,
+                      color: isActive ? 'var(--color-accent)' : 'var(--mok-nav-text)',
                     }}
                   >
                     <span>{t(item.label, locale)}</span>
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 opacity-70 transition-transform duration-150 ${
-                        openDropdown === item.id ? 'rotate-180' : ''
-                      }`}
-                    />
+                    <motion.span
+                      animate={{ rotate: openDropdown === item.id ? 180 : 0 }}
+                      transition={MOK_SPRINGS.responsive}
+                      className="inline-flex"
+                    >
+                      <ChevronDown strokeWidth={1.75} className="w-4 h-4" />
+                    </motion.span>
+                    {isActive && (
+                      <MorphIndicator
+                        layoutId="public-nav-indicator"
+                        className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[var(--color-primary)]"
+                      />
+                    )}
                   </button>
-                  {openDropdown === item.id && (
-                    <div className="absolute top-full start-0 pt-2 min-w-[200px] z-50">
-                      <div
-                        role="menu"
-                        className="mok-dropdown-panel rounded-xl border p-1.5"
-                        style={{
-                          backgroundColor: 'var(--mok-card-bg)',
-                          borderColor: 'var(--mok-border)',
-                          color: 'var(--mok-text)',
-                        }}
+                  <AnimatePresence>
+                    {openDropdown === item.id && (
+                      <motion.div
+                        key={`dropdown-${item.id}`}
+                        variants={dropdownVariants}
+                        initial="hidden"
+                        animate="visible"
+                        exit="exit"
+                        className="absolute top-full start-0 pt-2 min-w-[216px] z-[var(--z-overlay)]"
                       >
-                        <a
-                          role="menuitem"
-                          href={safeUrl(item.href)}
-                          onClick={(e) => handleLink(e, item.href, item.isExternal)}
-                          className="block px-3.5 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap hover:bg-[var(--mok-surface-subtle)]"
+                        <motion.div
+                          role="menu"
+                          variants={tightStaggerVariants}
+                          initial="hidden"
+                          animate="visible"
+                          className="rounded-[12px] shadow-[var(--shadow-md)] border p-2"
+                          style={{
+                            backgroundColor: 'var(--color-surface-overlay)',
+                            borderColor: 'var(--color-border-strong)',
+                            color: 'var(--color-text)',
+                          }}
                         >
-                          {t(item.label, locale)}
-                        </a>
-                        {(item.children || []).map((child) => (
-                          <a
-                            key={child.id}
+                          <motion.a
+                            variants={subtleFadeUpVariants}
                             role="menuitem"
-                            href={safeUrl(child.href)}
-                            target={child.isExternal ? '_blank' : undefined}
-                            rel={child.isExternal ? 'noopener noreferrer' : undefined}
-                            onClick={(e) => handleLink(e, child.href, child.isExternal)}
-                            className="block px-3.5 py-2 text-sm opacity-85 hover:opacity-100 rounded-lg transition-colors whitespace-nowrap hover:bg-[var(--mok-surface-subtle)]"
+                            href={safeUrl(item.href)}
+                            onClick={(e) => handleLink(e, item.href, item.isExternal)}
+                            className="flex items-center min-h-11 px-3 text-sm font-medium rounded-lg transition-colors whitespace-nowrap hover:bg-[var(--color-surface-subtle)]"
                           >
-                            {t(child.label, locale)}
-                          </a>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                            {t(item.label, locale)}
+                          </motion.a>
+                          {(item.children || []).map((child) => (
+                            <motion.a
+                              key={child.id}
+                              variants={subtleFadeUpVariants}
+                              role="menuitem"
+                              href={safeUrl(child.href)}
+                              target={child.isExternal ? '_blank' : undefined}
+                              rel={child.isExternal ? 'noopener noreferrer' : undefined}
+                              onClick={(e) => handleLink(e, child.href, child.isExternal)}
+                              className="flex items-center min-h-11 px-3 text-sm mok-muted hover:text-[var(--color-text)] rounded-lg transition-colors whitespace-nowrap hover:bg-[var(--color-surface-subtle)]"
+                            >
+                              {t(child.label, locale)}
+                            </motion.a>
+                          ))}
+                        </motion.div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               );
             })}
@@ -294,127 +347,165 @@ export function PublicShell({
 
           {/* Zone 3: Search + Language toggle + Single primary action */}
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
+            <SpringButton
+              data-motion-spring="true"
               onClick={onOpenSearch}
               aria-label={locale === 'fa' ? 'جستجو' : 'Search'}
               title={locale === 'fa' ? 'جستجو (Ctrl+K)' : 'Search (Ctrl+K)'}
-              className="mok-btn-ghost w-10 h-10 p-0"
+              className="mok-btn-ghost w-11 h-11 p-0"
               style={{ color: 'var(--mok-nav-text)' }}
             >
-              <Search className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
+              <Search className="w-4 h-4" strokeWidth={1.75} />
+            </SpringButton>
+            <SpringButton
+              data-motion-spring="true"
               onClick={() => onToggleLocale(locale === 'fa' ? 'en' : 'fa')}
               aria-label={locale === 'fa' ? 'Switch to English' : 'تغییر زبان به فارسی'}
-              className="mok-btn-ghost hidden sm:inline-flex h-10 px-2.5 text-xs font-medium gap-1.5"
+              className="mok-btn-ghost hidden sm:inline-flex px-3 text-xs font-medium gap-2"
               style={{ color: 'var(--mok-nav-text)' }}
             >
-              <Globe className="w-3.5 h-3.5 opacity-80" />
+              <Globe className="w-4 h-4" strokeWidth={1.75} />
               <span>{locale === 'fa' ? 'EN' : 'فا'}</span>
-            </button>
-            <a
+            </SpringButton>
+            <SpringLink
+              data-motion-spring="true"
               href="/download"
               onClick={(e) => handleLink(e, '/download', false)}
-              className="mok-btn-primary hidden sm:inline-flex h-10 px-4 text-xs"
+              className="mok-btn-primary hidden sm:inline-flex px-4 text-sm"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-4 h-4" strokeWidth={1.75} />
               <span>{locale === 'fa' ? 'دانلود اپلیکیشن' : 'Download App'}</span>
-            </a>
-            <button
-              type="button"
+            </SpringLink>
+            <SpringButton
+              data-motion-spring="true"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={locale === 'fa' ? 'باز یا بسته کردن منو' : 'Toggle navigation menu'}
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border cursor-pointer transition-colors hover:bg-[var(--mok-surface-subtle)]"
-              style={{ borderColor: 'var(--mok-border)', color: 'var(--mok-nav-text)' }}
+              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border cursor-pointer transition-colors hover:bg-[var(--color-surface-subtle)]"
+              style={{ borderColor: 'var(--color-border-strong)', color: 'var(--mok-nav-text)' }}
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+              {mobileMenuOpen ? (
+                <X className="w-5 h-5" strokeWidth={1.75} />
+              ) : (
+                <Menu className="w-5 h-5" strokeWidth={1.75} />
+              )}
+            </SpringButton>
           </div>
         </div>
 
         {/* Mobile Menu Drawer */}
-        {mobileMenuOpen && (
-          <div
-            className="mok-dropdown-panel lg:hidden border-b px-4 py-4 space-y-1.5"
-            style={{
-              backgroundColor: 'var(--mok-card-bg)',
-              borderColor: 'var(--mok-border)',
-              color: 'var(--mok-text)',
-            }}
-          >
-            {navItems.map((item) => {
-              const isActive =
-                item.href === '/' ? currentPath === '/' : currentPath.startsWith(item.href);
-              return (
-                <div key={item.id} className="space-y-1">
-                  <a
-                    href={safeUrl(item.href)}
-                    onClick={(e) => handleLink(e, item.href, item.isExternal)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className="flex items-center min-h-[44px] px-3 text-sm font-medium rounded-lg transition-colors hover:bg-[var(--mok-surface-subtle)]"
-                    style={
-                      isActive
-                        ? { backgroundColor: 'var(--mok-accent-soft)', color: 'var(--mok-accent)' }
-                        : undefined
-                    }
-                  >
-                    {t(item.label, locale)}
-                  </a>
-                  {(item.children || []).map((c) => (
-                    <a
-                      key={c.id}
-                      href={safeUrl(c.href)}
-                      onClick={(e) => handleLink(e, c.href, c.isExternal)}
-                      className="flex items-center min-h-[44px] ps-7 pe-3 text-sm opacity-80 rounded-lg transition-colors hover:bg-[var(--mok-surface-subtle)] hover:opacity-100"
-                    >
-                      {t(c.label, locale)}
-                    </a>
-                  ))}
-                </div>
-              );
-            })}
-            <div
-              className="pt-3 mt-2 border-t flex items-center justify-between gap-3"
-              style={{ borderColor: 'var(--mok-border)' }}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              key="mobile-nav-drawer"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{
+                opacity: 1,
+                height: 'auto',
+                transition: {
+                  height: { duration: 0.28, ease: MOK_EASE.out },
+                  opacity: { duration: 0.2, ease: MOK_EASE.out },
+                },
+              }}
+              exit={{
+                opacity: 0,
+                height: 0,
+                transition: {
+                  height: { duration: 0.2, ease: MOK_EASE.exit },
+                  opacity: { duration: 0.14, ease: MOK_EASE.exit },
+                },
+              }}
+              className="lg:hidden overflow-hidden border-b shadow-[var(--shadow-md)] z-[var(--z-overlay)]"
+              style={{
+                backgroundColor: 'var(--color-surface-overlay)',
+                borderColor: 'var(--color-border-strong)',
+                color: 'var(--color-text)',
+              }}
             >
-              <button
-                type="button"
-                onClick={() => {
-                  onToggleLocale(locale === 'fa' ? 'en' : 'fa');
-                  setMobileMenuOpen(false);
-                }}
-                className="mok-btn-ghost min-h-[44px] px-3 text-sm font-medium"
+              <motion.div
+                variants={tightStaggerVariants}
+                initial="hidden"
+                animate="visible"
+                className="px-4 py-4 space-y-1"
               >
-                <Globe className="w-4 h-4 opacity-80" />
-                <span>{locale === 'fa' ? 'English (LTR)' : 'فارسی (RTL)'}</span>
-              </button>
-              <a
-                href="/download"
-                onClick={(e) => handleLink(e, '/download', false)}
-                className="mok-btn-primary min-h-[44px] px-4 text-xs"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>{locale === 'fa' ? 'دانلود APK' : 'Download APK'}</span>
-              </a>
-            </div>
-          </div>
-        )}
+                {navItems.map((item) => {
+                  const isActive =
+                    item.href === '/' ? currentPath === '/' : currentPath.startsWith(item.href);
+                  return (
+                    <motion.div key={item.id} variants={subtleFadeUpVariants} className="space-y-1">
+                      <a
+                        href={safeUrl(item.href)}
+                        onClick={(e) => handleLink(e, item.href, item.isExternal)}
+                        aria-current={isActive ? 'page' : undefined}
+                        className="flex items-center min-h-11 px-3 text-sm font-medium rounded-lg transition-colors hover:bg-[var(--color-surface-subtle)]"
+                        style={
+                          isActive
+                            ? {
+                                backgroundColor: 'var(--color-accent-soft)',
+                                color: 'var(--color-accent)',
+                                fontWeight: 700,
+                              }
+                            : undefined
+                        }
+                      >
+                        {t(item.label, locale)}
+                      </a>
+                      {(item.children || []).map((c) => (
+                        <a
+                          key={c.id}
+                          href={safeUrl(c.href)}
+                          onClick={(e) => handleLink(e, c.href, c.isExternal)}
+                          className="flex items-center min-h-11 ps-8 pe-3 text-sm mok-muted rounded-lg transition-colors hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text)]"
+                        >
+                          {t(c.label, locale)}
+                        </a>
+                      ))}
+                    </motion.div>
+                  );
+                })}
+                <motion.div
+                  variants={subtleFadeUpVariants}
+                  className="pt-4 mt-2 border-t flex items-center justify-between gap-3"
+                  style={{ borderColor: 'var(--color-border)' }}
+                >
+                  <SpringButton
+                    data-motion-spring="true"
+                    onClick={() => {
+                      onToggleLocale(locale === 'fa' ? 'en' : 'fa');
+                      setMobileMenuOpen(false);
+                    }}
+                    className="mok-btn-ghost px-3 text-sm font-medium"
+                  >
+                    <Globe className="w-4 h-4" strokeWidth={1.75} />
+                    <span>{locale === 'fa' ? 'English (LTR)' : 'فارسی (RTL)'}</span>
+                  </SpringButton>
+                  <SpringLink
+                    data-motion-spring="true"
+                    href="/download"
+                    onClick={(e) => handleLink(e, '/download', false)}
+                    className="mok-btn-primary px-4 text-sm"
+                  >
+                    <Download className="w-4 h-4" strokeWidth={1.75} />
+                    <span>{locale === 'fa' ? 'دانلود APK' : 'Download APK'}</span>
+                  </SpringLink>
+                </motion.div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* Main Content */}
       <main className="flex-1">
         {state.settings.maintenanceMode && !previewBanner ? (
-          <div className="max-w-xl mx-auto px-6 py-28 text-center space-y-4">
+          <div className="max-w-xl mx-auto px-6 py-24 text-center space-y-4">
             <MokBrandMark logoUrl={state.settings.logoUrl} size={56} className="mx-auto rounded-xl" />
-            <h1 className="text-2xl font-bold mok-headline">
+            <h1 className="mok-h2 mok-headline">
               {locale === 'fa'
                 ? 'وب‌سایت موقتاً در حال به‌روزرسانی است'
                 : 'Website temporarily under maintenance'}
             </h1>
-            <p className="text-sm opacity-75 leading-7">
+            <p className="text-base mok-muted mok-body mx-auto">
               {locale === 'fa'
                 ? 'در حال اعمال تغییرات جدید هستیم. لطفاً کمی بعد دوباره سر بزنید.'
                 : 'We are applying scheduled updates. Please check back shortly.'}
@@ -431,7 +522,7 @@ export function PublicShell({
         style={{
           backgroundColor: state.footer.bgColor || 'var(--mok-footer-bg)',
           color: state.footer.textColor || 'var(--mok-footer-text)',
-          borderColor: 'rgba(188,164,255,0.14)',
+          borderColor: 'var(--color-border)',
         }}
       >
         {state.footer.bgImage && (
@@ -454,8 +545,8 @@ export function PublicShell({
           </>
         )}
 
-        <div className="relative z-10 mok-container py-14 lg:py-16">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-10">
+        <div className="relative z-10 mok-container py-12 lg:py-16">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
             {/* Brand column */}
             <div className="md:col-span-4 space-y-4">
               <div className="flex items-center gap-3">
@@ -469,19 +560,19 @@ export function PublicShell({
                     logoUrl={state.footer.secondaryLogoUrl}
                     size={34}
                     alt="Partner logo"
-                    className="rounded-lg opacity-90"
+                    className="rounded-lg"
                   />
                 )}
                 <div className="min-w-0">
-                  <p dir="ltr" className="text-lg font-extrabold tracking-wide text-[#F8F7FF]">
+                  <p dir="ltr" className="text-lg font-bold text-[#F8F7FF]">
                     {state.footer.brandTitle || state.settings.siteName || 'MOKPRO'}
                   </p>
-                  <p className="text-[11px] text-[#BCA4FF]/85 tracking-wide">
+                  <p className="text-xs text-[#D2CFE8]">
                     {t(state.settings.tagline, locale)}
                   </p>
                 </div>
               </div>
-              <p className="text-sm mok-body opacity-80 max-w-md">
+              <p className="text-sm mok-body text-[#D2CFE8]">
                 {t(state.footer.description, locale)}
               </p>
               <div className="flex flex-wrap items-center gap-4 pt-2 text-xs">
@@ -491,7 +582,7 @@ export function PublicShell({
                     href={safeUrl(soc.url)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 opacity-80 hover:opacity-100 hover:text-[#BCA4FF] transition-colors rounded-xs"
+                    className="inline-flex items-center gap-1 min-h-11 text-[#E2E0F5] hover:text-[#C4B0FF] transition-colors rounded"
                   >
                     <span>{soc.label}</span>
                   </a>
@@ -502,11 +593,11 @@ export function PublicShell({
             {/* Dynamic Footer Link Groups */}
             <div className="md:col-span-4 grid grid-cols-2 gap-6">
               {footerGroups.slice(0, 2).map((grp) => (
-                <div key={grp.id} className="space-y-3.5">
-                  <h3 className="text-sm font-semibold text-[#F8F7FF]">
+                <div key={grp.id} className="space-y-3">
+                  <h3 className="text-sm font-bold text-[#F8F7FF]">
                     {t(grp.title, locale)}
                   </h3>
-                  <ul className="space-y-2.5 text-sm opacity-80">
+                  <ul className="space-y-2 text-sm text-[#D2CFE8]">
                     {grp.links.map((lnk) => (
                       <li key={lnk.id}>
                         <a
@@ -514,7 +605,7 @@ export function PublicShell({
                           target={lnk.isExternal ? '_blank' : undefined}
                           rel={lnk.isExternal ? 'noopener noreferrer' : undefined}
                           onClick={(e) => handleLink(e, lnk.href, lnk.isExternal)}
-                          className="hover:opacity-100 hover:text-[#BCA4FF] transition-colors rounded-xs"
+                          className="inline-flex items-center min-h-8 hover:text-[#C4B0FF] transition-colors rounded"
                         >
                           {t(lnk.label, locale)}
                         </a>
@@ -526,18 +617,18 @@ export function PublicShell({
             </div>
 
             {/* Single-source-of-truth Contact & Newsletter */}
-            <div className="md:col-span-4 space-y-3.5">
-              <h3 className="text-sm font-semibold text-[#F8F7FF]">
+            <div className="md:col-span-4 space-y-4">
+              <h3 className="text-sm font-bold text-[#F8F7FF]">
                 {locale === 'fa' ? 'ارتباط و پشتیبانی' : 'Contact & Support'}
               </h3>
-              <div className="space-y-2.5 text-sm opacity-85">
+              <div className="space-y-2 text-sm text-[#E2E0F5]">
                 {displayEmail && (
                   <p className="flex items-center gap-2">
-                    <Mail className="w-3.5 h-3.5 text-[#BCA4FF] shrink-0" />
+                    <Mail className="w-4 h-4 text-[#C4B0FF] shrink-0" strokeWidth={1.75} />
                     <a
                       dir="ltr"
                       href={`mailto:${displayEmail}`}
-                      className="hover:text-[#BCA4FF] transition-colors truncate"
+                      className="hover:text-[#C4B0FF] transition-colors truncate"
                     >
                       {displayEmail}
                     </a>
@@ -545,11 +636,11 @@ export function PublicShell({
                 )}
                 {displayPhone && (
                   <p className="flex items-center gap-2">
-                    <Phone className="w-3.5 h-3.5 text-[#BCA4FF] shrink-0" />
+                    <Phone className="w-4 h-4 text-[#C4B0FF] shrink-0" strokeWidth={1.75} />
                     <a
                       dir="ltr"
                       href={`tel:${displayPhone.replace(/\s+/g, '')}`}
-                      className="tabular-nums hover:text-[#BCA4FF] transition-colors"
+                      className="tabular-nums hover:text-[#C4B0FF] transition-colors"
                     >
                       {displayPhone}
                     </a>
@@ -557,7 +648,7 @@ export function PublicShell({
                 )}
                 {(displayAddress || displayCity) && (
                   <p className="flex items-start gap-2">
-                    <MapPin className="w-3.5 h-3.5 text-[#BCA4FF] shrink-0 mt-1" />
+                    <MapPin className="w-4 h-4 text-[#C4B0FF] shrink-0 mt-1" strokeWidth={1.75} />
                     <span className="mok-body">
                       {displayAddress || displayCity}
                     </span>
@@ -568,19 +659,19 @@ export function PublicShell({
                     href={safeUrl(contact.googleMapsUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-[#BCA4FF] hover:underline underline-offset-4"
+                    className="inline-flex items-center gap-1 text-xs text-[#C4B0FF] hover:underline underline-offset-4"
                   >
                     <span>{locale === 'fa' ? 'مشاهده روی نقشه' : 'View on Google Maps'}</span>
-                    <ExternalLink className="w-3 h-3" />
+                    <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.75} />
                   </a>
                 )}
               </div>
 
               {state.settings.newsletterEnabled !== false && (
-                <form onSubmit={handleNewsletter} className="pt-3 space-y-2">
+                <form onSubmit={handleNewsletter} noValidate className="pt-2 space-y-2">
                   <label
                     htmlFor="mok-footer-newsletter"
-                    className="block text-xs font-medium opacity-90"
+                    className="block text-xs font-medium text-[#E2E0F5]"
                   >
                     {locale === 'fa'
                       ? 'عضویت در خبرنامه رویدادها و نسخه‌ها'
@@ -590,42 +681,54 @@ export function PublicShell({
                     <input
                       id="mok-footer-newsletter"
                       type="email"
-                      required
                       dir="ltr"
+                      aria-invalid={newsletterStatus === 'error' ? true : undefined}
                       value={newsletterEmail}
-                      onChange={(e) => setNewsletterEmail(e.target.value)}
+                      onChange={(e) => {
+                        setNewsletterEmail(e.target.value);
+                        if (newsletterStatus === 'error') {
+                          setNewsletterStatus('idle');
+                          setNewsletterMsg('');
+                        }
+                      }}
                       placeholder="you@example.com"
-                      className="flex-1 min-w-0 h-10 px-3 text-xs rounded-lg bg-[#0B1230] border border-[#BCA4FF]/20 text-[#F8F7FF] placeholder:text-[#AAAAC4]/60 transition-colors hover:border-[#BCA4FF]/40 focus-visible:outline-none focus-visible:border-[#7138F5]"
+                      className="flex-1 min-w-0 min-h-11 px-3 text-sm rounded-lg border text-[#F8F7FF] placeholder:text-[#B8B8D6] transition-colors focus-visible:outline-2 focus-visible:outline-[#C4B0FF]"
+                      style={{
+                        backgroundColor: 'var(--color-media-base)',
+                        borderColor:
+                          newsletterStatus === 'error'
+                            ? 'var(--color-error)'
+                            : 'rgba(196,176,255,0.32)',
+                      }}
                     />
-                    <button
+                    <SpringButton
                       type="submit"
+                      data-motion-spring="true"
                       disabled={newsletterStatus === 'loading'}
-                      className="mok-btn-accent h-10 px-4 text-xs"
+                      className="mok-btn-primary px-4 text-sm"
                     >
                       {newsletterStatus === 'loading'
                         ? '...'
                         : locale === 'fa'
                           ? 'عضویت'
                           : 'Subscribe'}
-                    </button>
+                    </SpringButton>
                   </div>
                   {newsletterMsg && (
-                    <p
-                      className={`text-xs ${
-                        newsletterStatus === 'error' ? 'text-rose-300' : 'text-[#BCA4FF]'
-                      }`}
+                    <FeedbackNotice
+                      tone={newsletterStatus === 'error' ? 'error' : 'success'}
                     >
-                      {newsletterMsg}
-                    </p>
+                      <span className="text-[#F8F7FF] text-xs">{newsletterMsg}</span>
+                    </FeedbackNotice>
                   )}
                 </form>
               )}
 
-              <div className="pt-2 flex flex-wrap items-center gap-4 text-xs opacity-70">
+              <div className="pt-2 flex flex-wrap items-center gap-3 text-xs text-[#D2CFE8]">
                 <a
                   href="/terms"
                   onClick={(e) => handleLink(e, '/terms', false)}
-                  className="hover:opacity-100 hover:text-[#BCA4FF] transition-colors rounded-xs"
+                  className="hover:text-[#C4B0FF] transition-colors rounded"
                 >
                   {locale === 'fa' ? 'قوانین استفاده' : 'Terms'}
                 </a>
@@ -633,7 +736,7 @@ export function PublicShell({
                 <a
                   href="/privacy"
                   onClick={(e) => handleLink(e, '/privacy', false)}
-                  className="hover:opacity-100 hover:text-[#BCA4FF] transition-colors rounded-xs"
+                  className="hover:text-[#C4B0FF] transition-colors rounded"
                 >
                   {locale === 'fa' ? 'حریم خصوصی' : 'Privacy'}
                 </a>
@@ -641,7 +744,7 @@ export function PublicShell({
                 <a
                   href="/admin"
                   onClick={(e) => handleLink(e, '/admin', false)}
-                  className="hover:opacity-100 hover:text-[#BCA4FF] transition-colors rounded-xs"
+                  className="hover:text-[#C4B0FF] transition-colors rounded"
                 >
                   {locale === 'fa' ? 'پنل مدیریت' : 'Admin CMS'}
                 </a>
@@ -650,8 +753,8 @@ export function PublicShell({
           </div>
 
           <div
-            className="mt-12 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs opacity-75"
-            style={{ borderColor: 'rgba(188,164,255,0.14)' }}
+            className="mt-12 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#D2CFE8]"
+            style={{ borderColor: 'rgba(196,176,255,0.18)' }}
           >
             <p>{t(state.footer.copyright, locale)}</p>
             <div className="flex items-center gap-4">
@@ -659,7 +762,7 @@ export function PublicShell({
               <button
                 type="button"
                 onClick={() => onToggleLocale(locale === 'fa' ? 'en' : 'fa')}
-                className="hover:opacity-100 hover:text-[#BCA4FF] transition-colors cursor-pointer whitespace-nowrap rounded-xs"
+                className="min-h-11 px-2 hover:text-[#C4B0FF] transition-colors cursor-pointer whitespace-nowrap rounded"
               >
                 {locale === 'fa' ? 'Switch to English (LTR)' : 'تغییر زبان به فارسی (RTL)'}
               </button>
