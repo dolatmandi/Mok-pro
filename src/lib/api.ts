@@ -50,6 +50,45 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  joinNetwork: (payload: {
+    name: string;
+    email: string;
+    phone: string;
+    role: string;
+    specialty: string;
+    city: string;
+    bio: string;
+  }) =>
+    requestJson<{ ok: boolean; id: string }>('/api/public/network/join', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  registerOrganization: (payload: {
+    orgName: string;
+    category: string;
+    city: string;
+    contactName: string;
+    email: string;
+    phone: string;
+    website?: string;
+    description: string;
+  }) =>
+    requestJson<{ ok: boolean; id: string }>('/api/public/organizations/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  registerEvent: (payload: {
+    eventId: string;
+    eventTitle: string;
+    name: string;
+    email: string;
+    phone: string;
+    guests: number;
+  }) =>
+    requestJson<{ ok: boolean; id: string }>('/api/public/events/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   trackVideoView: (videoId: string) =>
     fetch(`/api/public/video/${encodeURIComponent(videoId)}/view`, {
       method: 'POST',

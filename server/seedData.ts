@@ -76,8 +76,47 @@ export const DEFAULT_CONTACT_INFO: ContactInfo = {
 
 export const DEFAULT_THEMES: ThemeConfig[] = [
   {
+    id: 'mokpro-ivory-gold',
+    name: { fa: 'هویت رسمی عاجی، سرمه‌ای و طلایی', en: 'MOKPRO Ivory, Navy & Gold' },
+    mode: 'light',
+    colors: {
+      primary: '#0F2042',
+      secondary: '#152B52',
+      accent: '#C59B27',
+      background: '#FBFBFD',
+      surface: '#FFFFFF',
+      cardBg: '#FFFFFF',
+      text: '#0B0F19',
+      mutedText: '#4B5563',
+      border: 'rgba(212, 175, 55, 0.28)',
+      buttonBg: '#0F2042',
+      buttonText: '#E5C158',
+      buttonHover: '#152B52',
+      navBg: 'rgba(255, 255, 255, 0.9)',
+      navText: '#0F2042',
+      footerBg: '#0F2042',
+      footerText: '#F7F5EF',
+      gradientStart: '#FFFFFF',
+      gradientEnd: '#F7F5EF',
+    },
+    typography: {
+      fontFa: 'Vazirmatn',
+      fontEn: 'Plus Jakarta Sans',
+      baseSize: 16,
+      headingScale: 1,
+    },
+    layout: {
+      radiusSm: 8,
+      radiusMd: 10,
+      radiusLg: 12,
+      buttonShape: 'rounded',
+      sectionSpacing: 88,
+      shadowMode: 'subtle',
+    },
+  },
+  {
     id: 'mokpro-midnight',
-    name: { fa: 'هویت رسمی MOKPRO (سرمه‌ای و بنفش)', en: 'MOKPRO Official Midnight' },
+    name: { fa: 'هویت سرمه‌ای شب (دارک)', en: 'MOKPRO Midnight Dark' },
     mode: 'dark',
     colors: {
       primary: '#7138F5',

@@ -57,7 +57,7 @@ export function MokBrandMark({
     return (
       <span
         style={{ width: size, height: size }}
-        className={`inline-flex items-center justify-center rounded-lg bg-[#0B1230] border border-[#C4B0FF]/30 text-[#C4B0FF] font-bold text-xs shrink-0 select-none ${className}`}
+        className={`inline-flex items-center justify-center rounded-lg bg-[#0F2042] border border-[#D4AF37]/60 text-[#E5C158] font-bold text-xs shrink-0 select-none ${className}`}
         aria-label={alt}
       >
         MP
@@ -103,10 +103,10 @@ export function SafeImage({
   if (!resolvedSrc || failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#05091B] via-[#13103A] to-[#231457] text-[#E2E0F5] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#0F2042] via-[#152B52] to-[#162A54] text-[#F7F5EF] p-6 text-center ${className}`}
       >
         <MokBrandMark size={40} className="mb-3 opacity-90" />
-        <span className="text-xs text-[#C4B0FF]">
+        <span className="text-xs text-[#E5C158]">
           {fallbackTitle || alt || 'MOKPRO'}
         </span>
       </div>

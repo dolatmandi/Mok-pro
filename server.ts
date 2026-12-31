@@ -481,6 +481,103 @@ app.post('/api/public/newsletter', newsletterLimiter, (req, res) => {
   res.json({ ok: true });
 });
 
+app.post('/api/public/network/join', contactLimiter, (req, res) => {
+  const schema = z.object({
+    name: z.string().trim().min(2).max(120),
+    email: z.string().trim().email().max(160),
+    phone: z.string().trim().min(6).max(40),
+    role: z.string().trim().min(2).max(80),
+    specialty: z.string().trim().max(160).optional(),
+    city: z.string().trim().min(2).max(80),
+    bio: z.string().trim().max(2000).optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Please complete all required membership fields.' });
+    return;
+  }
+  const db = getDb();
+  const id = `net-${crypto.randomUUID().slice(0, 10)}`;
+  db.contacts.unshift({
+    id,
+    name: parsed.data.name,
+    email: parsed.data.email,
+    subject: `[Network Join] ${parsed.data.role} — ${parsed.data.city}`,
+    message: `Phone: ${parsed.data.phone}\nRole: ${parsed.data.role}\nCity: ${parsed.data.city}\nSpecialty: ${parsed.data.specialty || '-'}\n\n${parsed.data.bio || ''}`.trim(),
+    createdAt: new Date().toISOString(),
+    read: false,
+  });
+  if (db.contacts.length > 500) db.contacts = db.contacts.slice(0, 500);
+  addAuditLog(parsed.data.email, 'NETWORK_JOIN', 'community', `New network membership application from ${parsed.data.name}`);
+  saveDb();
+  res.json({ ok: true, id });
+});
+
+app.post('/api/public/organizations/register', contactLimiter, (req, res) => {
+  const schema = z.object({
+    orgName: z.string().trim().min(2).max(160),
+    category: z.string().trim().min(2).max(80),
+    city: z.string().trim().min(2).max(80),
+    contactName: z.string().trim().min(2).max(120),
+    email: z.string().trim().email().max(160),
+    phone: z.string().trim().min(6).max(40),
+    website: z.string().trim().max(240).optional(),
+    description: z.string().trim().min(10).max(3000),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Please complete all required organization registration fields.' });
+    return;
+  }
+  const safeWeb = parsed.data.website && sanitizeSafeUrl(parsed.data.website) ? parsed.data.website : '';
+  const db = getDb();
+  const id = `orgreg-${crypto.randomUUID().slice(0, 10)}`;
+  db.contacts.unshift({
+    id,
+    name: `${parsed.data.orgName} (${parsed.data.contactName})`,
+    email: parsed.data.email,
+    subject: `[Organization Registration] ${parsed.data.orgName} — ${parsed.data.category}`,
+    message: `Organization: ${parsed.data.orgName}\nCategory: ${parsed.data.category}\nCity: ${parsed.data.city}\nContact: ${parsed.data.contactName}\nPhone: ${parsed.data.phone}\nWebsite: ${safeWeb || '-'}\n\n${parsed.data.description}`,
+    createdAt: new Date().toISOString(),
+    read: false,
+  });
+  if (db.contacts.length > 500) db.contacts = db.contacts.slice(0, 500);
+  addAuditLog(parsed.data.email, 'ORG_REGISTER', 'organizations', `Organization submission: ${parsed.data.orgName}`);
+  saveDb();
+  res.json({ ok: true, id });
+});
+
+app.post('/api/public/events/register', contactLimiter, (req, res) => {
+  const schema = z.object({
+    eventId: z.string().trim().min(2).max(80),
+    eventTitle: z.string().trim().min(2).max(160),
+    name: z.string().trim().min(2).max(120),
+    email: z.string().trim().email().max(160),
+    phone: z.string().trim().min(6).max(40),
+    guests: z.number().int().min(1).max(10).default(1),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Please enter valid attendee details.' });
+    return;
+  }
+  const db = getDb();
+  const id = `evtreg-${crypto.randomUUID().slice(0, 10)}`;
+  db.contacts.unshift({
+    id,
+    name: parsed.data.name,
+    email: parsed.data.email,
+    subject: `[Event Registration] ${parsed.data.eventTitle} (${parsed.data.guests})`,
+    message: `Event ID: ${parsed.data.eventId}\nEvent: ${parsed.data.eventTitle}\nAttendee: ${parsed.data.name}\nPhone: ${parsed.data.phone}\nSeats: ${parsed.data.guests}`,
+    createdAt: new Date().toISOString(),
+    read: false,
+  });
+  if (db.contacts.length > 500) db.contacts = db.contacts.slice(0, 500);
+  addAuditLog(parsed.data.email, 'EVENT_REGISTER', 'events', `Registered ${parsed.data.guests} seat(s) for ${parsed.data.eventTitle}`);
+  saveDb();
+  res.json({ ok: true, id });
+});
+
 // Stream media files (images, audio, documents & videos with Range support)
 app.get('/api/media/file/:folder/:filename', (req, res) => {
   const { folder, filename } = req.params;

@@ -2,51 +2,63 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
-   MOKPRO Centralized Design Token System
-   12-Principle UI Architecture:
-   - Brand identity preserved (Midnight Navy #05091B, Electric Purple #7138F5,
-     Violet #963BFF, Lavender #C4B0FF)
-   - Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 96px
-   - Type scale: 12, 14, 16, 20, 24, 32, 48px | Weights: 400, 500, 700
-   - Radii: 8px controls/buttons/inputs, 12px cards/modals
-   - Control height: 44px | Container max: 1200px | Grid: 4 / 8 / 12 columns
-   - WCAG 2.2 AA contrast + full RTL Persian support (Vazirmatn, 0 tracking)
+   MOKPRO — Music Organizations of Kermanshah Design Token System
+   Visual Identity (from official reference artwork):
+   - 70% Luminous Background: Pure White #FFFFFF, Bright Ivory #FBFBFD,
+     Soft Cream #F9FAF2, Warm White #F7F5EF
+   - 15% Primary Navy: Deep Navy #0F2042, Royal Navy #152B52, Dark Navy #162A54
+   - 10% Metallic Gold: #D4AF37, Rich Gold #C59B27, Soft Gold #E5C158
+   - 5% Contrast Text: Dark Navy Black #0B0F19, Charcoal #242936
+   - WCAG AA contrast, zero-pill metadata discipline, full RTL Persian support
    ========================================================================== */
 
 :root {
+  /* Core Brand Tokens */
+  --mok-navy: #0f2042;
+  --mok-navy-royal: #152b52;
+  --mok-navy-dark: #162a54;
+  --mok-navy-ink: #0b0f19;
+  --mok-gold: #d4af37;
+  --mok-gold-rich: #c59b27;
+  --mok-gold-soft: #e5c158;
+  --mok-gold-ink: #8a6d1b;
+  --mok-ivory: #fbfbfd;
+  --mok-cream: #f9faf2;
+  --mok-warm-white: #f7f5ef;
+
   /* Semantic Brand & Neutral Palette (overridden dynamically by ThemeConfig) */
-  --mok-primary: #7138f5;
-  --mok-secondary: #963bff;
-  --mok-accent: #c4b0ff;
-  --mok-accent-hover: #8347ff;
-  --mok-accent-soft: rgba(113, 56, 245, 0.16);
-  --mok-bg: #05091b;
-  --mok-surface: #0b1230;
-  --mok-surface-subtle: rgba(196, 176, 255, 0.08);
-  --mok-surface-raised: #10193d;
-  --mok-surface-overlay: #141f4b;
-  --mok-card-bg: #10193d;
-  --mok-text: #f8f7ff;
-  --mok-muted: #b8b8d6;
-  --mok-border: rgba(196, 176, 255, 0.18);
-  --mok-border-strong: rgba(196, 176, 255, 0.36);
-  --mok-btn-bg: #7138f5;
-  --mok-btn-text: #ffffff;
-  --mok-btn-hover: #8347ff;
-  --mok-nav-bg: rgba(5, 9, 27, 0.92);
-  --mok-nav-text: #f8f7ff;
-  --mok-footer-bg: #040716;
-  --mok-footer-text: #e2e0f5;
-  --mok-grad-start: #05091b;
-  --mok-grad-end: #1c1045;
+  --mok-primary: #0f2042;
+  --mok-secondary: #152b52;
+  --mok-accent: #c59b27;
+  --mok-accent-hover: #a8831f;
+  --mok-accent-soft: rgba(212, 175, 55, 0.14);
+  --mok-bg: #fbfbfd;
+  --mok-surface: #ffffff;
+  --mok-surface-subtle: #f7f5ef;
+  --mok-surface-raised: #ffffff;
+  --mok-surface-overlay: #ffffff;
+  --mok-card-bg: #ffffff;
+  --mok-text: #0b0f19;
+  --mok-muted: #4b5563;
+  --mok-border: rgba(212, 175, 55, 0.28);
+  --mok-border-strong: rgba(15, 32, 66, 0.22);
+  --mok-btn-bg: #0f2042;
+  --mok-btn-text: #e5c158;
+  --mok-btn-hover: #152b52;
+  --mok-nav-bg: rgba(255, 255, 255, 0.88);
+  --mok-nav-text: #0f2042;
+  --mok-footer-bg: #0f2042;
+  --mok-footer-text: #f7f5ef;
+  --mok-grad-start: #ffffff;
+  --mok-grad-end: #f7f5ef;
 
   /* Semantic Status Scales (paired with text/icons; never hue-only) */
   --mok-success: #047857;
-  --mok-success-soft: rgba(4, 120, 87, 0.12);
-  --mok-warning: #b45309;
-  --mok-warning-soft: rgba(180, 83, 9, 0.12);
+  --mok-success-soft: rgba(4, 120, 87, 0.1);
+  --mok-warning: #92400e;
+  --mok-warning-soft: rgba(212, 175, 55, 0.16);
   --mok-danger: #be123c;
-  --mok-danger-soft: rgba(190, 18, 60, 0.12);
+  --mok-danger-soft: rgba(190, 18, 60, 0.1);
 
   /* Semantic Alias Tokens */
   --color-bg: var(--mok-bg);
@@ -54,7 +66,7 @@
   --color-surface-subtle: var(--mok-surface-subtle);
   --color-surface-raised: var(--mok-card-bg);
   --color-surface-overlay: var(--mok-surface-overlay);
-  --color-backdrop: rgba(5, 9, 27, 0.72);
+  --color-backdrop: rgba(15, 32, 66, 0.56);
   --color-text: var(--mok-text);
   --color-text-muted: var(--mok-muted);
   --color-border: var(--mok-border);
@@ -70,10 +82,10 @@
   --color-warning-soft: var(--mok-warning-soft);
   --color-error: var(--mok-danger);
   --color-error-soft: var(--mok-danger-soft);
-  --color-hero-bg: #05091b;
-  --color-hero-text: #f8f7ff;
-  --color-hero-muted: #d2cfe8;
-  --color-media-base: #0b1230;
+  --color-hero-bg: #fbfbfd;
+  --color-hero-text: #0f2042;
+  --color-hero-muted: #242936;
+  --color-media-base: #0f2042;
 
   /* Spacing Scale (strict: 4, 8, 12, 16, 24, 32, 48, 64, 96px) */
   --space-1: 4px;
@@ -87,17 +99,18 @@
   --space-24: 96px;
 
   /* Layout & Grid */
-  --container-max: 1200px;
+  --container-max: 1240px;
   --gutter-mobile: 16px;
   --gutter-desktop: 24px;
-  --section-pad-mobile: 48px;
+  --section-pad-mobile: 56px;
   --section-pad-desktop: 96px;
-  --measure-max: 70ch;
+  --measure-max: 68ch;
   --height-control: 44px;
 
-  /* Typography Scale (12, 14, 16, 20, 24, 32, 48px | weights: 400, 500, 700) */
+  /* Typography Scale */
   --mok-font-fa: "Vazirmatn", system-ui, sans-serif;
-  --mok-font-en: "Plus Jakarta Sans", "Manrope", system-ui, sans-serif;
+  --mok-font-en: "Plus Jakarta Sans", system-ui, sans-serif;
+  --mok-font-display: "Cormorant Garamond", "Vazirmatn", Georgia, serif;
   --mok-font-active: "Vazirmatn", "Plus Jakarta Sans", system-ui, sans-serif;
   --mok-font-mono: "JetBrains Mono", ui-monospace, monospace;
   --mok-base-size: 16px;
@@ -109,22 +122,22 @@
   --text-xl: 24px;
   --text-2xl: 32px;
   --text-3xl: 48px;
-  --leading-body: 1.5;
-  --leading-heading: 1.28;
+  --leading-body: 1.65;
+  --leading-heading: 1.24;
 
   /* Radius Scale (8px controls, 12px cards/modals) */
   --radius-control: 8px;
   --radius-card: 12px;
-  --radius-modal: 12px;
+  --radius-modal: 14px;
   --mok-radius-sm: 8px;
-  --mok-radius-md: 8px;
+  --mok-radius-md: 10px;
   --mok-radius-lg: 12px;
   --mok-btn-radius: 8px;
 
-  /* Soft Layered Shadows (low-opacity 4–12%; light-surface depth in dark mode) */
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.12), 0 4px 8px rgba(15, 23, 42, 0.05);
+  /* Delicate Warm Shadows for Ivory Surfaces */
+  --shadow-sm: 0 2px 10px rgba(15, 32, 66, 0.05), 0 1px 2px rgba(15, 32, 66, 0.03);
+  --shadow-md: 0 8px 24px rgba(15, 32, 66, 0.08), 0 2px 6px rgba(212, 175, 55, 0.08);
+  --shadow-lg: 0 18px 42px rgba(15, 32, 66, 0.12), 0 4px 12px rgba(212, 175, 55, 0.1);
   --mok-shadow-xs: var(--shadow-sm);
   --mok-shadow-sm: var(--shadow-sm);
   --mok-shadow-md: var(--shadow-md);
@@ -144,7 +157,7 @@
   --motion-perspective: 1000px;
   --motion-tilt-max: 5deg;
 
-  /* Layer Depth (base -> raised -> overlay -> modal -> toast) */
+  /* Layer Depth */
   --z-base: 0;
   --z-raised: 10;
   --z-header: 40;
@@ -158,18 +171,17 @@
 }
 
 .dark {
-  --mok-surface-subtle: rgba(196, 176, 255, 0.08);
+  --mok-surface-subtle: rgba(212, 175, 55, 0.08);
   --mok-surface-raised: #111b40;
   --mok-surface-overlay: #162250;
-  --mok-border-strong: rgba(196, 176, 255, 0.38);
-  --mok-accent-soft: rgba(113, 56, 245, 0.22);
+  --mok-border-strong: rgba(229, 193, 88, 0.36);
+  --mok-accent-soft: rgba(212, 175, 55, 0.18);
   --mok-success: #34d399;
   --mok-success-soft: rgba(52, 211, 153, 0.14);
   --mok-warning: #fbbf24;
   --mok-warning-soft: rgba(251, 191, 36, 0.14);
   --mok-danger: #fb7185;
   --mok-danger-soft: rgba(251, 113, 133, 0.14);
-  /* Subtle depth in dark mode via lighter surface elevation + minimal shadows */
   --shadow-sm: 0 1px 2px rgba(2, 4, 16, 0.12);
   --shadow-md: 0 4px 12px rgba(2, 4, 16, 0.12);
   --shadow-lg: 0 12px 28px rgba(2, 4, 16, 0.18);
@@ -708,7 +720,111 @@ body {
 }
 
 .mok-hero-text-shadow {
-  text-shadow: 0 2px 16px rgba(5, 9, 27, 0.72), 0 1px 4px rgba(5, 9, 27, 0.85);
+  text-shadow: none;
+}
+
+.mok-font-serif {
+  font-family: var(--mok-font-display);
+}
+
+.mok-gold-divider {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0) 0%, rgba(212, 175, 55, 0.72) 50%, rgba(212, 175, 55, 0) 100%);
+}
+
+.mok-ivory-surface {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfbfd 55%, #f7f5ef 100%);
+}
+
+.mok-card-gold {
+  background-color: #ffffff;
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(15, 32, 66, 0.05);
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+
+.mok-card-gold:hover {
+  transform: translateY(-3px);
+  border-color: rgba(197, 155, 39, 0.75);
+  box-shadow: 0 12px 30px rgba(15, 32, 66, 0.09), 0 2px 8px rgba(212, 175, 55, 0.14);
+}
+
+.mok-btn-navy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 24px;
+  border-radius: 8px;
+  background-color: #0f2042;
+  color: #e5c158;
+  border: 1px solid #0f2042;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(15, 32, 66, 0.18);
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.mok-btn-navy:hover:not(:disabled) {
+  background-color: #152b52;
+  border-color: #d4af37;
+  color: #f3d77c;
+}
+
+.mok-btn-navy:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.mok-btn-gold-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 24px;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #0f2042;
+  border: 1px solid #c59b27;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.mok-btn-gold-outline:hover:not(:disabled) {
+  background-color: #f9faf2;
+  border-color: #0f2042;
+}
+
+.mok-btn-gold-outline:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.mok-gold-text {
+  color: #8a6d1b;
+}
+
+.mok-navy-text {
+  color: #0f2042;
 }
 
 /* Respect reduced motion preferences */

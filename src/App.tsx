@@ -1,12 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import type { AdminRole, CmsState, Locale, VideoItem } from './types/cms';
+import type { AdminRole, CmsState, Locale, ThemeConfig, VideoItem } from './types/cms';
 import { api } from './lib/api';
 import { applyDocumentTheme } from './lib/theme';
 import { pageTransitionVariants } from './lib/motion';
 import { MokMotionProvider } from './components/motion/MokMotion';
 import { PublicShell } from './components/public/PublicShell';
 import { HomeSections } from './components/public/HomeSections';
+import {
+  ArtistsPage,
+  EducationPage,
+  EventDetailPage,
+  EventsPage,
+  OrganizationDetailPage,
+  OrganizationsPage,
+} from './components/public/DirectoryPages';
+import { NetworkModals, type ActiveModalType } from './components/public/NetworkModals';
 import {
   AboutPage,
   ContactPage,
@@ -25,6 +34,46 @@ import { SeoHead } from './components/shared/SeoHead';
 import { FeedbackNotice } from './components/shared/UiPrimitives';
 import { AdminAuthScreen } from './components/admin/AdminAuthScreen';
 import { AdminDashboard } from './components/admin/AdminDashboard';
+
+const MOKPRO_IVORY_THEME: ThemeConfig = {
+  id: 'mokpro-ivory-gold',
+  name: { fa: 'هویت رسمی عاجی، سرمه‌ای و طلایی', en: 'MOKPRO Ivory, Navy & Gold' },
+  mode: 'light',
+  colors: {
+    primary: '#0F2042',
+    secondary: '#152B52',
+    accent: '#C59B27',
+    background: '#FBFBFD',
+    surface: '#FFFFFF',
+    cardBg: '#FFFFFF',
+    text: '#0B0F19',
+    mutedText: '#4B5563',
+    border: 'rgba(212, 175, 55, 0.28)',
+    buttonBg: '#0F2042',
+    buttonText: '#E5C158',
+    buttonHover: '#152B52',
+    navBg: 'rgba(255, 255, 255, 0.9)',
+    navText: '#0F2042',
+    footerBg: '#0F2042',
+    footerText: '#F7F5EF',
+    gradientStart: '#FFFFFF',
+    gradientEnd: '#F7F5EF',
+  },
+  typography: {
+    fontFa: 'Vazirmatn',
+    fontEn: 'Plus Jakarta Sans',
+    baseSize: 16,
+    headingScale: 1,
+  },
+  layout: {
+    radiusSm: 8,
+    radiusMd: 10,
+    radiusLg: 12,
+    buttonShape: 'rounded',
+    sectionSpacing: 88,
+    shadowMode: 'subtle',
+  },
+};
 
 const BOOKMARKS_KEY = 'mok_visitor_bookmarks';
 
@@ -56,6 +105,7 @@ export default function App() {
     totpEnabled?: boolean;
   } | null>(null);
   const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
+  const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [bookmarks, setBookmarks] = useState<VisitorBookmarks>(readBookmarks);
   const [loadError, setLoadError] = useState('');
@@ -144,11 +194,10 @@ export default function App() {
 
   const effectiveState = previewDraft || publicState;
 
-  // Apply dynamic theme CSS variables + RTL/LTR document direction
+  // Apply luminous MOKPRO Ivory, Navy & Gold theme on public routes + RTL/LTR document direction
   useEffect(() => {
-    if (!effectiveState) {
-      document.documentElement.lang = locale;
-      document.documentElement.dir = locale === 'fa' ? 'rtl' : 'ltr';
+    if (!effectiveState || !currentPath.startsWith('/admin')) {
+      applyDocumentTheme(MOKPRO_IVORY_THEME, locale);
       return;
     }
     const theme =
@@ -157,7 +206,7 @@ export default function App() {
     if (theme) {
       applyDocumentTheme(theme, locale);
     }
-  }, [effectiveState, locale]);
+  }, [effectiveState, locale, currentPath]);
 
   // Admin Console Route (/admin)
   if (currentPath.startsWith('/admin') && !previewDraft) {
@@ -303,6 +352,62 @@ export default function App() {
           locale={locale}
           onNavigate={navigate}
           onPlayVideo={(vid) => setActiveVideo(vid)}
+          onOpenJoinModal={() => setActiveModal({ type: 'join' })}
+          onOpenRegisterOrgModal={() => setActiveModal({ type: 'register_org' })}
+          onOpenRegisterEventModal={(event) => setActiveModal({ type: 'register_event', event })}
+          onOpenArtistModal={(artist) => setActiveModal({ type: 'artist_profile', artist })}
+        />
+      );
+    }
+    if (currentPath === '/organizations') {
+      return (
+        <OrganizationsPage
+          locale={locale}
+          onNavigate={navigate}
+          onOpenRegisterOrg={() => setActiveModal({ type: 'register_org' })}
+        />
+      );
+    }
+    if (currentPath.startsWith('/organizations/')) {
+      const slug = decodeURIComponent(currentPath.slice('/organizations/'.length));
+      return (
+        <OrganizationDetailPage
+          slug={slug}
+          locale={locale}
+          onNavigate={navigate}
+          onOpenRegisterOrg={() => setActiveModal({ type: 'register_org' })}
+        />
+      );
+    }
+    if (currentPath === '/events') {
+      return (
+        <EventsPage
+          locale={locale}
+          onNavigate={navigate}
+          onOpenRegisterEvent={(event) => setActiveModal({ type: 'register_event', event })}
+        />
+      );
+    }
+    if (currentPath.startsWith('/events/')) {
+      const slug = decodeURIComponent(currentPath.slice('/events/'.length));
+      return (
+        <EventDetailPage
+          slug={slug}
+          locale={locale}
+          onNavigate={navigate}
+          onOpenRegisterEvent={(event) => setActiveModal({ type: 'register_event', event })}
+        />
+      );
+    }
+    if (currentPath === '/education') {
+      return <EducationPage locale={locale} onNavigate={navigate} />;
+    }
+    if (currentPath === '/artists') {
+      return (
+        <ArtistsPage
+          locale={locale}
+          onOpenArtistModal={(artist) => setActiveModal({ type: 'artist_profile', artist })}
+          onOpenJoinModal={() => setActiveModal({ type: 'join' })}
         />
       );
     }
@@ -430,6 +535,7 @@ export default function App() {
             onNavigate={navigate}
             onToggleLocale={setLocale}
             onOpenSearch={() => setSearchOpen(true)}
+            onOpenJoinModal={() => setActiveModal({ type: 'join' })}
             previewBanner={
               previewDraft
                 ? {
@@ -455,6 +561,12 @@ export default function App() {
             </AnimatePresence>
           </PublicShell>
         </div>
+        <NetworkModals
+          modal={activeModal}
+          locale={locale}
+          onClose={() => setActiveModal(null)}
+          onSwitchModal={(next) => setActiveModal(next)}
+        />
         <GlobalSearchModal
           open={searchOpen}
           state={effectiveState}
