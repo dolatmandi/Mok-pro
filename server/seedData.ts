@@ -1,6 +1,6 @@
 import type { CmsState, ThemeConfig, AnalyticsSummary, ContactInfo, QuickAccessItem } from '../src/types/cms.ts';
 
-export const OFFICIAL_LOGO_URL = '/assets/aistudio/Picsart_26-12-14_21-08-56-136_6939cd85.png';
+export const OFFICIAL_LOGO_URL = '/assets/brand/mokpro-logo-512.webp';
 export const HERO_ARTWORK_URL = '/assets/aistudio/mokpro_hero_taq_bostan_enhanced.png';
 
 export const BUILT_IN_IMAGES = {

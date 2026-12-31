@@ -1,21 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import type { AdminRole, CmsState, Locale, ThemeConfig, VideoItem } from './types/cms';
-import { api } from './lib/api';
+import type {
+  CmsState,
+  CommunityFeedbackPublic,
+  ThemeConfig,
+  VideoItem,
+} from './types/cms';
+import { api, setAuthToken } from './lib/api';
 import { applyDocumentTheme } from './lib/theme';
 import { pageTransitionVariants } from './lib/motion';
 import { MokMotionProvider } from './components/motion/MokMotion';
 import { PublicShell } from './components/public/PublicShell';
 import { HomeSections } from './components/public/HomeSections';
-import {
-  ArtistsPage,
-  EducationPage,
-  EventDetailPage,
-  EventsPage,
-  OrganizationDetailPage,
-  OrganizationsPage,
-} from './components/public/DirectoryPages';
-import { NetworkModals, type ActiveModalType } from './components/public/NetworkModals';
 import {
   AboutPage,
   ContactPage,
@@ -31,9 +27,18 @@ import {
 import { VideoPlayerModal } from './components/public/VideoPlayerModal';
 import { GlobalSearchModal, type VisitorBookmarks } from './components/public/GlobalSearchModal';
 import { SeoHead } from './components/shared/SeoHead';
+import { BrandLoadingScreen } from './components/shared/BrandLoadingScreen';
 import { FeedbackNotice } from './components/shared/UiPrimitives';
 import { AdminAuthScreen } from './components/admin/AdminAuthScreen';
 import { AdminDashboard } from './components/admin/AdminDashboard';
+import {
+  InlineCmsProvider,
+  useInlineCms,
+  type InlineAdminUser,
+} from './components/inline/InlineCmsContext';
+import { InlineAdminBar } from './components/inline/InlineEditorUI';
+import { InlineEditModal } from './components/inline/InlineEditModal';
+import { InlineLoginModal } from './components/inline/InlineLoginModal';
 
 const MOKPRO_IVORY_THEME: ThemeConfig = {
   id: 'mokpro-ivory-gold',
@@ -43,21 +48,21 @@ const MOKPRO_IVORY_THEME: ThemeConfig = {
     primary: '#0F2042',
     secondary: '#152B52',
     accent: '#C59B27',
-    background: '#FBFBFD',
+    background: '#F8F5EC',
     surface: '#FFFFFF',
     cardBg: '#FFFFFF',
-    text: '#0B0F19',
+    text: '#0B1530',
     mutedText: '#4B5563',
     border: 'rgba(212, 175, 55, 0.28)',
     buttonBg: '#0F2042',
     buttonText: '#E5C158',
     buttonHover: '#152B52',
-    navBg: 'rgba(255, 255, 255, 0.9)',
+    navBg: 'rgba(255, 255, 255, 0.92)',
     navText: '#0F2042',
-    footerBg: '#0F2042',
-    footerText: '#F7F5EF',
+    footerBg: '#0B1530',
+    footerText: '#F8F5EC',
     gradientStart: '#FFFFFF',
-    gradientEnd: '#F7F5EF',
+    gradientEnd: '#F8F5EC',
   },
   typography: {
     fontFa: 'Vazirmatn',
@@ -76,6 +81,14 @@ const MOKPRO_IVORY_THEME: ThemeConfig = {
 };
 
 const BOOKMARKS_KEY = 'mok_visitor_bookmarks';
+const PERSIAN_LOCALE = 'fa' as const;
+
+const LEGACY_SECTION_REDIRECTS: Record<string, string> = {
+  '/organizations': 'organizations',
+  '/events': 'events',
+  '/education': 'activities',
+  '/artists': 'artists',
+};
 
 function readBookmarks(): VisitorBookmarks {
   try {
@@ -91,21 +104,186 @@ function readBookmarks(): VisitorBookmarks {
   }
 }
 
+interface PublicFrameProps {
+  effectiveState: CmsState;
+  approvedFeedback: CommunityFeedbackPublic[];
+  currentPath: string;
+  navigate: (path: string) => void;
+  setSearchOpen: (open: boolean) => void;
+  setActiveVideo: (video: VideoItem | null) => void;
+  bookmarks: VisitorBookmarks;
+  toggleBookmarkNews: (id: string) => void;
+  onOpenAdminDashboard: () => void;
+  onExitDraftPreview?: () => void;
+  loginOpen: boolean;
+  onCloseLogin: () => void;
+  onAuthenticated: (user: InlineAdminUser) => void;
+}
+
+function PublicFrame({
+  effectiveState,
+  approvedFeedback,
+  currentPath,
+  navigate,
+  setSearchOpen,
+  setActiveVideo,
+  bookmarks,
+  toggleBookmarkNews,
+  onOpenAdminDashboard,
+  onExitDraftPreview,
+  loginOpen,
+  onCloseLogin,
+  onAuthenticated,
+}: PublicFrameProps) {
+  const { previewDevice, adminUser, canEdit } = useInlineCms();
+  const isFramed = Boolean((adminUser && canEdit) || onExitDraftPreview) && previewDevice !== 'desktop';
+
+  const frameClass =
+    isFramed && previewDevice === 'mobile'
+      ? 'max-w-[390px] mx-auto border-x shadow-2xl bg-[#F8F5EC]'
+      : isFramed && previewDevice === 'tablet'
+        ? 'max-w-[768px] mx-auto border-x shadow-2xl bg-[#F8F5EC]'
+        : '';
+
+  const renderPage = () => {
+    if (currentPath === '/') {
+      return (
+        <HomeSections
+          state={effectiveState}
+          approvedFeedback={approvedFeedback}
+          onNavigate={navigate}
+          onPlayVideo={(vid) => setActiveVideo(vid)}
+        />
+      );
+    }
+    if (currentPath === '/download') {
+      return <DownloadPage state={effectiveState} locale={PERSIAN_LOCALE} onNavigate={navigate} />;
+    }
+    if (currentPath === '/about') {
+      return <AboutPage state={effectiveState} locale={PERSIAN_LOCALE} onNavigate={navigate} />;
+    }
+    if (currentPath === '/videos') {
+      return (
+        <VideosPage
+          state={effectiveState}
+          locale={PERSIAN_LOCALE}
+          onNavigate={navigate}
+          onPlayVideo={(vid) => setActiveVideo(vid)}
+        />
+      );
+    }
+    if (currentPath === '/faq') {
+      return <FaqPage state={effectiveState} locale={PERSIAN_LOCALE} onNavigate={navigate} />;
+    }
+    if (currentPath === '/news') {
+      return <NewsListPage state={effectiveState} locale={PERSIAN_LOCALE} onNavigate={navigate} />;
+    }
+    if (currentPath.startsWith('/news/')) {
+      const slug = decodeURIComponent(currentPath.slice('/news/'.length));
+      return (
+        <NewsDetailPage
+          state={effectiveState}
+          locale={PERSIAN_LOCALE}
+          slug={slug}
+          onNavigate={navigate}
+          bookmarkedNewsIds={bookmarks.newsIds}
+          onToggleBookmarkNews={toggleBookmarkNews}
+        />
+      );
+    }
+    if (currentPath === '/contact') {
+      return <ContactPage state={effectiveState} locale={PERSIAN_LOCALE} onNavigate={navigate} />;
+    }
+    if (currentPath === '/terms') {
+      return <LegalPage state={effectiveState} locale={PERSIAN_LOCALE} slug="terms" onNavigate={navigate} />;
+    }
+    if (currentPath === '/privacy') {
+      return <LegalPage state={effectiveState} locale={PERSIAN_LOCALE} slug="privacy" onNavigate={navigate} />;
+    }
+
+    const normalizedSlug = decodeURIComponent(
+      currentPath.replace(/^\/pages\//, '/').replace(/^\//, '').replace(/\/$/, '')
+    );
+    const dynamicPage = effectiveState.pages.find(
+      (p) => p.slug === normalizedSlug && p.slug !== 'home' && p.published !== false
+    );
+    if (dynamicPage) {
+      return (
+        <CustomPageView
+          state={effectiveState}
+          locale={PERSIAN_LOCALE}
+          page={dynamicPage}
+          onNavigate={navigate}
+        />
+      );
+    }
+
+    return (
+      <NotFoundPage
+        locale={PERSIAN_LOCALE}
+        onNavigate={navigate}
+        onOpenSearch={() => setSearchOpen(true)}
+      />
+    );
+  };
+
+  return (
+    <div className={isFramed ? 'min-h-screen bg-[#0B1530]/10' : ''}>
+      <SeoHead state={effectiveState} currentPath={currentPath} />
+      <InlineAdminBar onOpenDashboard={onOpenAdminDashboard} />
+      {onExitDraftPreview && (
+        <div className="bg-[#0F2042] text-[#E5C158] border-b border-[#D4AF37]/30 px-4 py-2 text-xs flex items-center justify-center gap-3">
+          <span>پیش‌نمایش پیش‌نویس پنل مدیریت</span>
+          <button
+            type="button"
+            onClick={onExitDraftPreview}
+            className="h-7 px-3 rounded-md bg-[#D4AF37] text-[#0B1530] font-bold cursor-pointer hover:bg-[#E5C158]"
+          >
+            بازگشت به داشبورد
+          </button>
+        </div>
+      )}
+      <div className={frameClass} style={frameClass ? { borderColor: 'rgba(212,175,55,0.35)' } : undefined}>
+        <PublicShell
+          state={effectiveState}
+          currentPath={currentPath}
+          onNavigate={navigate}
+          onOpenSearch={() => setSearchOpen(true)}
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={currentPath}
+              variants={pageTransitionVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+            >
+              {renderPage()}
+            </motion.div>
+          </AnimatePresence>
+        </PublicShell>
+      </div>
+      <InlineEditModal state={effectiveState} />
+      <InlineLoginModal
+        open={loginOpen}
+        logoUrl={effectiveState.settings.logoUrl}
+        onClose={onCloseLogin}
+        onAuthenticated={onAuthenticated}
+        onOpenFullAdmin={onOpenAdminDashboard}
+      />
+    </div>
+  );
+}
+
 export default function App() {
   const [currentPath, setCurrentPath] = useState(() => window.location.pathname || '/');
-  const [locale, setLocale] = useState<Locale>('fa');
   const [publicState, setPublicState] = useState<CmsState | null>(null);
+  const [workingState, setWorkingState] = useState<CmsState | null>(null);
+  const [approvedFeedback, setApprovedFeedback] = useState<CommunityFeedbackPublic[]>([]);
   const [previewDraft, setPreviewDraft] = useState<CmsState | null>(null);
-  const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
-  const [adminUser, setAdminUser] = useState<{
-    id: string;
-    email: string;
-    name: string;
-    role: AdminRole;
-    totpEnabled?: boolean;
-  } | null>(null);
+  const [adminUser, setAdminUser] = useState<InlineAdminUser | null>(null);
+  const [loginOpen, setLoginOpen] = useState(false);
   const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
-  const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [bookmarks, setBookmarks] = useState<VisitorBookmarks>(readBookmarks);
   const [loadError, setLoadError] = useState('');
@@ -148,9 +326,11 @@ export default function App() {
     try {
       const res = await api.getPublicSite();
       setPublicState(res.state);
+      setWorkingState(res.state);
+      setApprovedFeedback(res.approvedFeedback || []);
       setLoadError('');
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Unable to load website');
+      setLoadError(err instanceof Error ? err.message : 'خطا در بارگذاری وب‌سایت');
     }
   }, []);
 
@@ -165,6 +345,34 @@ export default function App() {
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
+
+  const scrollToSection = useCallback((sectionId: string) => {
+    window.setTimeout(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 180);
+  }, []);
+
+  // Redirect retired directory subpaths cleanly to the corresponding homepage showcase section
+  useEffect(() => {
+    if (currentPath.startsWith('/organizations/')) {
+      window.history.replaceState({}, '', '/#organizations');
+      setCurrentPath('/');
+      scrollToSection('organizations');
+      return;
+    }
+    if (currentPath.startsWith('/events/')) {
+      window.history.replaceState({}, '', '/#events');
+      setCurrentPath('/');
+      scrollToSection('events');
+      return;
+    }
+    const targetSection = LEGACY_SECTION_REDIRECTS[currentPath];
+    if (targetSection) {
+      window.history.replaceState({}, '', `/#${targetSection}`);
+      setCurrentPath('/');
+      scrollToSection(targetSection);
+    }
+  }, [currentPath, scrollToSection]);
 
   // Ctrl+K / Cmd+K global search shortcut on public site
   useEffect(() => {
@@ -185,28 +393,55 @@ export default function App() {
     api.recordVisit(currentPath);
   }, [currentPath, previewDraft]);
 
-  const navigate = useCallback((path: string) => {
-    if (!path.startsWith('/')) return;
-    window.history.pushState({}, '', path);
-    setCurrentPath(path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  const navigate = useCallback(
+    (path: string) => {
+      if (!path) return;
+      if (path.startsWith('http://') || path.startsWith('https://')) {
+        window.location.assign(path);
+        return;
+      }
+      if (path.startsWith('/#')) {
+        const targetId = path.slice(2);
+        window.history.pushState({}, '', path);
+        setCurrentPath('/');
+        scrollToSection(targetId);
+        return;
+      }
+      if (!path.startsWith('/')) return;
+      window.history.pushState({}, '', path);
+      setCurrentPath(path);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [scrollToSection]
+  );
 
-  const effectiveState = previewDraft || publicState;
+  const effectiveState = previewDraft || workingState || publicState;
 
-  // Apply luminous MOKPRO Ivory, Navy & Gold theme on public routes + RTL/LTR document direction
+  // Apply official Persian RTL MOKPRO Ivory, Navy & Gold theme consistently
   useEffect(() => {
     if (!effectiveState || !currentPath.startsWith('/admin')) {
-      applyDocumentTheme(MOKPRO_IVORY_THEME, locale);
+      applyDocumentTheme(MOKPRO_IVORY_THEME, PERSIAN_LOCALE);
       return;
     }
     const theme =
       effectiveState.themes.find((th) => th.id === effectiveState.activeThemeId) ||
       effectiveState.themes[0];
     if (theme) {
-      applyDocumentTheme(theme, locale);
+      applyDocumentTheme(theme, PERSIAN_LOCALE);
     }
-  }, [effectiveState, locale, currentPath]);
+  }, [effectiveState, currentPath]);
+
+  const handleLogout = useCallback(async () => {
+    try {
+      await api.logout();
+    } catch {
+      // ignore
+    }
+    setAuthToken(null);
+    setAdminUser(null);
+    setPreviewDraft(null);
+    if (publicState) setWorkingState(publicState);
+  }, [publicState]);
 
   // Admin Console Route (/admin)
   if (currentPath.startsWith('/admin') && !previewDraft) {
@@ -214,8 +449,6 @@ export default function App() {
       return (
         <MokMotionProvider>
           <AdminAuthScreen
-            locale={locale}
-            onToggleLocale={setLocale}
             onAuthenticated={(u) => setAdminUser(u)}
             onBackHome={() => navigate('/')}
           />
@@ -227,17 +460,14 @@ export default function App() {
       <MokMotionProvider>
         <AdminDashboard
           user={adminUser}
-          locale={locale}
-          onToggleLocale={setLocale}
-          onPreviewDraft={(draft, device = 'desktop') => {
+          locale={PERSIAN_LOCALE}
+          onPreviewDraft={(draft) => {
             setPreviewDraft(draft);
-            setPreviewDevice(device);
             setCurrentPath('/');
           }}
           onPublishedChange={loadPublicSite}
           onExitToPublic={() => {
             setPreviewDraft(null);
-            setPreviewDevice('desktop');
             navigate('/');
           }}
           onLoggedOut={() => setAdminUser(null)}
@@ -245,7 +475,7 @@ export default function App() {
         />
         <VideoPlayerModal
           video={activeVideo}
-          locale={locale}
+          locale={PERSIAN_LOCALE}
           onClose={() => setActiveVideo(null)}
         />
       </MokMotionProvider>
@@ -254,24 +484,21 @@ export default function App() {
 
   if (loadError) {
     return (
-      <div
-        className="min-h-screen flex items-center justify-center p-6"
-        style={{ backgroundColor: 'var(--color-bg)', color: 'var(--color-text)' }}
-      >
-        <div className="mok-card space-y-6 max-w-md w-full text-center p-8">
-          <p className="mok-eyebrow">MOKPRO</p>
-          <h1 className="mok-h3 mok-headline">
-            {locale === 'fa' ? 'خطا در بارگذاری اطلاعات' : 'Unable to load website'}
-          </h1>
+      <div className="min-h-screen flex items-center justify-center p-6 bg-[#F8F5EC] text-[#0B1530]">
+        <div className="mok-card space-y-6 max-w-md w-full text-center p-8 bg-white border border-[#D4AF37]/30 rounded-2xl shadow-sm">
+          <p className="text-xs font-extrabold tracking-[0.2em] text-[#C59B27]" dir="ltr">
+            MOKPRO
+          </p>
+          <h1 className="text-xl font-black text-[#0F2042]">خطا در بارگذاری اطلاعات</h1>
           <FeedbackNotice tone="error" className="text-start">
             {loadError}
           </FeedbackNotice>
           <button
             type="button"
             onClick={loadPublicSite}
-            className="mok-btn-primary px-6"
+            className="h-11 px-6 rounded-lg bg-[#0F2042] hover:bg-[#152B52] text-[#E5C158] font-bold text-sm cursor-pointer"
           >
-            {locale === 'fa' ? 'تلاش مجدد' : 'Retry'}
+            تلاش مجدد
           </button>
         </div>
       </div>
@@ -279,298 +506,54 @@ export default function App() {
   }
 
   if (!effectiveState) {
-    return (
-      <div
-        className="min-h-screen flex flex-col"
-        style={{ backgroundColor: 'var(--color-bg)', color: 'var(--color-text)' }}
-        aria-busy="true"
-        aria-live="polite"
-      >
-        <div
-          className="h-16 border-b"
-          style={{
-            borderColor: 'var(--color-border)',
-            backgroundColor: 'var(--color-surface)',
-          }}
-        >
-          <div className="mok-container h-full flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div
-                className="w-9 h-9 rounded-lg animate-pulse"
-                style={{ backgroundColor: 'var(--color-surface-overlay)' }}
-              />
-              <div
-                className="w-24 h-4 rounded animate-pulse"
-                style={{ backgroundColor: 'var(--color-surface-overlay)' }}
-              />
-            </div>
-            <div className="hidden lg:flex items-center gap-6">
-              <div className="w-12 h-3 rounded animate-pulse" style={{ backgroundColor: 'var(--color-surface-overlay)' }} />
-              <div className="w-16 h-3 rounded animate-pulse" style={{ backgroundColor: 'var(--color-surface-overlay)' }} />
-              <div className="w-12 h-3 rounded animate-pulse" style={{ backgroundColor: 'var(--color-surface-overlay)' }} />
-              <div className="w-16 h-3 rounded animate-pulse" style={{ backgroundColor: 'var(--color-surface-overlay)' }} />
-            </div>
-            <div
-              className="w-28 h-11 rounded-lg animate-pulse"
-              style={{ backgroundColor: 'var(--color-accent-soft)' }}
-            />
-          </div>
-        </div>
-        <div className="flex-1 mok-container mok-section flex flex-col items-center justify-center space-y-6">
-          <div
-            className="w-24 h-24 rounded-xl animate-pulse"
-            style={{ backgroundColor: 'var(--color-surface-overlay)' }}
-          />
-          <div
-            className="w-64 h-12 rounded-lg animate-pulse"
-            style={{ backgroundColor: 'var(--color-surface-overlay)' }}
-          />
-          <div
-            className="w-96 max-w-full h-5 rounded animate-pulse"
-            style={{ backgroundColor: 'var(--color-surface-raised)' }}
-          />
-          <div className="flex gap-4 pt-2">
-            <div
-              className="w-36 h-11 rounded-lg animate-pulse"
-              style={{ backgroundColor: 'var(--color-accent-soft)' }}
-            />
-            <div
-              className="w-36 h-11 rounded-lg animate-pulse"
-              style={{ backgroundColor: 'var(--color-surface-overlay)' }}
-            />
-          </div>
-        </div>
-      </div>
-    );
+    return <BrandLoadingScreen />;
   }
-
-  const renderPage = () => {
-    if (currentPath === '/') {
-      return (
-        <HomeSections
-          state={effectiveState}
-          locale={locale}
-          onNavigate={navigate}
-          onPlayVideo={(vid) => setActiveVideo(vid)}
-          onOpenJoinModal={() => setActiveModal({ type: 'join' })}
-          onOpenRegisterOrgModal={() => setActiveModal({ type: 'register_org' })}
-          onOpenRegisterEventModal={(event) => setActiveModal({ type: 'register_event', event })}
-          onOpenArtistModal={(artist) => setActiveModal({ type: 'artist_profile', artist })}
-        />
-      );
-    }
-    if (currentPath === '/organizations') {
-      return (
-        <OrganizationsPage
-          locale={locale}
-          onNavigate={navigate}
-          onOpenRegisterOrg={() => setActiveModal({ type: 'register_org' })}
-        />
-      );
-    }
-    if (currentPath.startsWith('/organizations/')) {
-      const slug = decodeURIComponent(currentPath.slice('/organizations/'.length));
-      return (
-        <OrganizationDetailPage
-          slug={slug}
-          locale={locale}
-          onNavigate={navigate}
-          onOpenRegisterOrg={() => setActiveModal({ type: 'register_org' })}
-        />
-      );
-    }
-    if (currentPath === '/events') {
-      return (
-        <EventsPage
-          locale={locale}
-          onNavigate={navigate}
-          onOpenRegisterEvent={(event) => setActiveModal({ type: 'register_event', event })}
-        />
-      );
-    }
-    if (currentPath.startsWith('/events/')) {
-      const slug = decodeURIComponent(currentPath.slice('/events/'.length));
-      return (
-        <EventDetailPage
-          slug={slug}
-          locale={locale}
-          onNavigate={navigate}
-          onOpenRegisterEvent={(event) => setActiveModal({ type: 'register_event', event })}
-        />
-      );
-    }
-    if (currentPath === '/education') {
-      return <EducationPage locale={locale} onNavigate={navigate} />;
-    }
-    if (currentPath === '/artists') {
-      return (
-        <ArtistsPage
-          locale={locale}
-          onOpenArtistModal={(artist) => setActiveModal({ type: 'artist_profile', artist })}
-          onOpenJoinModal={() => setActiveModal({ type: 'join' })}
-        />
-      );
-    }
-    if (currentPath === '/download') {
-      return <DownloadPage state={effectiveState} locale={locale} onNavigate={navigate} />;
-    }
-    if (currentPath === '/about') {
-      return <AboutPage state={effectiveState} locale={locale} onNavigate={navigate} />;
-    }
-    if (currentPath === '/videos') {
-      return (
-        <VideosPage
-          state={effectiveState}
-          locale={locale}
-          onNavigate={navigate}
-          onPlayVideo={(vid) => setActiveVideo(vid)}
-        />
-      );
-    }
-    if (currentPath === '/faq') {
-      return <FaqPage state={effectiveState} locale={locale} onNavigate={navigate} />;
-    }
-    if (currentPath === '/news') {
-      return <NewsListPage state={effectiveState} locale={locale} onNavigate={navigate} />;
-    }
-    if (currentPath.startsWith('/news/')) {
-      const slug = decodeURIComponent(currentPath.slice('/news/'.length));
-      return (
-        <NewsDetailPage
-          state={effectiveState}
-          locale={locale}
-          slug={slug}
-          onNavigate={navigate}
-          bookmarkedNewsIds={bookmarks.newsIds}
-          onToggleBookmarkNews={toggleBookmarkNews}
-        />
-      );
-    }
-    if (currentPath === '/contact') {
-      return <ContactPage state={effectiveState} locale={locale} onNavigate={navigate} />;
-    }
-    if (currentPath === '/terms') {
-      return <LegalPage state={effectiveState} locale={locale} slug="terms" onNavigate={navigate} />;
-    }
-    if (currentPath === '/privacy') {
-      return <LegalPage state={effectiveState} locale={locale} slug="privacy" onNavigate={navigate} />;
-    }
-
-    // Dynamic CMS Custom Pages (e.g., /organizations, /events, /education, /artists, /:slug)
-    const normalizedSlug = decodeURIComponent(
-      currentPath.replace(/^\/pages\//, '/').replace(/^\//, '').replace(/\/$/, '')
-    );
-    const dynamicPage = effectiveState.pages.find(
-      (p) => p.slug === normalizedSlug && p.slug !== 'home' && p.published !== false
-    );
-    if (dynamicPage) {
-      return (
-        <CustomPageView
-          state={effectiveState}
-          locale={locale}
-          page={dynamicPage}
-          onNavigate={navigate}
-        />
-      );
-    }
-
-    return (
-      <NotFoundPage
-        locale={locale}
-        onNavigate={navigate}
-        onOpenSearch={() => setSearchOpen(true)}
-      />
-    );
-  };
-
-  const previewWidthClass =
-    previewDraft && previewDevice === 'mobile'
-      ? 'max-w-[390px] mx-auto border-x shadow-2xl'
-      : previewDraft && previewDevice === 'tablet'
-        ? 'max-w-[768px] mx-auto border-x shadow-2xl'
-        : '';
 
   return (
     <MokMotionProvider>
-      <div
-        className={previewDraft && previewDevice !== 'desktop' ? 'min-h-screen' : ''}
-        style={previewDraft && previewDevice !== 'desktop' ? { backgroundColor: 'var(--color-media-base)' } : undefined}
+      <InlineCmsProvider
+        adminUser={adminUser}
+        workingState={effectiveState}
+        setWorkingState={(next) => {
+          if (previewDraft) {
+            setPreviewDraft(next);
+          } else {
+            setWorkingState(next);
+          }
+        }}
+        onPublishedRefresh={loadPublicSite}
+        onAdminLoginOpen={() => setLoginOpen(true)}
+        onAdminLogout={handleLogout}
       >
-        <SeoHead state={effectiveState} locale={locale} currentPath={currentPath} />
-        {previewDraft && (
-          <div
-            className="px-4 py-2 text-xs flex items-center justify-center gap-2 border-b"
-            style={{
-              backgroundColor: 'var(--mok-footer-bg)',
-              color: 'var(--mok-hero-text, #f8f7ff)',
-              borderColor: 'var(--color-border)',
-            }}
-          >
-            {(['desktop', 'tablet', 'mobile'] as const).map((dev) => (
-              <button
-                key={dev}
-                type="button"
-                onClick={() => setPreviewDevice(dev)}
-                className="min-h-11 px-3 rounded-lg cursor-pointer capitalize transition-colors"
-                style={
-                  previewDevice === dev
-                    ? {
-                        backgroundColor: 'var(--color-primary)',
-                        color: 'var(--color-primary-text)',
-                        fontWeight: 700,
-                      }
-                    : { color: 'var(--color-hero-muted)' }
+        <PublicFrame
+          effectiveState={effectiveState}
+          approvedFeedback={approvedFeedback}
+          currentPath={currentPath}
+          navigate={navigate}
+          setSearchOpen={setSearchOpen}
+          setActiveVideo={setActiveVideo}
+          bookmarks={bookmarks}
+          toggleBookmarkNews={toggleBookmarkNews}
+          onOpenAdminDashboard={() => {
+            setPreviewDraft(null);
+            navigate('/admin');
+          }}
+          onExitDraftPreview={
+            previewDraft
+              ? () => {
+                  setPreviewDraft(null);
+                  setCurrentPath('/admin');
                 }
-              >
-                {dev}
-              </button>
-            ))}
-          </div>
-        )}
-        <div className={previewWidthClass} style={previewWidthClass ? { borderColor: 'var(--color-border)' } : undefined}>
-          <PublicShell
-            state={effectiveState}
-            locale={locale}
-            currentPath={currentPath}
-            onNavigate={navigate}
-            onToggleLocale={setLocale}
-            onOpenSearch={() => setSearchOpen(true)}
-            onOpenJoinModal={() => setActiveModal({ type: 'join' })}
-            previewBanner={
-              previewDraft
-                ? {
-                    onExitPreview: () => {
-                      setPreviewDraft(null);
-                      setPreviewDevice('desktop');
-                      setCurrentPath('/admin');
-                    },
-                  }
-                : undefined
-            }
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={currentPath}
-                variants={pageTransitionVariants}
-                initial="initial"
-                animate="animate"
-                exit="exit"
-              >
-                {renderPage()}
-              </motion.div>
-            </AnimatePresence>
-          </PublicShell>
-        </div>
-        <NetworkModals
-          modal={activeModal}
-          locale={locale}
-          onClose={() => setActiveModal(null)}
-          onSwitchModal={(next) => setActiveModal(next)}
+              : undefined
+          }
+          loginOpen={loginOpen}
+          onCloseLogin={() => setLoginOpen(false)}
+          onAuthenticated={(u) => setAdminUser(u)}
         />
         <GlobalSearchModal
           open={searchOpen}
           state={effectiveState}
-          locale={locale}
+          locale={PERSIAN_LOCALE}
           bookmarks={bookmarks}
           onClose={() => setSearchOpen(false)}
           onNavigate={navigate}
@@ -579,13 +562,13 @@ export default function App() {
         <VideoPlayerModal
           video={activeVideo}
           allVideos={effectiveState.videos}
-          locale={locale}
+          locale={PERSIAN_LOCALE}
           isBookmarked={activeVideo ? bookmarks.videoIds.includes(activeVideo.id) : false}
           onToggleBookmark={toggleBookmarkVideo}
           onSelectVideo={(rv) => setActiveVideo(rv)}
           onClose={() => setActiveVideo(null)}
         />
-      </div>
+      </InlineCmsProvider>
     </MokMotionProvider>
   );
 }

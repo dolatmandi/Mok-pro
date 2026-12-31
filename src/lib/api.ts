@@ -89,6 +89,16 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  submitFeedback: (payload: { name: string; phone: string; message: string; website?: string }) =>
+    requestJson<{ ok: boolean }>('/api/public/feedback', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  submitFaqQuestion: (payload: { name: string; contact: string; question: string; website?: string }) =>
+    requestJson<{ ok: boolean }>('/api/public/faq-submit', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   trackVideoView: (videoId: string) =>
     fetch(`/api/public/video/${encodeURIComponent(videoId)}/view`, {
       method: 'POST',
@@ -156,6 +166,40 @@ export const api = {
     requestJson<AdminDashboardPayload>('/api/admin/publish', {
       method: 'POST',
       body: JSON.stringify({ label }),
+    }),
+  inlinePublish: (draft: CmsState, label?: string) =>
+    requestJson<AdminDashboardPayload>('/api/admin/inline/publish', {
+      method: 'POST',
+      body: JSON.stringify({ draft, label }),
+    }),
+  moderateFeedback: (
+    id: string,
+    payload: { status?: 'pending' | 'approved' | 'rejected'; name?: string; message?: string }
+  ) =>
+    requestJson<AdminDashboardPayload>(`/api/admin/feedback/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  deleteFeedback: (id: string) =>
+    requestJson<AdminDashboardPayload>(`/api/admin/feedback/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+  moderateFaqSubmission: (
+    id: string,
+    payload: {
+      status: 'pending' | 'approved' | 'rejected';
+      question?: string;
+      answer?: string;
+      category?: string;
+    }
+  ) =>
+    requestJson<AdminDashboardPayload>(`/api/admin/faq-submissions/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  deleteFaqSubmission: (id: string) =>
+    requestJson<AdminDashboardPayload>(`/api/admin/faq-submissions/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
     }),
   rollback: (snapshotId: string) =>
     requestJson<AdminDashboardPayload>(`/api/admin/rollback/${encodeURIComponent(snapshotId)}`, {

@@ -225,6 +225,43 @@ function validateCmsUrls(state: CmsState): string | null {
       return 'Redirect rules must start from a relative /path and target a safe URL';
     }
   }
+  if (state.settings.appInstallUrl && !sanitizeSafeUrl(state.settings.appInstallUrl)) {
+    return 'Invalid app install URL';
+  }
+  for (const a of state.announcements || []) {
+    if (a.linkUrl && !sanitizeSafeUrl(a.linkUrl)) return 'Invalid announcement link URL';
+  }
+  const ecoLists = [
+    state.exhibitions,
+    state.groupPerformances,
+    state.organizationCategories,
+    state.projects,
+    state.activities,
+    state.musicHouses,
+    state.musicClubs,
+  ];
+  for (const list of ecoLists) {
+    for (const item of list || []) {
+      if (item.imageUrl && !sanitizeSafeUrl(item.imageUrl)) return 'Invalid ecosystem image URL';
+      if (item.videoUrl && !sanitizeSafeUrl(item.videoUrl)) return 'Invalid ecosystem video URL';
+      if (item.linkUrl && !sanitizeSafeUrl(item.linkUrl)) return 'Invalid ecosystem link URL';
+    }
+  }
+  for (const v of state.venues || []) {
+    if (v.imageUrl && !sanitizeSafeUrl(v.imageUrl)) return 'Invalid venue image URL';
+    if (v.linkUrl && !sanitizeSafeUrl(v.linkUrl)) return 'Invalid venue link URL';
+  }
+  for (const ev of state.events || []) {
+    if (ev.coverImage && !sanitizeSafeUrl(ev.coverImage)) return 'Invalid event cover image URL';
+    if (ev.videoUrl && !sanitizeSafeUrl(ev.videoUrl)) return 'Invalid event video URL';
+  }
+  for (const ar of state.artists || []) {
+    if (ar.imageUrl && !sanitizeSafeUrl(ar.imageUrl)) return 'Invalid artist image URL';
+    if (ar.instagramUrl && !sanitizeSafeUrl(ar.instagramUrl)) return 'Invalid artist Instagram URL';
+    if (ar.telegramUrl && !sanitizeSafeUrl(ar.telegramUrl)) return 'Invalid artist Telegram URL';
+    if (ar.portfolioUrl && !sanitizeSafeUrl(ar.portfolioUrl)) return 'Invalid artist portfolio URL';
+    if (ar.videoUrl && !sanitizeSafeUrl(ar.videoUrl)) return 'Invalid artist video URL';
+  }
   return null;
 }
 
@@ -262,6 +299,8 @@ function makeAdminPayload() {
     storage: getStorageSummary(),
     contacts: db.contacts,
     newsletterSubscribers: db.newsletter,
+    communityFeedback: db.communityFeedback || [],
+    faqSubmissions: db.faqSubmissions || [],
     users: db.users.map((u) => ({
       id: u.id,
       email: u.email,
@@ -390,9 +429,39 @@ app.get('/api/public/site', (_req, res) => {
     .filter((n) => !n.hidden)
     .sort((a, b) => a.order - b.order);
 
+  // Filter draft/hidden v4 ecosystem collections strictly for public visitors
+  publicState.announcements = (publicState.announcements || [])
+    .filter((a) => a.status === 'published')
+    .sort((a, b) => a.order - b.order);
+  publicState.exhibitions = (publicState.exhibitions || []).filter((x) => !x.hidden).sort((a, b) => a.order - b.order);
+  publicState.groupPerformances = (publicState.groupPerformances || []).filter((x) => !x.hidden).sort((a, b) => a.order - b.order);
+  publicState.organizationCategories = (publicState.organizationCategories || []).filter((x) => !x.hidden).sort((a, b) => a.order - b.order);
+  publicState.projects = (publicState.projects || []).filter((x) => !x.hidden).sort((a, b) => a.order - b.order);
+  publicState.activities = (publicState.activities || []).filter((x) => !x.hidden).sort((a, b) => a.order - b.order);
+  publicState.musicHouses = (publicState.musicHouses || []).filter((x) => !x.hidden).sort((a, b) => a.order - b.order);
+  publicState.musicClubs = (publicState.musicClubs || []).filter((x) => !x.hidden).sort((a, b) => a.order - b.order);
+  publicState.venues = (publicState.venues || []).filter((x) => !x.hidden).sort((a, b) => a.order - b.order);
+  publicState.events = (publicState.events || [])
+    .filter((e) => e.status === 'published' && !e.hidden)
+    .sort((a, b) => a.order - b.order);
+  publicState.artists = (publicState.artists || [])
+    .filter((a) => a.status === 'published' && !a.hidden)
+    .sort((a, b) => a.order - b.order);
+
+  // Never expose submitted phone numbers to public visitors
+  const approvedFeedback = (db.communityFeedback || [])
+    .filter((f) => f.status === 'approved')
+    .map((f) => ({
+      id: f.id,
+      name: f.name,
+      message: f.message,
+      createdAt: f.createdAt,
+    }));
+
   res.setHeader('Cache-Control', 'no-store, max-age=0');
   res.json({
     state: publicState,
+    approvedFeedback,
     lastPublishedAt: db.lastPublishedAt,
     analytics: {
       totalVisits: db.analytics.totalVisits,
@@ -481,101 +550,87 @@ app.post('/api/public/newsletter', newsletterLimiter, (req, res) => {
   res.json({ ok: true });
 });
 
-app.post('/api/public/network/join', contactLimiter, (req, res) => {
-  const schema = z.object({
-    name: z.string().trim().min(2).max(120),
-    email: z.string().trim().email().max(160),
-    phone: z.string().trim().min(6).max(40),
-    role: z.string().trim().min(2).max(80),
-    specialty: z.string().trim().max(160).optional(),
-    city: z.string().trim().min(2).max(80),
-    bio: z.string().trim().max(2000).optional(),
-  });
-  const parsed = schema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: 'Please complete all required membership fields.' });
-    return;
-  }
-  const db = getDb();
-  const id = `net-${crypto.randomUUID().slice(0, 10)}`;
-  db.contacts.unshift({
-    id,
-    name: parsed.data.name,
-    email: parsed.data.email,
-    subject: `[Network Join] ${parsed.data.role} — ${parsed.data.city}`,
-    message: `Phone: ${parsed.data.phone}\nRole: ${parsed.data.role}\nCity: ${parsed.data.city}\nSpecialty: ${parsed.data.specialty || '-'}\n\n${parsed.data.bio || ''}`.trim(),
-    createdAt: new Date().toISOString(),
-    read: false,
-  });
-  if (db.contacts.length > 500) db.contacts = db.contacts.slice(0, 500);
-  addAuditLog(parsed.data.email, 'NETWORK_JOIN', 'community', `New network membership application from ${parsed.data.name}`);
-  saveDb();
-  res.json({ ok: true, id });
+// Retired website-based membership / org registration / event pre-registration endpoints.
+// Visitors are directed to install the official MOK application instead.
+app.post('/api/public/network/join', (_req, res) => {
+  res.status(410).json({ error: 'عضویت در شبکه از طریق اپلیکیشن MOK انجام می‌شود.' });
 });
 
-app.post('/api/public/organizations/register', contactLimiter, (req, res) => {
-  const schema = z.object({
-    orgName: z.string().trim().min(2).max(160),
-    category: z.string().trim().min(2).max(80),
-    city: z.string().trim().min(2).max(80),
-    contactName: z.string().trim().min(2).max(120),
-    email: z.string().trim().email().max(160),
-    phone: z.string().trim().min(6).max(40),
-    website: z.string().trim().max(240).optional(),
-    description: z.string().trim().min(10).max(3000),
-  });
-  const parsed = schema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: 'Please complete all required organization registration fields.' });
-    return;
-  }
-  const safeWeb = parsed.data.website && sanitizeSafeUrl(parsed.data.website) ? parsed.data.website : '';
-  const db = getDb();
-  const id = `orgreg-${crypto.randomUUID().slice(0, 10)}`;
-  db.contacts.unshift({
-    id,
-    name: `${parsed.data.orgName} (${parsed.data.contactName})`,
-    email: parsed.data.email,
-    subject: `[Organization Registration] ${parsed.data.orgName} — ${parsed.data.category}`,
-    message: `Organization: ${parsed.data.orgName}\nCategory: ${parsed.data.category}\nCity: ${parsed.data.city}\nContact: ${parsed.data.contactName}\nPhone: ${parsed.data.phone}\nWebsite: ${safeWeb || '-'}\n\n${parsed.data.description}`,
-    createdAt: new Date().toISOString(),
-    read: false,
-  });
-  if (db.contacts.length > 500) db.contacts = db.contacts.slice(0, 500);
-  addAuditLog(parsed.data.email, 'ORG_REGISTER', 'organizations', `Organization submission: ${parsed.data.orgName}`);
-  saveDb();
-  res.json({ ok: true, id });
+app.post('/api/public/organizations/register', (_req, res) => {
+  res.status(410).json({ error: 'ثبت تشکل از طریق اپلیکیشن MOK انجام می‌شود.' });
 });
 
-app.post('/api/public/events/register', contactLimiter, (req, res) => {
+app.post('/api/public/events/register', (_req, res) => {
+  res.status(410).json({ error: 'پیش‌ثبت‌نام رویداد از طریق اپلیکیشن MOK انجام می‌شود.' });
+});
+
+// Public Community Feedback submission (phone number kept strictly private for admin review)
+app.post('/api/public/feedback', contactLimiter, (req, res) => {
   const schema = z.object({
-    eventId: z.string().trim().min(2).max(80),
-    eventTitle: z.string().trim().min(2).max(160),
-    name: z.string().trim().min(2).max(120),
-    email: z.string().trim().email().max(160),
-    phone: z.string().trim().min(6).max(40),
-    guests: z.number().int().min(1).max(10).default(1),
+    name: z.string().trim().min(2).max(100),
+    phone: z.string().trim().min(7).max(32),
+    message: z.string().trim().min(5).max(1500),
+    website: z.string().max(200).optional(), // Honeypot spam trap
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: 'Please enter valid attendee details.' });
+    res.status(400).json({ error: 'لطفاً نام، شماره تماس معتبر و متن دیدگاه را به‌درستی وارد کنید.' });
+    return;
+  }
+  if (parsed.data.website && parsed.data.website.trim().length > 0) {
+    // Quietly discard automated bot submission
+    res.json({ ok: true });
     return;
   }
   const db = getDb();
-  const id = `evtreg-${crypto.randomUUID().slice(0, 10)}`;
-  db.contacts.unshift({
-    id,
+  if (!Array.isArray(db.communityFeedback)) db.communityFeedback = [];
+  db.communityFeedback.unshift({
+    id: `fb-${crypto.randomUUID().slice(0, 10)}`,
     name: parsed.data.name,
-    email: parsed.data.email,
-    subject: `[Event Registration] ${parsed.data.eventTitle} (${parsed.data.guests})`,
-    message: `Event ID: ${parsed.data.eventId}\nEvent: ${parsed.data.eventTitle}\nAttendee: ${parsed.data.name}\nPhone: ${parsed.data.phone}\nSeats: ${parsed.data.guests}`,
+    phone: parsed.data.phone,
+    message: parsed.data.message,
+    status: 'pending',
     createdAt: new Date().toISOString(),
-    read: false,
   });
-  if (db.contacts.length > 500) db.contacts = db.contacts.slice(0, 500);
-  addAuditLog(parsed.data.email, 'EVENT_REGISTER', 'events', `Registered ${parsed.data.guests} seat(s) for ${parsed.data.eventTitle}`);
+  if (db.communityFeedback.length > 500) {
+    db.communityFeedback = db.communityFeedback.slice(0, 500);
+  }
   saveDb();
-  res.json({ ok: true, id });
+  res.json({ ok: true });
+});
+
+// Public FAQ Question submission (enters admin moderation queue)
+app.post('/api/public/faq-submit', contactLimiter, (req, res) => {
+  const schema = z.object({
+    name: z.string().trim().min(2).max(100),
+    contact: z.string().trim().min(4).max(160),
+    question: z.string().trim().min(5).max(1000),
+    website: z.string().max(200).optional(), // Honeypot spam trap
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'لطفاً نام، اطلاعات تماس و متن پرسش را کامل وارد کنید.' });
+    return;
+  }
+  if (parsed.data.website && parsed.data.website.trim().length > 0) {
+    res.json({ ok: true });
+    return;
+  }
+  const db = getDb();
+  if (!Array.isArray(db.faqSubmissions)) db.faqSubmissions = [];
+  db.faqSubmissions.unshift({
+    id: `faqq-${crypto.randomUUID().slice(0, 10)}`,
+    name: parsed.data.name,
+    contact: parsed.data.contact,
+    question: parsed.data.question,
+    status: 'pending',
+    createdAt: new Date().toISOString(),
+  });
+  if (db.faqSubmissions.length > 500) {
+    db.faqSubmissions = db.faqSubmissions.slice(0, 500);
+  }
+  saveDb();
+  res.json({ ok: true });
 });
 
 // Stream media files (images, audio, documents & videos with Range support)
@@ -1005,6 +1060,142 @@ app.post('/api/admin/publish', requireAuth, requireRole(['super_admin', 'editor'
   db.hasUnpublishedChanges = false;
   db.lastPublishedAt = now;
   addAuditLog(req.adminUser!.email, 'PUBLISH', 'cms', parsed.success && parsed.data.label ? parsed.data.label : 'Published live site');
+  saveDb();
+  res.json(makeAdminPayload());
+});
+
+// Atomic Inline CMS Save & Publish (used directly from public-facing inline editing mode)
+app.post('/api/admin/inline/publish', requireAuth, requireRole(['super_admin', 'editor']), (req: AuthedRequest, res) => {
+  const { draft, label } = req.body as { draft?: CmsState; label?: string };
+  if (!draft || typeof draft !== 'object' || !draft.settings || !draft.themes || !draft.homeSections) {
+    res.status(400).json({ error: 'Invalid inline CMS payload' });
+    return;
+  }
+  const urlError = validateCmsUrls(draft);
+  if (urlError) {
+    res.status(400).json({ error: urlError });
+    return;
+  }
+  const db = getDb();
+  // Preserve server-side APK file bindings & download counters
+  for (const incoming of draft.apks || []) {
+    const existing = db.draft.apks.find((a) => a.id === incoming.id);
+    if (existing) {
+      incoming.downloadCount = existing.downloadCount;
+      incoming.filename = existing.filename;
+      incoming.hasFile = existing.hasFile;
+      incoming.sha256 = existing.sha256;
+      incoming.downloadUrl = existing.downloadUrl;
+    }
+  }
+  const now = new Date().toISOString();
+  db.history.unshift({
+    id: `snap-${crypto.randomUUID().slice(0, 8)}`,
+    label: (typeof label === 'string' && label.trim().slice(0, 120)) || `ویرایش مستقیم ${now.slice(0, 16).replace('T', ' ')}`,
+    author: req.adminUser!.email,
+    createdAt: now,
+    state: structuredClone(draft),
+  });
+  if (db.history.length > 25) db.history = db.history.slice(0, 25);
+
+  db.draft = structuredClone(draft);
+  db.published = structuredClone(draft);
+  db.hasUnpublishedChanges = false;
+  db.lastDraftSavedAt = now;
+  db.lastPublishedAt = now;
+  addAuditLog(
+    req.adminUser!.email,
+    'INLINE_PUBLISH',
+    'cms',
+    typeof label === 'string' && label.trim() ? label.trim().slice(0, 120) : 'Inline live publish'
+  );
+  saveDb();
+  res.json(makeAdminPayload());
+});
+
+// Community Feedback Moderation (server-side authorized)
+app.patch('/api/admin/feedback/:id', requireAuth, requireRole(['super_admin', 'editor']), (req: AuthedRequest, res) => {
+  const schema = z.object({
+    status: z.enum(['pending', 'approved', 'rejected']).optional(),
+    name: z.string().trim().min(2).max(100).optional(),
+    message: z.string().trim().min(2).max(1500).optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid feedback update payload' });
+    return;
+  }
+  const db = getDb();
+  const item = (db.communityFeedback || []).find((f) => f.id === req.params.id);
+  if (!item) {
+    res.status(404).json({ error: 'Feedback entry not found' });
+    return;
+  }
+  if (parsed.data.status) item.status = parsed.data.status;
+  if (parsed.data.name) item.name = parsed.data.name;
+  if (parsed.data.message) item.message = parsed.data.message;
+  item.reviewedAt = new Date().toISOString();
+  addAuditLog(req.adminUser!.email, 'FEEDBACK_MODERATE', 'feedback', `${item.status}: ${item.name}`);
+  saveDb();
+  res.json(makeAdminPayload());
+});
+
+app.delete('/api/admin/feedback/:id', requireAuth, requireRole(['super_admin', 'editor']), (req: AuthedRequest, res) => {
+  const db = getDb();
+  db.communityFeedback = (db.communityFeedback || []).filter((f) => f.id !== req.params.id);
+  addAuditLog(req.adminUser!.email, 'FEEDBACK_DELETE', 'feedback', `Removed feedback ${req.params.id}`);
+  saveDb();
+  res.json(makeAdminPayload());
+});
+
+// FAQ Submissions Moderation (approving adds directly into published FAQs)
+app.patch('/api/admin/faq-submissions/:id', requireAuth, requireRole(['super_admin', 'editor']), (req: AuthedRequest, res) => {
+  const schema = z.object({
+    status: z.enum(['pending', 'approved', 'rejected']),
+    question: z.string().trim().min(3).max(500).optional(),
+    answer: z.string().trim().max(2000).optional(),
+    category: z.string().trim().max(80).optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid FAQ moderation payload' });
+    return;
+  }
+  const db = getDb();
+  const sub = (db.faqSubmissions || []).find((f) => f.id === req.params.id);
+  if (!sub) {
+    res.status(404).json({ error: 'FAQ submission not found' });
+    return;
+  }
+  const prevStatus = sub.status;
+  sub.status = parsed.data.status;
+  if (parsed.data.question) sub.question = parsed.data.question;
+  if (parsed.data.answer !== undefined) sub.answer = parsed.data.answer;
+  if (parsed.data.category) sub.category = parsed.data.category;
+  sub.reviewedAt = new Date().toISOString();
+
+  if (parsed.data.status === 'approved' && parsed.data.answer && parsed.data.answer.trim().length > 0 && prevStatus !== 'approved') {
+    const newFaq = {
+      id: `faq-user-${crypto.randomUUID().slice(0, 8)}`,
+      question: { fa: sub.question, en: sub.question },
+      answer: { fa: parsed.data.answer.trim(), en: parsed.data.answer.trim() },
+      category: { fa: parsed.data.category || 'پرسش کاربران', en: parsed.data.category || 'پرسش کاربران' },
+      order: Math.max(0, ...db.published.faqs.map((x) => x.order)) + 1,
+      status: 'published' as const,
+    };
+    db.draft.faqs.push(structuredClone(newFaq));
+    db.published.faqs.push(structuredClone(newFaq));
+    db.lastPublishedAt = new Date().toISOString();
+  }
+  addAuditLog(req.adminUser!.email, 'FAQ_MODERATE', 'faq', `${sub.status}: ${sub.question.slice(0, 60)}`);
+  saveDb();
+  res.json(makeAdminPayload());
+});
+
+app.delete('/api/admin/faq-submissions/:id', requireAuth, requireRole(['super_admin', 'editor']), (req: AuthedRequest, res) => {
+  const db = getDb();
+  db.faqSubmissions = (db.faqSubmissions || []).filter((f) => f.id !== req.params.id);
+  addAuditLog(req.adminUser!.email, 'FAQ_SUB_DELETE', 'faq', `Removed FAQ submission ${req.params.id}`);
   saveDb();
   res.json(makeAdminPayload());
 });

@@ -1,22 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Globe, Lock, ShieldCheck } from 'lucide-react';
-import type { AdminRole, Locale } from '../../types/cms';
+import { ArrowRight, Lock, ShieldCheck } from 'lucide-react';
+import type { AdminRole } from '../../types/cms';
 import { api, setAuthToken } from '../../lib/api';
 import { MokBrandMark } from '../shared/MokBrandMark';
 
 interface AdminAuthScreenProps {
-  locale: Locale;
-  onToggleLocale: (next: Locale) => void;
-  onAuthenticated: (user: { id: string; email: string; name: string; role: AdminRole; totpEnabled?: boolean }) => void;
+  onAuthenticated: (user: {
+    id: string;
+    email: string;
+    name: string;
+    role: AdminRole;
+    totpEnabled?: boolean;
+  }) => void;
   onBackHome: () => void;
 }
 
-export function AdminAuthScreen({
-  locale,
-  onToggleLocale,
-  onAuthenticated,
-  onBackHome,
-}: AdminAuthScreenProps) {
+export function AdminAuthScreen({ onAuthenticated, onBackHome }: AdminAuthScreenProps) {
   const [loadingStatus, setLoadingStatus] = useState(true);
   const [setupRequired, setSetupRequired] = useState(false);
   const [envPasscodeActive, setEnvPasscodeActive] = useState(false);
@@ -38,9 +37,9 @@ export function AdminAuthScreen({
         setEnvPasscodeActive(res.envPasscodeActive);
         if (res.defaultEmailHint) setEmail(res.defaultEmailHint);
       })
-      .catch(() => setError(locale === 'fa' ? 'خطا در اتصال به سرور' : 'Unable to reach authentication server'))
+      .catch(() => setError('خطا در اتصال به سرور احراز هویت'))
       .finally(() => setLoadingStatus(false));
-  }, [locale]);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,11 +47,11 @@ export function AdminAuthScreen({
 
     if (setupRequired) {
       if (password.length < 8) {
-        setError(locale === 'fa' ? 'رمز عبور باید حداقل ۸ کاراکتر باشد.' : 'Password must be at least 8 characters.');
+        setError('رمز عبور باید حداقل ۸ کاراکتر باشد.');
         return;
       }
       if (password !== confirmPassword) {
-        setError(locale === 'fa' ? 'تکرار رمز عبور مطابقت ندارد.' : 'Passwords do not match.');
+        setError('تکرار رمز عبور مطابقت ندارد.');
         return;
       }
     }
@@ -73,88 +72,66 @@ export function AdminAuthScreen({
       if (authErr.requiresTotp) {
         setRequiresTotp(true);
       }
-      setError(authErr.message || 'Authentication failed');
+      setError(authErr.message || 'ورود ناموفق بود');
     } finally {
       setSubmitting(false);
     }
   };
 
-  const BackIcon = locale === 'fa' ? ArrowRight : ArrowLeft;
-
   return (
-    <div className="min-h-screen flex flex-col bg-[#05091B] text-[#F8F7FF]">
-      <div className="flex items-center justify-between px-6 py-4 border-b border-[#BCA4FF]/15">
+    <div dir="rtl" className="min-h-screen flex flex-col bg-[#F8F5EC] text-[#0B1530]">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-[#D4AF37]/25 bg-white/80 backdrop-blur-sm">
         <button
           type="button"
           onClick={onBackHome}
-          className="inline-flex items-center gap-2 text-xs text-[#AAAAC4] hover:text-[#F8F7FF] cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs font-bold text-[#0F2042] hover:text-[#C59B27] transition cursor-pointer"
         >
-          <BackIcon className="w-4 h-4" />
-          <span>{locale === 'fa' ? 'بازگشت به وب‌سایت MOKPRO' : 'Back to MOKPRO Website'}</span>
+          <ArrowRight className="w-4 h-4" />
+          <span>بازگشت به وب‌سایت MOKPRO</span>
         </button>
-        <button
-          type="button"
-          onClick={() => onToggleLocale(locale === 'fa' ? 'en' : 'fa')}
-          className="inline-flex items-center gap-1.5 text-xs text-[#AAAAC4] hover:text-[#F8F7FF] cursor-pointer"
-        >
-          <Globe className="w-3.5 h-3.5" />
-          <span>{locale === 'fa' ? 'English' : 'فارسی'}</span>
-        </button>
+        <span className="text-[11px] font-extrabold tracking-[0.2em] text-[#C59B27]" dir="ltr">
+          MOKPRO CMS
+        </span>
       </div>
 
       <div className="flex-1 flex items-center justify-center p-6">
-        <div
-          className="mok-modal-panel w-full max-w-md rounded-2xl border border-[#BCA4FF]/18 bg-[#0B1230] p-7 sm:p-8 space-y-6"
-          style={{ boxShadow: '0 24px 64px rgba(2, 4, 16, 0.65)' }}
-        >
+        <div className="w-full max-w-md rounded-2xl border border-[#D4AF37]/30 bg-white p-7 sm:p-8 space-y-6 shadow-xl">
           <div className="space-y-2 text-center">
-            <MokBrandMark size={58} className="mx-auto mb-3 rounded-xl" />
-            <h1 className="text-2xl font-bold tracking-tight mok-headline">
-              {setupRequired
-                ? locale === 'fa'
-                  ? 'راه‌اندازی اولیه مدیر ارشد'
-                  : 'Initial Administrator Setup'
-                : locale === 'fa'
-                  ? 'ورود به پنل مدیریت MOKPRO'
-                  : 'Sign In to MOKPRO CMS'}
+            <MokBrandMark size={72} className="mx-auto mb-3" alt="MOKPRO" />
+            <h1 className="text-2xl font-black tracking-tight text-[#0F2042]">
+              {setupRequired ? 'راه‌اندازی اولیه مدیر ارشد' : 'ورود به پنل مدیریت MOKPRO'}
             </h1>
-            <p className="text-xs text-slate-400 leading-6">
+            <p className="text-xs text-[#4B5563] leading-6">
               {setupRequired
-                ? locale === 'fa'
-                  ? 'هنوز حساب مدیریتی ثبت نشده است. اطلاعات مدیر اصلی را ایجاد کنید تا دسترسی به CMS قفل شود.'
-                  : 'No administrator account exists yet. Create the owner account to secure this CMS.'
+                ? 'هنوز حساب مدیریتی ثبت نشده است. اطلاعات مدیر اصلی را ایجاد کنید تا دسترسی به CMS قفل شود.'
                 : envPasscodeActive
-                  ? locale === 'fa'
-                    ? 'با ایمیل و رمز عبور مدیریتی یا کد عبور محیط سرور وارد شوید.'
-                    : 'Sign in with your administrator password or configured server passcode.'
-                  : locale === 'fa'
-                    ? 'برای مدیریت محتوا، قالب، رسانه‌ها و فایل‌های APK وارد شوید.'
-                    : 'Authenticate to manage pages, themes, media, videos, and APK releases.'}
+                  ? 'با ایمیل و رمز عبور مدیریتی یا کد عبور محیط سرور وارد شوید.'
+                  : 'برای مدیریت محتوا، ویرایش مستقیم، رسانه‌ها و فایل‌های APK وارد شوید.'}
             </p>
           </div>
 
           {loadingStatus ? (
-            <div className="py-10 text-center text-sm text-slate-400">
-              {locale === 'fa' ? 'در حال بررسی وضعیت احراز هویت...' : 'Checking authentication status...'}
+            <div className="py-10 text-center text-sm text-[#4B5563]">
+              در حال بررسی وضعیت احراز هویت...
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {setupRequired && (
                 <label className="block space-y-1.5 text-sm">
-                  <span className="text-xs text-slate-300">{locale === 'fa' ? 'نام مدیر' : 'Full Name'}</span>
+                  <span className="text-xs font-semibold text-[#0F2042]">نام مدیر</span>
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder={locale === 'fa' ? 'مثلاً سهیل' : 'Owner Name'}
-                    className="w-full h-11 px-3.5 rounded-lg bg-[#070E1A] border border-white/15 text-sm text-white transition-colors hover:border-white/25 focus-visible:outline-none focus-visible:border-[#C9A24B]"
+                    placeholder="نام و نام خانوادگی"
+                    className="w-full h-11 px-3.5 rounded-lg bg-[#F8F5EC]/60 border border-[#D4AF37]/30 text-sm text-[#0B1530] focus-visible:outline-none focus-visible:border-[#0F2042]"
                   />
                 </label>
               )}
 
               <label className="block space-y-1.5 text-sm">
-                <span className="text-xs text-slate-300">{locale === 'fa' ? 'ایمیل مدیر' : 'Administrator Email'}</span>
+                <span className="text-xs font-semibold text-[#0F2042]">ایمیل مدیر</span>
                 <input
                   type="email"
                   required={setupRequired || !envPasscodeActive}
@@ -162,12 +139,12 @@ export function AdminAuthScreen({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@mokpro.ir"
-                  className="w-full h-11 px-3.5 rounded-lg bg-[#070E1A] border border-white/15 text-sm text-white transition-colors hover:border-white/25 focus-visible:outline-none focus-visible:border-[#C9A24B]"
+                  className="w-full h-11 px-3.5 rounded-lg bg-[#F8F5EC]/60 border border-[#D4AF37]/30 text-sm text-[#0B1530] focus-visible:outline-none focus-visible:border-[#0F2042]"
                 />
               </label>
 
               <label className="block space-y-1.5 text-sm">
-                <span className="text-xs text-slate-300">{locale === 'fa' ? 'رمز عبور' : 'Password'}</span>
+                <span className="text-xs font-semibold text-[#0F2042]">رمز عبور</span>
                 <input
                   type="password"
                   required
@@ -175,13 +152,13 @@ export function AdminAuthScreen({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full h-11 px-3.5 rounded-lg bg-[#070E1A] border border-white/15 text-sm text-white transition-colors hover:border-white/25 focus-visible:outline-none focus-visible:border-[#C9A24B]"
+                  className="w-full h-11 px-3.5 rounded-lg bg-[#F8F5EC]/60 border border-[#D4AF37]/30 text-sm text-[#0B1530] focus-visible:outline-none focus-visible:border-[#0F2042]"
                 />
               </label>
 
               {setupRequired && (
                 <label className="block space-y-1.5 text-sm">
-                  <span className="text-xs text-slate-300">{locale === 'fa' ? 'تکرار رمز عبور' : 'Confirm Password'}</span>
+                  <span className="text-xs font-semibold text-[#0F2042]">تکرار رمز عبور</span>
                   <input
                     type="password"
                     required
@@ -189,15 +166,15 @@ export function AdminAuthScreen({
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full h-11 px-3.5 rounded-lg bg-[#070E1A] border border-white/15 text-sm text-white transition-colors hover:border-white/25 focus-visible:outline-none focus-visible:border-[#C9A24B]"
+                    className="w-full h-11 px-3.5 rounded-lg bg-[#F8F5EC]/60 border border-[#D4AF37]/30 text-sm text-[#0B1530] focus-visible:outline-none focus-visible:border-[#0F2042]"
                   />
                 </label>
               )}
 
               {!setupRequired && requiresTotp && (
                 <label className="block space-y-1.5 text-sm">
-                  <span className="text-xs text-slate-300">
-                    {locale === 'fa' ? 'کد تایید دومرحله‌ای (TOTP) یا کد بازیابی' : '2FA Authenticator / Recovery Code'}
+                  <span className="text-xs font-semibold text-[#0F2042]">
+                    کد تایید دومرحله‌ای (TOTP) یا کد بازیابی
                   </span>
                   <input
                     type="text"
@@ -207,7 +184,7 @@ export function AdminAuthScreen({
                     value={totpCode}
                     onChange={(e) => setTotpCode(e.target.value)}
                     placeholder="123456"
-                    className="w-full h-11 px-3.5 rounded-lg bg-[#070E1A] border border-[#C9A24B]/60 text-sm text-white font-mono-tabular tracking-widest focus-visible:outline-none focus-visible:border-[#C9A24B]"
+                    className="w-full h-11 px-3.5 rounded-lg bg-[#F8F5EC]/60 border border-[#C59B27] text-sm text-[#0B1530] font-mono tracking-widest focus-visible:outline-none focus-visible:border-[#0F2042]"
                   />
                 </label>
               )}
@@ -215,7 +192,7 @@ export function AdminAuthScreen({
               {error && (
                 <div
                   role="alert"
-                  className="p-3 rounded-lg bg-red-500/15 border border-red-400/30 text-xs text-red-200 leading-relaxed"
+                  className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 leading-relaxed"
                 >
                   {error}
                 </div>
@@ -224,21 +201,15 @@ export function AdminAuthScreen({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-lg text-sm font-semibold bg-[#7138F5] text-white hover:bg-[#963BFF] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
+                className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-lg text-sm font-extrabold bg-[#0F2042] text-[#E5C158] hover:bg-[#152B52] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
               >
                 {setupRequired ? <ShieldCheck className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
                 <span>
                   {submitting
-                    ? locale === 'fa'
-                      ? 'لطفاً صبر کنید...'
-                      : 'Please wait...'
+                    ? 'لطفاً صبر کنید...'
                     : setupRequired
-                      ? locale === 'fa'
-                        ? 'ثبت و ورود به داشبورد'
-                        : 'Create Owner Account'
-                      : locale === 'fa'
-                        ? 'ورود ایمن'
-                        : 'Sign In'}
+                      ? 'ثبت و ورود به داشبورد'
+                      : 'ورود ایمن'}
                 </span>
               </button>
             </form>

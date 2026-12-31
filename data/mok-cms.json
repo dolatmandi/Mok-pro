@@ -4641,7 +4641,7 @@
   "auditLogs": [],
   "contacts": [],
   "analytics": {
-    "totalVisits": 3,
+    "totalVisits": 7,
     "totalDownloads": 0,
     "daily": [
       {
@@ -4718,10 +4718,15 @@
         "date": "2026-12-30",
         "visits": 1,
         "downloads": 0
+      },
+      {
+        "date": "2026-12-31",
+        "visits": 4,
+        "downloads": 0
       }
     ],
     "pageViews": {
-      "/": 3
+      "/": 7
     }
   },
   "backups": [],

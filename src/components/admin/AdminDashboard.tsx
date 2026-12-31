@@ -8,7 +8,6 @@ import {
   Eye,
   FileText,
   Film,
-  Globe,
   HelpCircle,
   Image as ImageIcon,
   Layers,
@@ -97,7 +96,6 @@ type AdminTab =
 interface AdminDashboardProps {
   user: { id: string; email: string; name: string; role: AdminRole; totpEnabled?: boolean };
   locale: Locale;
-  onToggleLocale: (next: Locale) => void;
   onPreviewDraft: (draft: CmsState, device?: PreviewDevice) => void;
   onPublishedChange: () => void;
   onExitToPublic: () => void;
@@ -108,7 +106,6 @@ interface AdminDashboardProps {
 export function AdminDashboard({
   user,
   locale,
-  onToggleLocale,
   onPreviewDraft,
   onPublishedChange,
   onExitToPublic,
@@ -547,15 +544,6 @@ export function AdminDashboard({
                 </button>
               </div>
             )}
-            <button
-              type="button"
-              onClick={() => onToggleLocale(locale === 'fa' ? 'en' : 'fa')}
-              aria-label={locale === 'fa' ? 'Switch to English' : 'تغییر زبان به فارسی'}
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-2.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            >
-              <Globe className="w-3.5 h-3.5" />
-              <span>{locale === 'fa' ? 'EN' : 'فا'}</span>
-            </button>
             <div className="hidden xl:inline-flex items-center h-9 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
               <button
                 type="button"

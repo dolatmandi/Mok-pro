@@ -7,7 +7,9 @@ import type {
   AuditLog,
   BackupMeta,
   CmsState,
+  CommunityFeedbackItem,
   ContactSubmission,
+  FaqSubmissionItem,
   NewsletterSubscriber,
   StorageSummary,
   VersionSnapshot,
@@ -21,6 +23,26 @@ import {
   createInitialAnalytics,
   createInitialCmsState,
 } from './seedData.ts';
+import {
+  DEFAULT_ACTIVITIES,
+  DEFAULT_ANNOUNCEMENTS,
+  DEFAULT_ARTISTS,
+  DEFAULT_CALENDAR_HIGHLIGHTS,
+  DEFAULT_EVENTS,
+  DEFAULT_EXHIBITIONS,
+  DEFAULT_FAQS_V4,
+  DEFAULT_GROUP_PERFORMANCES,
+  DEFAULT_HOME_SECTION_ORDER,
+  DEFAULT_MUSIC_CLUBS,
+  DEFAULT_MUSIC_HOUSES,
+  DEFAULT_ORGANIZATION_CATEGORIES,
+  DEFAULT_PERSIAN_NAV,
+  DEFAULT_PROJECTS,
+  DEFAULT_SECTION_META,
+  DEFAULT_VENUES,
+  NEW_OFFICIAL_LOGO_URL,
+  NEW_OG_IMAGE_URL,
+} from './seedEcosystem.ts';
 
 export interface StoredAdminUser {
   id: string;
@@ -47,6 +69,8 @@ export interface PersistedDatabase {
   auditLogs: AuditLog[];
   contacts: ContactSubmission[];
   newsletter: NewsletterSubscriber[];
+  communityFeedback: CommunityFeedbackItem[];
+  faqSubmissions: FaqSubmissionItem[];
   analytics: AnalyticsSummary;
   backups: BackupMeta[];
 }
@@ -61,7 +85,7 @@ export const DOCS_DIR = path.join(UPLOADS_DIR, 'documents');
 export const APKS_DIR = path.join(UPLOADS_DIR, 'apks');
 export const BACKUPS_DIR = path.join(DATA_DIR, 'backups');
 
-const CURRENT_SCHEMA_VERSION = 3;
+const CURRENT_SCHEMA_VERSION = 4;
 
 function ensureDirectories() {
   for (const dir of [
@@ -442,6 +466,124 @@ function migrateToMokproV3(state: CmsState) {
   ensureCmsDefaults(state);
 }
 
+/**
+ * Idempotent v3 -> v4 upgrade:
+ * - Applies official MOKPRO brand logo & OG assets (preserving admin-uploaded /api/media/ logos)
+ * - Switches default language & navigation to Persian-only RTL
+ * - Seeds all MOKPRO ecosystem collections (exhibitions, 11 groups, 5 org categories,
+ *   3 projects, 11 activities, 11 music houses, 6 clubs, 10 initial FAQs, announcements)
+ * - Activates the luminous Ivory / Navy / Gold theme as default
+ * - Preserves all existing admin users, APKs, videos, news, analytics, contacts & newsletter
+ */
+function ensureEcosystemDefaults(state: CmsState) {
+  if (!state.settings.appInstallUrl) state.settings.appInstallUrl = '/download';
+  state.settings.defaultLang = 'fa';
+  if (!state.sectionOrder || state.sectionOrder.length === 0) {
+    state.sectionOrder = [...DEFAULT_HOME_SECTION_ORDER];
+  }
+  if (!state.sectionMeta) {
+    state.sectionMeta = structuredClone(DEFAULT_SECTION_META);
+  } else {
+    for (const [k, v] of Object.entries(DEFAULT_SECTION_META)) {
+      if (!state.sectionMeta[k]) state.sectionMeta[k] = structuredClone(v);
+    }
+  }
+  if (!Array.isArray(state.announcements)) {
+    state.announcements = structuredClone(DEFAULT_ANNOUNCEMENTS);
+  }
+  if (!Array.isArray(state.exhibitions)) {
+    state.exhibitions = structuredClone(DEFAULT_EXHIBITIONS);
+  }
+  if (!Array.isArray(state.groupPerformances)) {
+    state.groupPerformances = structuredClone(DEFAULT_GROUP_PERFORMANCES);
+  }
+  if (!Array.isArray(state.organizationCategories)) {
+    state.organizationCategories = structuredClone(DEFAULT_ORGANIZATION_CATEGORIES);
+  }
+  if (!Array.isArray(state.projects)) {
+    state.projects = structuredClone(DEFAULT_PROJECTS);
+  }
+  if (!Array.isArray(state.activities)) {
+    state.activities = structuredClone(DEFAULT_ACTIVITIES);
+  }
+  if (!Array.isArray(state.musicHouses)) {
+    state.musicHouses = structuredClone(DEFAULT_MUSIC_HOUSES);
+  }
+  if (!Array.isArray(state.musicClubs)) {
+    state.musicClubs = structuredClone(DEFAULT_MUSIC_CLUBS);
+  }
+  if (!Array.isArray(state.venues)) {
+    state.venues = structuredClone(DEFAULT_VENUES);
+  }
+  if (!Array.isArray(state.events)) {
+    state.events = structuredClone(DEFAULT_EVENTS);
+  }
+  if (!Array.isArray(state.calendarHighlights)) {
+    state.calendarHighlights = structuredClone(DEFAULT_CALENDAR_HIGHLIGHTS);
+  }
+  if (!Array.isArray(state.artists)) {
+    state.artists = structuredClone(DEFAULT_ARTISTS);
+  }
+}
+
+function migrateToMokproV4(state: CmsState) {
+  // Ensure ivory/navy/gold theme exists & becomes active
+  const existingThemeIds = new Set(state.themes.map((th) => th.id));
+  const missingThemes = DEFAULT_THEMES.filter((th) => !existingThemeIds.has(th.id));
+  if (missingThemes.length > 0) {
+    state.themes = [...missingThemes, ...state.themes];
+  }
+  state.activeThemeId = 'mokpro-ivory-gold';
+
+  // Official brand logo update (preserve custom admin-uploaded /api/media/ logos)
+  const isUploadedLogo = (u?: string) => Boolean(u && u.startsWith('/api/media/'));
+  if (!isUploadedLogo(state.settings.logoUrl)) {
+    state.settings.logoUrl = NEW_OFFICIAL_LOGO_URL;
+  }
+  if (!isUploadedLogo(state.footer.logoUrl)) {
+    state.footer.logoUrl = NEW_OFFICIAL_LOGO_URL;
+  }
+  if (!isUploadedLogo(state.seo.faviconUrl)) {
+    state.seo.faviconUrl = '/favicon-48x48.png';
+  }
+  if (!isUploadedLogo(state.seo.ogImage)) {
+    state.seo.ogImage = NEW_OG_IMAGE_URL;
+  }
+  state.seo.canonicalUrl = 'https://mokpro.ir';
+  state.seo.siteTitle = {
+    fa: 'MOKPRO — درگاه رسمی اپلیکیشن MOK و جامعه موسیقی کرمانشاه',
+    en: 'MOKPRO — درگاه رسمی اپلیکیشن MOK و جامعه موسیقی کرمانشاه',
+  };
+  state.seo.metaDescription = {
+    fa: 'معرفی اپلیکیشن MOK، تشکل‌ها، گروه‌نوازی‌ها، نمایشگاه‌ها، رویدادها، تقویم شمسی، خانه‌های ساز و کلوب‌های جامعه موسیقی استان کرمانشاه.',
+    en: 'معرفی اپلیکیشن MOK، تشکل‌ها، گروه‌نوازی‌ها، نمایشگاه‌ها، رویدادها، تقویم شمسی، خانه‌های ساز و کلوب‌های جامعه موسیقی استان کرمانشاه.',
+  };
+
+  // Persian-only navigation & footer copyright
+  state.navigation = structuredClone(DEFAULT_PERSIAN_NAV);
+  state.footer.bgColor = '#0B1530';
+  state.footer.textColor = '#F8F5EC';
+  state.footer.copyright = {
+    fa: '© ۱۴۰۵ MOKPRO — تمامی حقوق این پلتفرم متعلق به موک پرو (موسیقی استان کرمانشاه) است.',
+    en: '© 2026 MOKPRO — تمامی حقوق این پلتفرم متعلق به موک پرو است.',
+  };
+
+  // Replace old short 4-item FAQ with the 10 required Persian FAQs if still on legacy ids
+  const hasLegacyFaqsOnly = state.faqs.every((f) => !f.id.startsWith('faq-v4-'));
+  if (hasLegacyFaqsOnly) {
+    state.faqs = structuredClone(DEFAULT_FAQS_V4);
+  }
+
+  // Upgrade hero branding image to new official logo
+  const hero = state.homeSections.find((s) => s.type === 'hero');
+  if (hero && !isUploadedLogo(hero.heroLogoUrl)) {
+    hero.heroLogoUrl = NEW_OFFICIAL_LOGO_URL;
+  }
+
+  ensureCmsDefaults(state);
+  ensureEcosystemDefaults(state);
+}
+
 export function getDb(): PersistedDatabase {
   ensureDirectories();
   if (cachedDb) return cachedDb;
@@ -452,11 +594,19 @@ export function getDb(): PersistedDatabase {
       const parsed = JSON.parse(raw) as PersistedDatabase;
       if (parsed && parsed.draft && parsed.published) {
         if (!Array.isArray(parsed.newsletter)) parsed.newsletter = [];
+        if (!Array.isArray(parsed.communityFeedback)) parsed.communityFeedback = [];
+        if (!Array.isArray(parsed.faqSubmissions)) parsed.faqSubmissions = [];
         ensureCmsDefaults(parsed.draft);
         ensureCmsDefaults(parsed.published);
+        ensureEcosystemDefaults(parsed.draft);
+        ensureEcosystemDefaults(parsed.published);
         if ((parsed.schemaVersion || 1) < CURRENT_SCHEMA_VERSION) {
-          migrateToMokproV3(parsed.draft);
-          migrateToMokproV3(parsed.published);
+          if ((parsed.schemaVersion || 1) < 3) {
+            migrateToMokproV3(parsed.draft);
+            migrateToMokproV3(parsed.published);
+          }
+          migrateToMokproV4(parsed.draft);
+          migrateToMokproV4(parsed.published);
           parsed.schemaVersion = CURRENT_SCHEMA_VERSION;
           parsed.hasUnpublishedChanges = false;
           cachedDb = parsed;
@@ -472,6 +622,7 @@ export function getDb(): PersistedDatabase {
   }
 
   const initial = createInitialCmsState();
+  migrateToMokproV4(initial);
   const now = new Date().toISOString();
   cachedDb = {
     schemaVersion: CURRENT_SCHEMA_VERSION,
@@ -483,7 +634,7 @@ export function getDb(): PersistedDatabase {
     history: [
       {
         id: `snap-${crypto.randomUUID().slice(0, 8)}`,
-        label: 'Initial MOKPRO baseline',
+        label: 'نسخه پایه MOKPRO v4',
         author: 'system',
         createdAt: now,
         state: structuredClone(initial),
@@ -493,6 +644,8 @@ export function getDb(): PersistedDatabase {
     auditLogs: [],
     contacts: [],
     newsletter: [],
+    communityFeedback: [],
+    faqSubmissions: [],
     analytics: createInitialAnalytics(),
     backups: [],
   };

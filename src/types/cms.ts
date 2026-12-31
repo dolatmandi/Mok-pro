@@ -353,6 +353,124 @@ export interface SeoSettings {
   noIndex?: boolean;
 }
 
+export interface OfficialAnnouncement {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  linkUrl?: string;
+  linkLabel?: string;
+  priority: 'normal' | 'important' | 'pinned';
+  dismissible: boolean;
+  status: PublishStatus;
+  order: number;
+}
+
+export interface EcosystemCardItem {
+  id: string;
+  title: string;
+  category?: string;
+  shortDescription: string;
+  fullDescription?: string;
+  imageUrl?: string;
+  videoUrl?: string;
+  linkUrl?: string;
+  iconKey?: string;
+  hidden?: boolean;
+  order: number;
+}
+
+export interface VenueItem {
+  id: string;
+  name: string;
+  city: string;
+  address?: string;
+  capacity?: string;
+  description: string;
+  imageUrl?: string;
+  linkUrl?: string;
+  hidden?: boolean;
+  order: number;
+}
+
+export type CalendarHighlightCategory =
+  | 'event'
+  | 'concert'
+  | 'workshop'
+  | 'exhibition'
+  | 'announcement';
+
+export interface CalendarEventItem {
+  id: string;
+  title: string;
+  dateIso: string; // YYYY-MM-DD (converted automatically to Jalali in UI)
+  startTime: string;
+  endTime?: string;
+  location: string;
+  category: CalendarHighlightCategory;
+  shortDescription: string;
+  fullDescription: string;
+  coverImage?: string;
+  videoUrl?: string;
+  status: PublishStatus;
+  hidden?: boolean;
+  order: number;
+}
+
+export interface CalendarDayHighlight {
+  id: string;
+  dateIso: string; // YYYY-MM-DD
+  label: string;
+  category: CalendarHighlightCategory;
+  color: string;
+  note?: string;
+}
+
+export interface ArtistProfileItem {
+  id: string;
+  name: string;
+  specialty: string;
+  instrument: string;
+  bio: string;
+  imageUrl?: string;
+  instagramUrl?: string;
+  telegramUrl?: string;
+  portfolioUrl?: string;
+  videoUrl?: string;
+  status: PublishStatus;
+  hidden?: boolean;
+  order: number;
+}
+
+export interface CommunityFeedbackItem {
+  id: string;
+  name: string;
+  phone: string; // Strictly admin-only — NEVER exposed to public API
+  message: string;
+  status: 'pending' | 'approved' | 'rejected';
+  createdAt: string;
+  reviewedAt?: string;
+}
+
+export interface CommunityFeedbackPublic {
+  id: string;
+  name: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface FaqSubmissionItem {
+  id: string;
+  name: string;
+  contact: string; // Strictly admin-only — NEVER exposed to public API
+  question: string;
+  status: 'pending' | 'approved' | 'rejected';
+  answer?: string;
+  category?: string;
+  createdAt: string;
+  reviewedAt?: string;
+}
+
 export interface SiteSettings {
   siteName: string;
   tagline: LocalizedText;
@@ -362,6 +480,7 @@ export interface SiteSettings {
   defaultLang: Locale;
   logoUrl: string;
   altLogoUrl?: string;
+  appInstallUrl?: string;
   allowPreviousApks: boolean;
   maintenanceMode: boolean;
   analyticsId: string;
@@ -372,6 +491,14 @@ export interface SiteSettings {
   supportHours: LocalizedText;
   contactInfo?: ContactInfo;
   announcementBanner?: AnnouncementBanner;
+}
+
+export interface SectionHeaderMeta {
+  title: string;
+  subtitle: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+  hidden?: boolean;
 }
 
 export interface CmsState {
@@ -390,6 +517,21 @@ export interface CmsState {
   news: NewsItem[];
   faqs: FaqItem[];
   apks: ApkRelease[];
+  // MOKPRO Ecosystem v4 CMS collections
+  sectionMeta?: Record<string, SectionHeaderMeta>;
+  sectionOrder?: string[];
+  announcements?: OfficialAnnouncement[];
+  exhibitions?: EcosystemCardItem[];
+  groupPerformances?: EcosystemCardItem[];
+  organizationCategories?: EcosystemCardItem[];
+  projects?: EcosystemCardItem[];
+  activities?: EcosystemCardItem[];
+  musicHouses?: EcosystemCardItem[];
+  musicClubs?: EcosystemCardItem[];
+  venues?: VenueItem[];
+  events?: CalendarEventItem[];
+  calendarHighlights?: CalendarDayHighlight[];
+  artists?: ArtistProfileItem[];
 }
 
 export interface VersionSnapshot {
@@ -495,6 +637,8 @@ export interface AdminDashboardPayload {
   storage: StorageSummary;
   contacts: ContactSubmission[];
   newsletterSubscribers: NewsletterSubscriber[];
+  communityFeedback: CommunityFeedbackItem[];
+  faqSubmissions: FaqSubmissionItem[];
   users: AdminUserPublic[];
   backups: BackupMeta[];
   aiConfigured: boolean;
@@ -502,6 +646,7 @@ export interface AdminDashboardPayload {
 
 export interface PublicSitePayload {
   state: CmsState;
+  approvedFeedback: CommunityFeedbackPublic[];
   lastPublishedAt: string;
   analytics: {
     totalVisits: number;

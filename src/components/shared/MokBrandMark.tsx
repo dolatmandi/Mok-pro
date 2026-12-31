@@ -1,7 +1,9 @@
 import React from 'react';
 
-export const OFFICIAL_MOKPRO_LOGO_URL =
-  '/assets/aistudio/Picsart_26-12-14_21-08-56-136_6939cd85.png';
+export const OFFICIAL_MOKPRO_LOGO_URL = '/assets/brand/mokpro-logo-512.webp';
+export const OFFICIAL_MOKPRO_LOGO_HEADER_URL = '/assets/brand/mokpro-logo-256.webp';
+export const OFFICIAL_MOKPRO_LOGO_MASTER_URL = '/assets/aistudio/1798712264395_df04d8c1.jpg';
+export const OFFICIAL_MOKPRO_OG_URL = '/assets/brand/mokpro-og.jpg';
 
 export const LEGACY_MOKPRO_HERO_URL =
   '/assets/aistudio/file_00000000a8ec92129dc95672bb514c0b_5e791153.png';
@@ -9,11 +11,6 @@ export const LEGACY_MOKPRO_HERO_URL =
 export const OFFICIAL_MOKPRO_HERO_URL =
   '/assets/aistudio/mokpro_hero_taq_bostan_enhanced.png';
 
-/**
- * Resolves the legacy dark-graded default hero artwork to the enhanced Taq Bostan
- * edition so stone reliefs, arches, and inscriptions remain crisp across snapshots.
- * Custom admin-uploaded images are never modified.
- */
 export function resolveHeritageImageUrl(url?: string): string | undefined {
   if (!url) return url;
   const base = url.split('?')[0];
@@ -34,20 +31,25 @@ interface BrandMarkProps {
   size?: number;
   className?: string;
   alt?: string;
+  compact?: boolean;
 }
 
 /**
- * Renders the official MOKPRO brand mark strictly preserving its original
- * proportions, frame, and visual identity (never stretched, cropped, or redrawn).
+ * Renders the exact official MOKPRO circular brand logo without distorting,
+ * cropping, recoloring, or recreating the artwork. Adapts gracefully on both
+ * light ivory and deep navy backgrounds via subtle contrast-safe framing.
  */
 export function MokBrandMark({
   logoUrl,
-  size = 34,
+  size = 44,
   className = '',
-  alt = 'MOKPRO',
+  alt = 'لوگوی رسمی MOKPRO',
+  compact = false,
 }: BrandMarkProps) {
   const [failed, setFailed] = React.useState(false);
-  const src = logoUrl || OFFICIAL_MOKPRO_LOGO_URL;
+  const defaultSrc = compact ? OFFICIAL_MOKPRO_LOGO_HEADER_URL : OFFICIAL_MOKPRO_LOGO_URL;
+  const isLegacyLogo = logoUrl && logoUrl.includes('Picsart_26-12-14');
+  const src = logoUrl && !isLegacyLogo ? logoUrl : defaultSrc;
 
   React.useEffect(() => {
     setFailed(false);
@@ -55,13 +57,12 @@ export function MokBrandMark({
 
   if (failed) {
     return (
-      <span
+      <img
+        src={OFFICIAL_MOKPRO_LOGO_MASTER_URL}
+        alt={alt}
         style={{ width: size, height: size }}
-        className={`inline-flex items-center justify-center rounded-lg bg-[#0F2042] border border-[#D4AF37]/60 text-[#E5C158] font-bold text-xs shrink-0 select-none ${className}`}
-        aria-label={alt}
-      >
-        MP
-      </span>
+        className={`rounded-full object-contain shrink-0 select-none ${className}`}
+      />
     );
   }
 
@@ -71,8 +72,10 @@ export function MokBrandMark({
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
+      width={size}
+      height={size}
       style={{ width: size, height: size }}
-      className={`object-contain shrink-0 select-none ${className}`}
+      className={`object-contain shrink-0 select-none rounded-full ${className}`}
     />
   );
 }
@@ -103,12 +106,10 @@ export function SafeImage({
   if (!resolvedSrc || failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#0F2042] via-[#152B52] to-[#162A54] text-[#F7F5EF] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#0F2042] via-[#152B52] to-[#0B1530] text-[#F8F5EC] p-6 text-center ${className}`}
       >
-        <MokBrandMark size={40} className="mb-3 opacity-90" />
-        <span className="text-xs text-[#E5C158]">
-          {fallbackTitle || alt || 'MOKPRO'}
-        </span>
+        <MokBrandMark size={44} className="mb-3 opacity-95" compact />
+        <span className="text-xs text-[#E5C158]">{fallbackTitle || alt || 'MOKPRO'}</span>
       </div>
     );
   }
@@ -119,7 +120,13 @@ export function SafeImage({
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      style={objectPosition ? { objectPosition } : isHeritage ? { objectPosition: 'center 22%' } : undefined}
+      style={
+        objectPosition
+          ? { objectPosition }
+          : isHeritage
+            ? { objectPosition: 'center 22%' }
+            : undefined
+      }
       className={`${className}${isHeritage ? ' mok-heritage-photo' : ''}`}
     />
   );
